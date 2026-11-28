@@ -1,9 +1,14 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { Prisma } = require('@prisma/client');
 
 const dbPath = require.resolve('../src/config/db');
 const calls = {};
 const prisma = {
+  $queryRaw: async (strings, ...values) => {
+    calls.storefront = Prisma.sql(strings, ...values);
+    return [{ id: 'fuel-sensor', category: 'fuel-sensors' }];
+  },
   productCategory: {
     findUnique: async ({ where }) => ['fuel-sensors', 'dash-cameras'].includes(where.id) ? { id: where.id } : null,
   },
@@ -121,6 +126,23 @@ test('public catalog is bounded for shop and homepage requests', async () => {
   assert.equal(calls.products.take, 6);
   assert.equal(calls.products.skip, 0);
   assert.equal(res.body.hasNextPage, true);
+});
+
+test('storefront applies category priority before paginating in-stock product cards', async () => {
+  const res = response();
+  await publicProducts.getAllProducts({ query: { sort: 'storefront', page: '2', limit: '6' } }, res);
+
+  assert.equal(res.statusCode, 200);
+  assert.deepEqual(res.body.products, [{ id: 'fuel-sensor', category: 'fuel-sensors' }]);
+  assert.deepEqual(calls.productCount.where, { inStock: true });
+  assert.deepEqual(calls.storefront.values, [6, 6]);
+  const sql = calls.storefront.text;
+  assert.match(sql, /WHERE "inStock" = true/);
+  assert.match(sql, /cctv[^\n]+THEN 3/);
+  assert.match(sql, /dash-cameras[^\n]+THEN 2/);
+  assert.match(sql, /fuel-sensors[^\n]+THEN 0/);
+  assert.match(sql, /"createdAt" ASC, "id" ASC\s+LIMIT \$1 OFFSET \$2/);
+  assert.doesNotMatch(sql, /"galleryImages"/);
 });
 
 test('catalog category, search, and sort share one filtered pagination query', async () => {

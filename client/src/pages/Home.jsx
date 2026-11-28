@@ -4,6 +4,7 @@ import api from '../services/api';
 import ProductCard from '../components/common/ProductCard';
 import TrackingMapHero from '../components/common/TrackingMapHero';
 import TalkToTeamCard from '../components/common/TalkToTeamCard';
+import { sortStorefrontProducts } from '../utils/productCatalogOrder';
 import { MapPin, Camera, ArrowRight } from 'lucide-react';
 
 const Home = () => {
@@ -11,8 +12,8 @@ const Home = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    api.get('/products', { params: { page: 1, limit: 6 } }).then((res) => {
-      if (res.data.success) setProducts(res.data.products);
+    api.get('/products', { params: { sort: 'storefront' } }).then((res) => {
+      if (res.data.success) setProducts(sortStorefrontProducts(res.data.products));
     }).catch(console.error).finally(() => setLoading(false));
   }, []);
 
@@ -54,11 +55,11 @@ const Home = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-            {products.slice(0, 6).map((product, idx) => (
+            {products.map((product, idx) => (
               <div
                 key={product.id}
                 className="product-card-enter"
-                style={{ animationDelay: `${idx * 60}ms` }}
+                style={{ animationDelay: `${Math.min(idx, 5) * 60}ms` }}
               >
                 <ProductCard product={product} />
               </div>

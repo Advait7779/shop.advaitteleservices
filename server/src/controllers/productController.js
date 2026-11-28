@@ -1,6 +1,14 @@
+const { Prisma } = require('@prisma/client');
 const prisma = require('../config/db');
 const { parsePagination } = require('../utils/pagination');
 const { isGpsProduct, SIM_OPTION_CARDS, summarizeReviews } = require('../utils/productOptions');
+
+const productCardSelect = {
+  id: true, slug: true, title: true, subtitle: true, description: true,
+  category: true, originalPrice: true, sellingPrice: true, discountPercent: true,
+  planOptions: true, primaryImage: true, inStock: true, rating: true, reviewCount: true,
+};
+const productCardColumns = Prisma.join(Object.keys(productCardSelect).map((field) => Prisma.raw(`"${field}"`)));
 
 exports.getAllProducts = async (req, res) => {
   try {
@@ -28,22 +36,23 @@ exports.getAllProducts = async (req, res) => {
       ];
     }
 
-    const [products, totalCount] = await Promise.all([
-      prisma.product.findMany({
-        where,
-        orderBy,
-        take: limit,
-        skip,
-        select: {
-          id: true, slug: true, title: true, subtitle: true, description: true,
-          category: true,
-          originalPrice: true, sellingPrice: true, discountPercent: true,
-          planOptions: true, primaryImage: true, inStock: true,
-          rating: true, reviewCount: true,
-        },
-      }),
-      prisma.product.count({ where }),
-    ]);
+    const storefrontOrder = sort === 'storefront' && !category && !search;
+    const productList = storefrontOrder
+      ? prisma.$queryRaw`
+        SELECT ${productCardColumns}
+        FROM "products"
+        WHERE "inStock" = true
+        ORDER BY CASE
+          WHEN "category" ILIKE '%cctv%' OR "slug" ILIKE '%cctv%' OR "title" ILIKE '%cctv%' THEN 3
+          WHEN "category" = 'dash-cameras' OR "slug" ~* 'dash[-_ ]?cam' OR "title" ~* 'dash[-_ ]?cam' THEN 2
+          WHEN "category" IN ('vehicle-gps', 'magnetic-trackers', 'personal-gps', 'fuel-sensors') THEN 0
+          ELSE 1
+        END, "createdAt" ASC, "id" ASC
+        LIMIT ${limit} OFFSET ${skip}
+      `
+      : prisma.product.findMany({ where, orderBy, take: limit, skip, select: productCardSelect });
+
+    const [products, totalCount] = await Promise.all([productList, prisma.product.count({ where })]);
 
     return res.status(200).json({
       success: true,

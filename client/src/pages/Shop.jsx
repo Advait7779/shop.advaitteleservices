@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import api from '../services/api';
 import ProductCard from '../components/common/ProductCard';
 import { shopCategoryLink } from '../data/productCategories';
+import { sortStorefrontProducts } from '../utils/productCatalogOrder';
 import { useProductCategories } from '../context/CategoryContext';
 import { Grid2X2, MapPin, Radio, Fuel, UserRound, Camera, Tag } from 'lucide-react';
 import ThemeSelect from '../components/common/ThemeSelect';
@@ -40,18 +41,23 @@ const Shop = () => {
         setLoadError(false);
         if (page === 1) setLoading(true);
         else setLoadingMore(true);
+        const useStorefrontOrder = !sort && !category && !searchQuery;
+        const catalogSort = useStorefrontOrder ? 'storefront' : sort;
         const res = await api.get('/products', { params: {
           page, limit: 24,
           ...(category ? { category } : {}),
           ...(searchQuery ? { search: searchQuery } : {}),
-          ...(sort ? { sort } : {}),
+          ...(catalogSort ? { sort: catalogSort } : {}),
         }, signal: controller.signal });
         if (res.data.success) {
           setTotalCount(res.data.totalCount);
           setProducts((previous) => {
-            if (page === 1) return res.data.products;
-            const seen = new Set(previous.map((product) => product.id));
-            return [...previous, ...res.data.products.filter((product) => !seen.has(product.id))];
+            let nextProducts = res.data.products;
+            if (page > 1) {
+              const seen = new Set(previous.map((product) => product.id));
+              nextProducts = [...previous, ...nextProducts.filter((product) => !seen.has(product.id))];
+            }
+            return useStorefrontOrder ? sortStorefrontProducts(nextProducts) : nextProducts;
           });
           setHasNextPage(res.data.hasNextPage);
         }
