@@ -1,6 +1,7 @@
 const router = require('express').Router();
 const prisma = require('../config/db');
 const { sharedAuthLimit } = require('../services/authThrottle');
+const storefrontController = require('../controllers/storefrontController');
 
 const startingCount = 100_000;
 const counterKey = { id: 'storefront' };
@@ -23,5 +24,7 @@ router.post('/views', sharedAuthLimit('storefront-views', 120, 60_000), async (r
 
   return res.json({ total: startingCount + recorded, startingCount });
 });
+
+router.post('/callback', sharedAuthLimit('storefront-callback', 15, 60_000), storefrontController.requestTeamCallback);
 
 module.exports = router;

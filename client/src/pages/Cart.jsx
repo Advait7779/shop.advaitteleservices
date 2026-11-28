@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import api from '../services/api';
 import { formatMoney } from '../utils/money';
+import { getPlanOptionHeading } from '../utils/productOptions';
 import { companyName } from '../utils/branding';
 import { 
   ShoppingCart, 
@@ -377,7 +378,7 @@ const Cart = () => {
                           {item.product?.title}
                         </Link>
                         <div className="text-xs text-gray-500">
-                          {item.planDuration?.includes(' · ') ? 'Plan & SIM:' : 'Subscription Plan:'}{' '}
+                          {getPlanOptionHeading(item.planDuration)}:{' '}
                           <span className="font-semibold text-brand-800">{item.planDuration}</span>
                         </div>
                         <div className="text-xs font-bold text-gray-900">

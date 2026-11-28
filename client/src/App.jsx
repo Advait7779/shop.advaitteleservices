@@ -28,6 +28,7 @@ const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const AdminOrders = lazy(() => import('./pages/admin/AdminOrders'));
 const AdminProducts = lazy(() => import('./pages/admin/AdminProducts'));
 const AdminCustomers = lazy(() => import('./pages/admin/AdminCustomers'));
+const AdminCallbacks = lazy(() => import('./pages/admin/AdminCallbacks'));
 
 function AdminHome() {
   const { adminUser } = useAdminAuth();
@@ -73,6 +74,7 @@ function AppContent() {
             element={<AdminRoute permission="catalog"><CategoryProvider><AdminProducts /></CategoryProvider></AdminRoute>}
           />
           <Route path="customers" element={<AdminRoute permission="customers"><AdminCustomers /></AdminRoute>} />
+          <Route path="callbacks" element={<AdminRoute permission="callbacks"><AdminCallbacks /></AdminRoute>} />
         </Route>
         <Route path="/admin/*" element={<Navigate to="/admin" replace />} />
       </Routes></Suspense>

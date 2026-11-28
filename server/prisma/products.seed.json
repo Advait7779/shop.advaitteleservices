@@ -456,5 +456,123 @@
     "inStock": true,
     "rating": 4.8,
     "reviewCount": 4
+  },
+  {
+    "slug": "cp-plus-4ch-cctv-kit",
+    "title": "CP PLUS 4-CHANNEL FULL CCTV SETUP",
+    "category": "solar-cctv",
+    "subtitle": "Complete 4-Camera CP Plus HD Surveillance Kit: 4CH DVR, 2 Outdoor Bullet + 2 Indoor Dome Cameras, 500GB Surveillance HDD, 4CH SMPS, 90m 3+1 Cable & Connectors",
+    "originalPrice": 14999,
+    "sellingPrice": 10999,
+    "discountPercent": 27,
+    "planOptions": [
+      "Complete 4CH Setup"
+    ],
+    "primaryImage": "/products/cp-plus-4ch-cctv-kit.jpg",
+    "galleryImages": [
+      "/products/cp-plus-4ch-cctv-kit.jpg"
+    ],
+    "description": "Everything needed for turnkey home, shop, warehouse, clinic, or office security in one matched bundle. The CP Plus 4-Channel Full CCTV Setup pairs a CP Plus 4-Channel 1080p Lite DVR with 2 weatherproof IR Outdoor Bullet Cameras, 2 ceiling-mount IR Indoor Dome Cameras, a pre-matched 500GB SATA Surveillance Hard Drive for continuous 24/7 loop recording, a regulated 4-Channel 12V DC Metal SMPS Power Supply with Indian 3-pin AC cord, a 90-meter 3+1 copper CCTV coaxial cable roll, and 8 BNC + 4 DC connectors for clean plug-and-play installation—with zero SIM card dependency and optional mobile phone live viewing when connected to your router via LAN.",
+    "features": [
+      "All-in-One 4-Channel CP Plus Kit: Includes 1x 4CH HD DVR, 2x Weatherproof Outdoor IR Bullet Cameras, and 2x Wide-Angle Indoor IR Dome Cameras—matched out of the box with no extra compatibility guesswork.",
+      "500GB 24/7 Surveillance SATA HDD Included: Purpose-built continuous-duty SATA hard disk delivers weeks of H.265/H.264 motion or 24/7 loop recording with instant timeline playback over HDMI/VGA.",
+      "Up to 20m Smart IR Night Vision (Indoor + Outdoor): High-output infrared LEDs with automatic IR-Cut filter capture sharp monochrome night footage across shopfronts, parking gates, billing desks, and hallways.",
+      "Weatherproof IP66 Outdoor Bullet + Compact Dome Design: Sealed bullet housings withstand rain and dust outside gates and loading docks while the dual pearl-white dome cameras blend cleanly onto shop and lobby ceilings.",
+      "Dedicated 4-Channel 12V 5A Metal SMPS Power Supply: Industrial ventilated power distribution box with fused terminal outputs powers all 4 cameras cleanly from a single AC socket.",
+      "Complete Cabling & Connector Hardware Included: Supplied with a 90m 3+1 CCTV coaxial video+power cable roll, 8x Heavy-Duty BNC Video Jacks, and 4x 12V DC Power Plugs—zero separate wiring purchases needed."
+    ],
+    "specs": {
+      "color": "Matte Black DVR + White/Black Cameras",
+      "weight": "4.8 kg (Complete Boxed Kit)",
+      "battery": "Direct 230V AC Mains via Included 4CH SMPS + CR2032 DVR Clock Backup",
+      "powerSupply": "Included 4-Channel 12V DC Metal SMPS Box + 12V/2A DVR Power Adapter",
+      "connectivity": "Wired 4CH BNC Coaxial Video + HDMI / VGA Display Out + RJ45 LAN for Mobile App (No SIM Required)",
+      "storage": "500GB SATA Surveillance HDD Included (Expandable up to 6TB / 1x SATA Bay)",
+      "resolution": "2.4MP / 1080p Full HD Cameras with H.265+/H.264 4-Channel CP Plus DVR",
+      "nightVision": "Up to 20 Meters Smart IR Night Vision with Auto Day/Night ICR Filter",
+      "compatibility": "iOS & Android Mobile App (gCMOB / iCMOB) via Router LAN + HDMI/VGA TV or Monitor",
+      "waterproof": "IP66 Weatherproof Outdoor Bullet Cameras + Indoor Ceiling IR Dome Cameras",
+      "operatingTemp": "-10°C to +55°C Continuous 24/7 Operation",
+      "warranty": "2 Years Brand Warranty on CP Plus DVR & Cameras",
+      "skuCode": "85258010",
+      "taxCode": "18% GST Included",
+      "dimensions": "DVR: 19.7 x 19.2 x 4.1 cm | Full Kit Box"
+    },
+    "whatsInBox": [
+      "1x CP Plus 4-Channel HD DVR + 12V DVR Adapter & USB Mouse",
+      "2x CP Plus Weatherproof IR Outdoor Bullet Cameras (White/Black)",
+      "2x CP Plus Wide-Angle IR Indoor Dome Cameras (White)",
+      "1x 500GB 3.5-inch Surveillance SATA Hard Disk Drive",
+      "1x 4-Channel 12V DC Metal SMPS Power Supply Box with 3-Pin Mains Cord",
+      "1x 90 Meter 3+1 CCTV Coaxial Cable Roll (White) + 8x BNC Plugs + 4x DC Pins"
+    ],
+    "manufacturerInfo": {
+      "brand": "CP Plus (Supplied by Advait Teleservices)",
+      "warranty": "2 Years Brand Warranty on CP Plus DVR & Cameras",
+      "supportContact": "082829 82829 / sales@advaitteleservices.com",
+      "countryOfOrigin": "India"
+    },
+    "inStock": true,
+    "rating": 4.8,
+    "reviewCount": 4
+  },
+  {
+    "slug": "cp-plus-8ch-cctv-kit",
+    "title": "CP PLUS 8-CHANNEL FULL CCTV SETUP",
+    "category": "solar-cctv",
+    "subtitle": "Complete 8-Camera CP Plus Dual-Light Full-Color Surveillance Kit: 8CH DVR, 4 Outdoor Bullet + 4 Indoor Dome Cameras, 2TB HDD, 8CH SMPS, HDMI Lead, Cable Coil & Connectors",
+    "originalPrice": 24999,
+    "sellingPrice": 18999,
+    "discountPercent": 24,
+    "planOptions": [
+      "Complete 8CH Setup"
+    ],
+    "primaryImage": "/products/cp-plus-8ch-cctv-kit.jpg",
+    "galleryImages": [
+      "/products/cp-plus-8ch-cctv-kit.jpg"
+    ],
+    "description": "Designed for larger homes, multi-floor showrooms, hospitals, schools, factories, and transport yards, the CP Plus 8-Channel Full CCTV Setup delivers complete perimeter and interior visibility in a single factory-matched carton. It bundles a CP Plus 8-Channel 1080p Lite DVR with 4 weatherproof Dual-Light Outdoor Bullet Cameras, 4 Dual-Light Indoor Eyeball Dome Cameras, a high-capacity 2TB CP Plus Surveillance SATA Hard Drive for extended 24/7 loop retention across all 8 feeds, an 8-Channel Metal SMPS Power Supply with Indian 3-pin AC cord, a gold-plated HDMI TV/monitor lead, a printed CCTV Cable Kit installation manual, white 3+1 coaxial cable coil, and all BNC video + 12V DC power connectors—with zero SIM requirement and instant mobile live viewing when linked to broadband via LAN.",
+    "features": [
+      "Complete 8-Camera Dual-Light Coverage: Includes 1x 8CH CP Plus HD DVR paired with 4x Outdoor Weatherproof Bullet Cameras and 4x Indoor Ceiling Eyeball Dome Cameras for simultaneous gate, parking, corridor, floor, and cash-counter coverage.",
+      "Dual-Light Smart Full-Color Night Vision: Built-in warm LED illumination alongside high-power infrared arrays switches seamlessly at night to reveal crisp clothing colors, vehicle shades, and clear facial detail up to 25 meters.",
+      "Massive 2TB CP Plus Surveillance Hard Drive Included: Continuous-duty 2TB 3.5-inch SATA HDD stores weeks of synchronized 8-channel H.265+/H.264 footage without frequent overwriting.",
+      "Dedicated 8-Channel 12V DC SMPS + Printed Guide: Clean metal power box with an 8-pair screw-terminal strip distributes surge-protected power to all 8 cameras cleanly, complete with Economy CCTV Cable Kit user manual.",
+      "Included HDMI Cable + Router Mobile App Support: Connects directly to any LED TV or monitor with the bundled gold-plated HDMI lead and supports remote viewing on gCMOB / iCMOB mobile apps over office broadband—no SIM needed.",
+      "Full Wiring & Connector Pack Out of the Box: Comes stocked with a white CP Plus 3+1 CCTV coaxial cable roll, heavy-duty gold-pin BNC video jacks, and red/black 12V DC power pins for immediate installer fitment."
+    ],
+    "specs": {
+      "color": "Matte Black 8CH DVR + White/Black Dual-Light Cameras",
+      "weight": "7.6 kg (Complete Boxed 8CH Setup)",
+      "battery": "Direct 230V AC Mains via Included 8CH SMPS + CR2032 DVR Clock Backup",
+      "powerSupply": "Included CP Plus 8-Channel 12V DC Metal SMPS (8-Pair Terminal Strip) + 12V DVR Adapter",
+      "connectivity": "Wired 8CH BNC Coaxial Video + HDMI / VGA Display Out + RJ45 LAN for Mobile App (No SIM Required)",
+      "storage": "2TB CP Plus Surveillance SATA HDD Included (Extended 8-Channel 24/7 Loop Storage)",
+      "resolution": "2.4MP / 1080p Full HD Dual-Light Cameras with H.265+/H.264 8-Channel CP Plus DVR",
+      "nightVision": "Dual-Light Smart Color + IR Night Vision · Up to 25 Meters Range · Auto Day/Night ICR",
+      "compatibility": "iOS & Android Mobile App (gCMOB / iCMOB) via Router LAN + Bundled HDMI Cable for TV/Monitor",
+      "waterproof": "IP66 Weatherproof Outdoor Bullet Cameras + Indoor Ceiling Eyeball Dome Cameras",
+      "operatingTemp": "-10°C to +55°C Continuous 24/7 Operation",
+      "warranty": "2 Years Brand Warranty on CP Plus DVR, Cameras & 2TB HDD",
+      "skuCode": "85258010",
+      "taxCode": "18% GST Included",
+      "dimensions": "DVR: 26.0 x 22.5 x 4.8 cm | Full 8CH Master Box"
+    },
+    "whatsInBox": [
+      "1x CP Plus 8-Channel HD DVR + 12V DVR Power Adapter & USB Mouse",
+      "4x CP Plus Dual-Light Full-Color IR Outdoor Bullet Cameras (White/Black)",
+      "4x CP Plus Dual-Light Full-Color IR Indoor Eyeball Dome Cameras (White)",
+      "1x CP Plus 2TB 3.5-inch Surveillance SATA Hard Disk Drive",
+      "1x CP Plus 8-Channel 12V DC Metal SMPS Power Supply with 3-Pin Mains Cord",
+      "1x Gold-Plated HDMI Cable + White 3+1 Coaxial Cable Roll + 16x BNC Plugs + 8x DC Pins + Installation Manual"
+    ],
+    "manufacturerInfo": {
+      "brand": "CP Plus (Supplied by Advait Teleservices)",
+      "warranty": "2 Years Brand Warranty on CP Plus DVR, Cameras & 2TB HDD",
+      "supportContact": "082829 82829 / sales@advaitteleservices.com",
+      "countryOfOrigin": "India"
+    },
+    "inStock": true,
+    "rating": 4.9,
+    "reviewCount": 4
   }
 ]

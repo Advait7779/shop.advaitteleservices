@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useNavigate, useLocation } from 'react-router-do
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import { companyName } from '../../utils/branding';
 import { 
-  LayoutDashboard, ShoppingBag, Package, Users, 
+  LayoutDashboard, ShoppingBag, Package, Users, PhoneCall,
   LogOut, Menu, X, Shield, ChevronRight, Calendar
 } from 'lucide-react';
 
@@ -63,6 +63,7 @@ const AdminLayout = () => {
     { to: '/admin/orders', label: 'Orders & Shipments', icon: ShoppingBag, permission: 'orders' },
     { to: '/admin/products', label: 'GPS Products', icon: Package, permission: 'catalog' },
     { to: '/admin/customers', label: 'Customers', icon: Users, permission: 'customers' },
+    { to: '/admin/callbacks', label: 'Callback Requests', icon: PhoneCall, permission: 'callbacks' },
   ].filter((link) => adminUser.permissions.includes(link.permission));
 
   const getPageTitle = () => {
@@ -70,6 +71,7 @@ const AdminLayout = () => {
     if (location.pathname.startsWith('/admin/orders')) return 'Order Fulfillment & Tracking';
     if (location.pathname.startsWith('/admin/products')) return 'Product Catalog & Pricing';
     if (location.pathname.startsWith('/admin/customers')) return 'Customer Directory';
+    if (location.pathname === '/admin/callbacks') return 'Callback Requests';
     return 'Admin Portal';
   };
 

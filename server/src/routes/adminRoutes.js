@@ -12,6 +12,7 @@ const adminOrderController = require('../controllers/adminOrderController');
 const adminStatsController = require('../controllers/adminStatsController');
 const adminCustomerController = require('../controllers/adminCustomerController');
 const adminUploadController = require('../controllers/adminUploadController');
+const storefrontController = require('../controllers/storefrontController');
 
 // Enable with ADMIN_SLOW_REQUEST_MS to identify slow admin endpoints without
 // logging request parameters, customer data, or authentication credentials.
@@ -38,7 +39,7 @@ router.get('/auth/me', adminAuthController.getAdminProfile);
 router.use((req, res, next) => {
   res.once('finish', () => {
     if (!req.route) return;
-    const sensitiveRead = ['/customers', '/orders/:id'].includes(req.route.path);
+    const sensitiveRead = ['/customers', '/orders/:id', '/callbacks'].includes(req.route.path);
     if (res.statusCode === 403 || sensitiveRead || req.method !== 'GET') {
       audit('admin_action', {
         actorId: req.user.id, method: req.method, route: req.route.path, status: res.statusCode,
@@ -74,5 +75,6 @@ router.patch('/orders/:id/status', orders, adminOrderController.updateOrderStatu
 
 // Customer Directory
 router.get('/customers', requirePermission('customers'), adminCustomerController.getAllCustomersAdmin);
+router.get('/callbacks', requirePermission('callbacks'), storefrontController.getTeamCallbacksAdmin);
 
 module.exports = router;

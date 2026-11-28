@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import api from '../services/api';
 import ProductCard from '../components/common/ProductCard';
 import TrackingMapHero from '../components/common/TrackingMapHero';
+import TalkToTeamCard from '../components/common/TalkToTeamCard';
 import { MapPin, Camera, ArrowRight } from 'lucide-react';
 
 const Home = () => {
@@ -73,6 +74,10 @@ const Home = () => {
             <span>View All Products in Shop</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
+        </div>
+
+        <div className="mt-10 reveal">
+          <TalkToTeamCard />
         </div>
       </section>
 

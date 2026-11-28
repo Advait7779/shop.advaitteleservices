@@ -5,18 +5,20 @@ import { formatMoney } from '../utils/money';
 import { companyName } from '../utils/branding';
 import { useCart } from '../context/CartContext';
 import {
-  ShoppingCart, ShieldCheck, Check, Truck, PhoneCall,
+  ShoppingCart, ShieldCheck, Check, Truck,
   Plus, Minus, Star, BatteryCharging, Wifi, Shield, CarFront
 } from 'lucide-react';
 import ThemeSelect from '../components/common/ThemeSelect';
 import SimOptionSelector from '../components/common/SimOptionSelector';
 import ProductReviewsSection from '../components/common/ProductReviewsSection';
 import RelatedProducts from '../components/common/RelatedProducts';
+import TalkToTeamCard from '../components/common/TalkToTeamCard';
 import {
   isGpsProduct,
   SIM_OPTIONS,
   formatPlanSelection,
   formatSpecLabel,
+  getPlanOptionHeading,
 } from '../utils/productOptions';
 
 const CATEGORY_BADGES = {
@@ -231,7 +233,7 @@ const ProductDetails = () => {
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[11px] font-bold text-brand-800 bg-brand-100 px-2.5 py-0.5 rounded-full">
-                  {product.slug?.includes('dashcam') ? '4G GPS Dashcam' : (CATEGORY_BADGES[product.category] || companyName)}
+                  {product.slug?.includes('dashcam') ? '4G GPS Dashcam' : product.slug?.includes('8ch') ? 'Complete 8CH CCTV Setup' : product.slug?.includes('cctv-kit') ? 'Complete 4CH CCTV Setup' : (CATEGORY_BADGES[product.category] || companyName)}
                 </span>
                 <span className="text-[11px] font-bold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-full flex items-center gap-1">
                   <Check className="w-3 h-3" /> In Stock &amp; Ready to Dispatch
@@ -296,21 +298,23 @@ const ProductDetails = () => {
               </div>
             )}
 
-            {/* Plan Selector */}
-            <div>
-              <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">
-                Subscription Plan:
-              </label>
-              <ThemeSelect
-                value={selectedPlan}
-                onChange={(e) => setSelectedPlan(e.target.value)}
-                options={(product.planOptions || []).map((opt) => ({
-                  value: opt,
-                  label: opt,
-                }))}
-                className="w-full sm:w-72"
-              />
-            </div>
+            {/* Plan / Option Selector */}
+            {(product.planOptions || []).length > 1 && (
+              <div>
+                <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">
+                  {getPlanOptionHeading(product.planOptions)}:
+                </label>
+                <ThemeSelect
+                  value={selectedPlan}
+                  onChange={(e) => setSelectedPlan(e.target.value)}
+                  options={(product.planOptions || []).map((opt) => ({
+                    value: opt,
+                    label: opt,
+                  }))}
+                  className="w-full sm:w-72"
+                />
+              </div>
+            )}
 
             {/* GPS SIM Selector — Shown Strictly for GPS Tracking Devices */}
             {showSimSelector && (
@@ -375,11 +379,14 @@ const ProductDetails = () => {
                 <Truck className="w-4 h-4 text-brand-700" />
                 <span>Free Pan-India Courier Delivery</span>
               </div>
-              <div className="flex items-center gap-1.5">
-                <PhoneCall className="w-4 h-4 text-brand-700" />
-                <span>Support: 082829 82829</span>
-              </div>
             </div>
+
+            {/* Product Query / Team Callback Card */}
+            <TalkToTeamCard
+              variant="compact"
+              productTitle={product.title}
+              productSlug={product.slug}
+            />
           </div>
         </div>
       </section>

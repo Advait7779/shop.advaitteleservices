@@ -18,6 +18,8 @@ export const productCategories = [
   ] },
   { id: 'solar-cctv', label: 'Solar CCTV', items: [
     { label: 'Solar 4G Camera', search: 'CCTV TRUEVIEW SOLAR 4G' },
+    { label: 'CP Plus 4CH CCTV Setup', search: 'CP PLUS 4-CHANNEL FULL CCTV SETUP' },
+    { label: 'CP Plus 8CH CCTV Setup', search: 'CP PLUS 8-CHANNEL FULL CCTV SETUP' },
   ] },
 ];
 

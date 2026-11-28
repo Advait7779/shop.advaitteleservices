@@ -60,12 +60,23 @@ const SPEC_LABELS = {
   connectivity: 'Network & SIM',
   gnss: 'Positioning System',
   compatibility: 'Compatible With',
+  storage: 'Included Storage',
+  resolution: 'Video Resolution',
+  nightVision: 'Night Vision',
   waterproof: 'Weather Protection',
   operatingTemp: 'Operating Temp',
   warranty: 'Warranty Coverage',
   skuCode: 'HSN / SKU Code',
   taxCode: 'Tax & Billing',
 };
+
+export function getPlanOptionHeading(value = '') {
+  const sample = Array.isArray(value) ? (value[0] || '') : String(value || '');
+  if (/kit|bundle|setup|pack/i.test(sample)) return 'Included Kit';
+  if (/channel/i.test(sample)) return 'Channel Configuration';
+  if (sample.includes(' · ')) return 'Plan & SIM';
+  return 'Subscription Plan';
+}
 
 export function isValidClientPlan(product, rawPlan) {
   if (!product || typeof rawPlan !== 'string') return false;

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '../services/api';
 import { formatMoney } from '../utils/money';
+import { getPlanOptionHeading } from '../utils/productOptions';
 import { companyName } from '../utils/branding';
 import { CheckCircle2, Package, Printer, ArrowRight, ShieldCheck, MapPin } from 'lucide-react';
 
@@ -206,7 +207,7 @@ const OrderSuccess = () => {
                 <div className="min-w-0 break-words">
                   <p className="font-bold text-gray-900">{item.productTitle}</p>
                   <p className="text-[11px] text-gray-500">
-                    {item.planDuration?.includes(' · ') ? 'Plan & SIM' : 'Subscription Plan'}: {item.planDuration}
+                    {getPlanOptionHeading(item.planDuration)}: {item.planDuration}
                   </p>
                 </div>
                 <div className="text-left sm:text-right shrink-0">
