@@ -7,13 +7,17 @@ import TalkToTeamCard from '../components/common/TalkToTeamCard';
 import { sortStorefrontProducts } from '../utils/productCatalogOrder';
 import { MapPin, Camera, ArrowRight } from 'lucide-react';
 
+const HOME_PRODUCT_LIMIT = 9;
+
 const Home = () => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     api.get('/products', { params: { sort: 'storefront' } }).then((res) => {
-      if (res.data.success) setProducts(sortStorefrontProducts(res.data.products));
+      if (res.data.success) {
+        setProducts(sortStorefrontProducts(res.data.products).slice(0, HOME_PRODUCT_LIMIT));
+      }
     }).catch(console.error).finally(() => setLoading(false));
   }, []);
 
@@ -30,7 +34,7 @@ const Home = () => {
             <h1 id="tracking-hero-title">Live tracking.<br /><span>Made simple.</span></h1>
             <p className="tracking-hero__description">Follow every vehicle in real time.</p>
             <div className="tracking-hero__actions">
-              <Link to="/shop?category=vehicle-gps" className="tracking-hero__primary">Explore GPS trackers</Link>
+              <Link to="/shop?category=gps" className="tracking-hero__primary"><span>Explore GPS trackers</span></Link>
             </div>
           </div>
         </section>
@@ -49,7 +53,7 @@ const Home = () => {
 
         {loading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-            {[...Array(6)].map((_, i) => (
+            {Array.from({ length: HOME_PRODUCT_LIMIT }, (_, i) => (
               <div key={i} className="h-[360px] bg-brand-100/30 rounded-2xl animate-pulse"></div>
             ))}
           </div>
@@ -105,7 +109,7 @@ const Home = () => {
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link
-                  to="/shop?category=vehicle-gps"
+                  to="/shop?category=gps"
                   className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#293d54] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#172536] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#385775]"
                 >
                   <MapPin className="h-4 w-4" aria-hidden="true" />

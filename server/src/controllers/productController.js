@@ -10,10 +10,13 @@ const productCardSelect = {
 };
 const productCardColumns = Prisma.join(Object.keys(productCardSelect).map((field) => Prisma.raw(`"${field}"`)));
 
+const GPS_GROUP_CATEGORIES = ['vehicle-gps', 'magnetic-trackers', 'fuel-sensors', 'personal-gps'];
+
 exports.getAllProducts = async (req, res) => {
   try {
     const { sort, search, category } = req.query;
-    if (category && (typeof category !== 'string' || !(await prisma.productCategory.findUnique({ where: { id: category }, select: { id: true } })))) {
+    const isVirtualGpsGroup = category === 'gps';
+    if (category && !isVirtualGpsGroup && (typeof category !== 'string' || !(await prisma.productCategory.findUnique({ where: { id: category }, select: { id: true } })))) {
       return res.status(400).json({ success: false, message: 'Unknown product category.' });
     }
     let pagination;
@@ -27,7 +30,7 @@ exports.getAllProducts = async (req, res) => {
     if (sort === 'name-asc') orderBy = [{ title: 'asc' }, { id: 'asc' }];
 
     const where = { inStock: true };
-    if (category) where.category = category;
+    if (category) where.category = isVirtualGpsGroup ? { in: GPS_GROUP_CATEGORIES } : category;
     if (search) {
       where.OR = [
         { title: { contains: search, mode: 'insensitive' } },

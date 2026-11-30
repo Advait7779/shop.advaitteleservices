@@ -7,7 +7,23 @@ const reviewsBySlug = require('./productReviews.seed.json');
 
 const prisma = new PrismaClient();
 
+const DEFAULT_CATEGORIES = [
+  { id: 'vehicle-gps', label: 'Vehicle GPS', sortOrder: 0 },
+  { id: 'magnetic-trackers', label: 'Magnetic Trackers', sortOrder: 1 },
+  { id: 'fuel-sensors', label: 'Fuel Sensors', sortOrder: 2 },
+  { id: 'personal-gps', label: 'Personal GPS', sortOrder: 3 },
+  { id: 'cctv', label: 'CCTV', sortOrder: 4 },
+  { id: 'solar-cctv', label: 'Solar CCTV', sortOrder: 5 },
+  { id: 'dash-cameras', label: 'Dashcam', sortOrder: 6 },
+  { id: 'security-doors', label: 'Security Doors', sortOrder: 7 },
+];
+
 async function main() {
+  await prisma.productCategory.createMany({
+    data: DEFAULT_CATEGORIES,
+    skipDuplicates: true,
+  });
+
   for (const product of products) {
     const images = [product.primaryImage, ...product.galleryImages];
     for (const image of images) {

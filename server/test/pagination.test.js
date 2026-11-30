@@ -163,6 +163,13 @@ test('catalog category, search, and sort share one filtered pagination query', a
   assert.equal(custom.statusCode, 200);
   assert.equal(calls.products.where.category, 'dash-cameras');
 
+  const gpsGroup = response();
+  await publicProducts.getAllProducts({ query: { category: 'gps' } }, gpsGroup);
+  assert.equal(gpsGroup.statusCode, 200);
+  assert.deepEqual(calls.products.where.category, {
+    in: ['vehicle-gps', 'magnetic-trackers', 'fuel-sensors', 'personal-gps'],
+  });
+
   const invalid = response();
   await publicProducts.getAllProducts({ query: { category: 'unknown' } }, invalid);
   assert.equal(invalid.statusCode, 400);

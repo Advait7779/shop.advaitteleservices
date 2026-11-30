@@ -26,7 +26,10 @@ const CATEGORY_BADGES = {
   'magnetic-trackers': 'Magnetic GPS Tracker',
   'personal-gps': 'Personal GPS Tracker',
   'fuel-sensors': 'Fuel Telemetry Sensor',
+  'cctv': 'CCTV Surveillance',
   'solar-cctv': 'Solar 4G Security Camera',
+  'dash-cameras': 'Dashcam',
+  'security-doors': 'Security Door',
 };
 
 const buildQuickHighlights = (product) => {
@@ -168,7 +171,7 @@ const ProductDetails = () => {
   return (
     <div className="min-w-0 space-y-12 pb-20">
       {/* Slim breadcrumb bar */}
-      <div className="bg-gradient-to-r from-[#172536] via-[#293d54] to-[#385775] pb-4 pt-24 text-white">
+      <div className="bg-gradient-to-r from-[#172536] via-[#293d54] to-[#385775] pb-4 pt-20 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-2 text-xs font-medium">
           <Link to="/" className="text-brand-400 hover:text-white transition-colors duration-200">Home</Link>
           <span className="text-brand-700">&gt;</span>
@@ -183,7 +186,7 @@ const ProductDetails = () => {
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] lg:grid-cols-12 gap-8 lg:gap-12">
           {/* LEFT: Vertical Side Thumbnails + Main Featured Viewer */}
           <div className="min-w-0 lg:col-span-6 reveal-left">
-            <div className="lg:sticky lg:top-24 flex flex-col-reverse sm:flex-row gap-3.5 items-stretch sm:items-start">
+            <div className="lg:sticky lg:top-20 flex flex-col-reverse sm:flex-row gap-3.5 items-stretch sm:items-start">
               {gallery.length > 0 && (
                 <div
                   className="flex sm:flex-col gap-2.5 shrink-0 justify-center sm:justify-start flex-wrap sm:flex-nowrap"

@@ -403,7 +403,7 @@
   {
     "slug": "4g-ai-gps-dashcam",
     "title": "4G AI GPS DASHCAM",
-    "category": "vehicle-gps",
+    "category": "dash-cameras",
     "subtitle": "Cloud 4G LTE Live-Streaming Fleet & Car GPS Dashcam with Tamper-Lock SIM/SD Bay & Real-Time Location",
     "originalPrice": 14999,
     "sellingPrice": 11999,
@@ -460,7 +460,7 @@
   {
     "slug": "cp-plus-4ch-cctv-kit",
     "title": "CP PLUS 4-CHANNEL FULL CCTV SETUP",
-    "category": "solar-cctv",
+    "category": "cctv",
     "subtitle": "Complete 4-Camera CP Plus HD Surveillance Kit: 4CH DVR, 2 Outdoor Bullet + 2 Indoor Dome Cameras, 500GB Surveillance HDD, 4CH SMPS, 90m 3+1 Cable & Connectors",
     "originalPrice": 14999,
     "sellingPrice": 10999,
@@ -519,7 +519,7 @@
   {
     "slug": "cp-plus-8ch-cctv-kit",
     "title": "CP PLUS 8-CHANNEL FULL CCTV SETUP",
-    "category": "solar-cctv",
+    "category": "cctv",
     "subtitle": "Complete 8-Camera CP Plus Dual-Light Full-Color Surveillance Kit: 8CH DVR, 4 Outdoor Bullet + 4 Indoor Dome Cameras, 2TB HDD, 8CH SMPS, HDMI Lead, Cable Coil & Connectors",
     "originalPrice": 24999,
     "sellingPrice": 18999,

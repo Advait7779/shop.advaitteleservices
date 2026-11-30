@@ -69,12 +69,6 @@ const MapSvgDefs = () => (
       <stop offset="100%" stopColor="#b9dfe6" />
     </linearGradient>
 
-    <linearGradient id="advait-gps-pin-grad" x1="0.2" y1="0.1" x2="0.85" y2="0.95">
-      <stop offset="0%" stopColor="#3ba3e3" />
-      <stop offset="55%" stopColor="#2582bf" />
-      <stop offset="100%" stopColor="#165a88" />
-    </linearGradient>
-
     <linearGradient id="advait-car-body-grad" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stopColor="#f5f9fc" />
       <stop offset="50%" stopColor="#ffffff" />
@@ -99,12 +93,40 @@ const MapSvgDefs = () => (
       <stop offset="100%" stopColor="#fff8d6" stopOpacity="0" />
     </linearGradient>
 
+    <linearGradient id="advait-truck-box-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stopColor="#eef4f8" />
+      <stop offset="50%" stopColor="#ffffff" />
+      <stop offset="100%" stopColor="#d5e1ea" />
+    </linearGradient>
+
+    <linearGradient id="advait-truck-cab-grad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stopColor="#243c54" />
+      <stop offset="60%" stopColor="#325272" />
+      <stop offset="100%" stopColor="#1b2f44" />
+    </linearGradient>
+
+    <radialGradient id="advait-vehicle-beacon-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stopColor="#094a88" stopOpacity="0.62" />
+      <stop offset="52%" stopColor="#1368b8" stopOpacity="0.34" />
+      <stop offset="100%" stopColor="#1e75b3" stopOpacity="0" />
+    </radialGradient>
+
+    <linearGradient id="advait-bike-body-grad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stopColor="#162b40" />
+      <stop offset="52%" stopColor="#265078" />
+      <stop offset="100%" stopColor="#1b3a59" />
+    </linearGradient>
+
     <filter id="advait-marker-shadow" x="-60%" y="-60%" width="220%" height="220%">
       <feDropShadow dx="0" dy="4" stdDeviation="4.5" floodColor="#152f45" floodOpacity="0.28" />
     </filter>
 
     <filter id="advait-car-shadow" x="-70%" y="-70%" width="240%" height="240%">
       <feDropShadow dx="1.5" dy="4" stdDeviation="3.6" floodColor="#0e2538" floodOpacity="0.30" />
+    </filter>
+
+    <filter id="advait-bike-shadow" x="-80%" y="-80%" width="260%" height="260%">
+      <feDropShadow dx="0" dy="0" stdDeviation="2.8" floodColor="#0e2538" floodOpacity="0.34" />
     </filter>
   </defs>
 );
@@ -215,49 +237,24 @@ const AerialRiverBridge = ({ p1, p2, roadWidth, riverD, clipId }) => {
 };
 
 /**
- * Clean GPS trip start waypoint dot marking where the vehicle departs from.
+ * Shared intense dark-blue GPS sonar halo & ambient glow around live vehicles.
  */
-const RouteStartDot = ({ x, y }) => (
-  <g transform={`translate(${x} ${y})`}>
-    <circle cx="0" cy="0" r="10.5" fill="#2582bf" opacity="0.18" />
-    <circle cx="0" cy="0" r="5.8" fill="#1e75b3" stroke="#ffffff" strokeWidth="2.5" />
-  </g>
-);
-
-/**
- * Realistic GPS drop/destination pin with soft ground-level beacon pulses.
- */
-const GpsDropPin = ({ x, y, scale = 1 }) => (
-  <g transform={`translate(${x} ${y}) scale(${scale})`}>
-    <circle cx="0" cy="0" r="10" className="map-gps-pulse map-gps-pulse--outer" />
-    <circle cx="0" cy="0" r="10" className="map-gps-pulse map-gps-pulse--inner" />
-    <circle cx="0" cy="0" r="14" fill="#2582bf" opacity="0.14" />
-
-    <ellipse cx="0" cy="2" rx="9" ry="3.4" fill="#173852" opacity="0.24" />
-
-    <g filter="url(#advait-marker-shadow)">
-      <path
-        d="M 0 0 C -3.8 -8 -16 -20 -16 -30 C -16 -38.8 -8.8 -46 0 -46 C 8.8 -46 16 -38.8 16 -30 C 16 -20 3.8 -8 0 0 Z"
-        fill="url(#advait-gps-pin-grad)"
-        stroke="#ffffff"
-        strokeWidth="2.6"
-        strokeLinejoin="round"
-      />
-      <circle cx="0" cy="-30" r="6.5" fill="#ffffff" />
-      <circle cx="0" cy="-30" r="2.8" fill="#1d74b3" />
-    </g>
+const VehicleGpsHalo = ({ cx = 0, radius = 28 }) => (
+  <g transform={`translate(${cx} 0)`}>
+    <circle cx="0" cy="0" r={radius} fill="url(#advait-vehicle-beacon-glow)" />
+    <circle cx="0" cy="0" r="15" className="map-car-gps-ring" />
+    <circle cx="0" cy="0" r="14" className="map-car-gps-ring--delayed" />
   </g>
 );
 
 /**
  * Realistic top-down Pearl-White modern SUV/Sedan oriented along +X,
- * driving along the route towards the GPS drop pin.
+ * driving continuously from top-left entrance off the right banner edge.
  */
 const RealisticVehicle = React.forwardRef(({ initialTransform, scale = 1 }, ref) => (
   <g ref={ref} transform={initialTransform}>
     <g transform={`scale(${scale * 0.88})`}>
-      <circle cx="0" cy="0" r="15" className="map-car-gps-ring" />
-      <circle cx="0" cy="0" r="13.5" fill="#2582bf" opacity="0.14" />
+      <VehicleGpsHalo cx={0} radius={27} />
 
       <polygon points="16,-6.8 48,-15 48,15 16,6.8" fill="url(#advait-headlight-beam)" />
 
@@ -318,145 +315,249 @@ const RealisticVehicle = React.forwardRef(({ initialTransform, scale = 1 }, ref)
 ));
 
 /**
- * Calm, realistic 28-second GPS trip cycle:
- *  - [0.00, 0.80] (~22.4s): Smooth steady vehicle drive from start dot to GPS drop pin
- *  - [0.80, 0.94] (~3.9s):  Parked arrival hold right below the GPS drop pin
- *  - [0.94, 1.00] (~1.7s):  Gentle crossfade reset back to start waypoint
+ * Realistic top-down commercial Cargo Truck oriented along +X,
+ * entering from the left side of the map banner and exiting below the bottom edge.
  */
-function evaluateTripCycle(elapsedMs) {
-  const cycleMs = 28000;
-  const phase = (elapsedMs % cycleMs) / cycleMs;
+const RealisticTruck = React.forwardRef(({ initialTransform, scale = 0.86 }, ref) => (
+  <g ref={ref} transform={initialTransform}>
+    <g transform={`scale(${scale})`}>
+      <VehicleGpsHalo cx={-2} radius={30} />
 
-  if (phase <= 0.80) {
-    const u = phase / 0.80;
-    const eased = u < 0.5
-      ? 0.5 * Math.pow(2 * u, 1.32)
-      : 1 - 0.5 * Math.pow(2 * (1 - u), 1.32);
-    const opacity = phase < 0.03 ? phase / 0.03 : 1;
-    return { progress: eased * 0.988, opacity };
-  }
+      <polygon points="20,-7.4 52,-15.5 52,15.5 20,7.4" fill="url(#advait-headlight-beam)" />
 
-  if (phase <= 0.94) {
-    return { progress: 0.988, opacity: 1 };
-  }
+      <g filter="url(#advait-car-shadow)">
+        {/* Heavy multi-axle tires */}
+        <rect x="-21" y="-11.4" width="6.2" height="2.4" rx="0.9" fill="#111d28" />
+        <rect x="-21" y="9.0" width="6.2" height="2.4" rx="0.9" fill="#111d28" />
+        <rect x="-9" y="-11.4" width="6.2" height="2.4" rx="0.9" fill="#111d28" />
+        <rect x="-9" y="9.0" width="6.2" height="2.4" rx="0.9" fill="#111d28" />
+        <rect x="9.5" y="-10.6" width="5.8" height="2.3" rx="0.9" fill="#111d28" />
+        <rect x="9.5" y="8.3" width="5.8" height="2.3" rx="0.9" fill="#111d28" />
 
-  const fadePhase = (phase - 0.94) / 0.06;
-  if (fadePhase < 0.5) {
-    return { progress: 0.988, opacity: 1 - fadePhase * 2 };
-  }
-  return { progress: 0, opacity: (fadePhase - 0.5) * 2 };
+        {/* Coupling frame between cargo box and tractor cab */}
+        <rect x="2" y="-5.2" width="5.5" height="10.4" rx="1" fill="#1a2f44" />
+
+        {/* Rear cargo trailer box */}
+        <rect
+          x="-24.5"
+          y="-10.2"
+          width="27.5"
+          height="20.4"
+          rx="2.4"
+          fill="url(#advait-truck-box-grad)"
+          stroke="#1f3b54"
+          strokeWidth="1.15"
+        />
+        <line x1="-19" y1="-9.2" x2="-19" y2="9.2" stroke="#d5e1ea" strokeWidth="1" />
+        <line x1="-13.5" y1="-9.2" x2="-13.5" y2="9.2" stroke="#d5e1ea" strokeWidth="1" />
+        <line x1="-8" y1="-9.2" x2="-8" y2="9.2" stroke="#d5e1ea" strokeWidth="1" />
+        <line x1="-2.5" y1="-9.2" x2="-2.5" y2="9.2" stroke="#d5e1ea" strokeWidth="1" />
+        <line x1="-22.5" y1="-8.5" x2="1.2" y2="-8.5" stroke="#2582bf" strokeWidth="1.2" opacity="0.7" />
+        <line x1="-22.5" y1="8.5" x2="1.2" y2="8.5" stroke="#2582bf" strokeWidth="1.2" opacity="0.7" />
+
+        {/* Side wing mirrors on cab */}
+        <path d="M 12.2 -9.4 L 13.8 -12.0 L 15.6 -11.4 L 14.6 -9.4 Z" fill="#293d54" stroke="#15283a" strokeWidth="0.7" />
+        <path d="M 12.2 9.4 L 13.8 12.0 L 15.6 11.4 L 14.6 9.4 Z" fill="#293d54" stroke="#15283a" strokeWidth="0.7" />
+
+        {/* Navy fleet truck cab */}
+        <path
+          d="M 5.8 -7.8 C 5.8 -9.1 7.2 -9.6 9.4 -9.6 L 15.8 -9.6 C 18.6 -9.6 20.6 -7.9 21.0 -4.8 L 21.0 4.8 C 20.6 7.9 18.6 9.6 15.8 9.6 L 9.4 9.6 C 7.2 9.6 5.8 9.1 5.8 7.8 Z"
+          fill="url(#advait-truck-cab-grad)"
+          stroke="#132334"
+          strokeWidth="1.15"
+        />
+
+        {/* Panoramic windshield glass */}
+        <path
+          d="M 13.2 -7.4 L 16.9 -6.8 C 17.8 -6.5 18.3 -4.9 18.4 -3.2 L 18.4 3.2 C 18.3 4.9 17.8 6.5 16.9 6.8 L 13.2 7.4 Z"
+          fill="url(#advait-car-glass-grad)"
+        />
+        <line x1="15.0" y1="-5.2" x2="16.9" y2="-3.6" stroke="#ffffff" strokeWidth="0.9" strokeLinecap="round" opacity="0.45" />
+
+        {/* Cab roof deflector hatch */}
+        <rect x="7.4" y="-6.2" width="4.8" height="12.4" rx="1.6" fill="#3a5c7e" stroke="#1c3247" strokeWidth="0.65" />
+
+        {/* Headlights & Rear Taillights */}
+        <path d="M 19.4 -7.5 C 20.3 -6.7 20.7 -5.5 20.7 -4.2" fill="none" stroke="#fff7c2" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M 19.4 7.5 C 20.3 6.7 20.7 5.5 20.7 4.2" fill="none" stroke="#fff7c2" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M -24.1 -7.8 L -24.1 -4.6 M -24.1 4.6 L -24.1 7.8" fill="none" stroke="#ef4444" strokeWidth="1.8" strokeLinecap="round" />
+      </g>
+    </g>
+  </g>
+));
+
+/**
+ * Realistic top-down Motorcycle/Bike oriented along +X,
+ * entering from the right edge along the North Expressway and exiting left offscreen.
+ */
+const RealisticBike = React.forwardRef(({ initialTransform, scale = 0.96 }, ref) => (
+  <g ref={ref} transform={initialTransform}>
+    <g transform={`scale(${scale})`}>
+      <VehicleGpsHalo cx={0} radius={24} />
+
+      <polygon points="12,-3.4 42,-9.5 42,9.5 12,3.4" fill="url(#advait-headlight-beam)" />
+
+      <g filter="url(#advait-bike-shadow)">
+        {/* Exposed front and rear rubber tires */}
+        <rect x="-15.8" y="-1.9" width="6.4" height="3.8" rx="1.6" fill="#0d1822" />
+        <rect x="9.6" y="-1.7" width="6.2" height="3.4" rx="1.5" fill="#0d1822" />
+
+        {/* Front wheel mudguard fender */}
+        <path
+          d="M 8.6 -2.2 L 13.4 -1.8 C 14.3 -1.6 14.3 1.6 13.4 1.8 L 8.6 2.2 Z"
+          fill="#ffffff"
+          stroke="#182e44"
+          strokeWidth="0.7"
+        />
+
+        {/* Side chrome exhaust muffler */}
+        <path d="M -12.8 2.8 L -3.5 2.6 L -1.2 1.6" fill="none" stroke="#9ab0c0" strokeWidth="1.7" strokeLinecap="round" />
+        <rect x="-13.6" y="2.0" width="6.2" height="1.7" rx="0.8" fill="#cbd8e2" stroke="#243f58" strokeWidth="0.55" />
+
+        {/* Wide sculpted handlebars, grips, levers & side mirrors */}
+        <path d="M 6.0 -7.6 L 7.4 -2.2 L 7.4 2.2 L 6.0 7.6" fill="none" stroke="#d5e2eb" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        <line x1="5.7" y1="-8.1" x2="6.3" y2="-5.1" stroke="#0d1822" strokeWidth="2.1" strokeLinecap="round" />
+        <line x1="5.7" y1="5.1" x2="6.3" y2="8.1" stroke="#0d1822" strokeWidth="2.1" strokeLinecap="round" />
+        <line x1="6.8" y1="-6.6" x2="8.4" y2="-4.6" stroke="#9fb3c2" strokeWidth="0.75" strokeLinecap="round" />
+        <line x1="6.8" y1="6.6" x2="8.4" y2="4.6" stroke="#9fb3c2" strokeWidth="0.75" strokeLinecap="round" />
+        <path d="M 7.1 -6.2 L 9.0 -8.4 L 10.6 -7.7 L 8.8 -5.7 Z" fill="#1b344d" stroke="#0f1f2e" strokeWidth="0.6" />
+        <path d="M 7.1 6.2 L 9.0 8.4 L 10.6 7.7 L 8.8 5.7 Z" fill="#1b344d" stroke="#0f1f2e" strokeWidth="0.6" />
+
+        {/* Aerodynamic sport cowl & tinted windscreen */}
+        <path
+          d="M 5.4 -3.1 C 7.6 -3.1 10.8 -2.3 12.2 -1.2 L 12.2 1.2 C 10.8 2.3 7.6 3.1 5.4 3.1 Z"
+          fill="url(#advait-bike-body-grad)"
+          stroke="#0f2336"
+          strokeWidth="0.85"
+        />
+        <path d="M 6.2 -1.9 L 9.8 -1.4 C 10.4 -1.0 10.4 1.0 9.8 1.4 L 6.2 1.9 Z" fill="url(#advait-car-glass-grad)" />
+
+        {/* Sculpted teardrop fuel tank & filler cap */}
+        <path
+          d="M -0.4 -2.8 C 1.2 -4.3 4.8 -4.2 6.4 -2.6 L 6.4 2.6 C 4.8 4.2 1.2 4.3 -0.4 2.8 Z"
+          fill="url(#advait-bike-body-grad)"
+          stroke="#0f2336"
+          strokeWidth="0.9"
+        />
+        <path d="M 0.6 0 L 5.2 0" stroke="#7dd3fc" strokeWidth="0.85" strokeLinecap="round" opacity="0.8" />
+        <circle cx="3.2" cy="0" r="1.05" fill="#d9e6ef" stroke="#18324a" strokeWidth="0.45" />
+
+        {/* Contoured rider/pillion saddle & rear tail cowl */}
+        <path
+          d="M -13.0 -1.4 L -9.6 -2.6 L 0.2 -2.6 C 0.8 -1.2 0.8 1.2 0.2 2.6 L -9.6 2.6 L -13.0 1.4 Z"
+          fill="#16222f"
+          stroke="#0c151e"
+          strokeWidth="0.8"
+        />
+        <line x1="-5.2" y1="-2.2" x2="-5.2" y2="2.2" stroke="#2c4359" strokeWidth="0.7" />
+        <path d="M -13.4 -1.5 L -10.2 -2.2 L -10.2 2.2 L -13.4 1.5 Z" fill="#23496d" stroke="#0f2336" strokeWidth="0.7" />
+
+        {/* LED headlight & rear taillight */}
+        <line x1="12.1" y1="-1.1" x2="12.1" y2="1.1" stroke="#fff7c2" strokeWidth="1.9" strokeLinecap="round" />
+        <line x1="-13.5" y1="-1.2" x2="-13.5" y2="1.2" stroke="#ef4444" strokeWidth="1.8" strokeLinecap="round" />
+      </g>
+    </g>
+  </g>
+));
+
+function positionVehicleAlongPath(routeEl, vehicleEl, progress, opacity = 1) {
+  const totalLen = routeEl.getTotalLength();
+  if (!totalLen) return;
+  const dist = Math.max(0, Math.min(1, progress)) * totalLen;
+  const aheadDist = Math.min(totalLen, dist + 2.5);
+  const behindDist = Math.max(0, dist - 2.5);
+
+  const pt = routeEl.getPointAtLength(dist);
+  const ptA = routeEl.getPointAtLength(behindDist);
+  const ptB = routeEl.getPointAtLength(aheadDist);
+  const angle = (Math.atan2(ptB.y - ptA.y, ptB.x - ptA.x) * 180) / Math.PI;
+
+  vehicleEl.setAttribute('transform', `translate(${pt.x.toFixed(2)} ${pt.y.toFixed(2)}) rotate(${angle.toFixed(2)})`);
+  vehicleEl.style.opacity = `${opacity}`;
 }
 
 /**
- * Zero-rerender animation driver binding vehicle movement and royal-blue
- * traveled route progress strictly behind the moving vehicle (`0 -> dist`).
+ * Zero-rerender animation driver continuously moving all fleet vehicles smoothly
+ * along their offscreen-to-offscreen map corridors.
  */
-function useLiveRouteDriver({ isMobile, routeRef, trailRef, flowMaskRef, carRef }) {
+function useLiveRouteDriver({ isMobile, routeRef, carRef, truckRouteRef, truckRef, bikeRouteRef, bikeRef }) {
   useEffect(() => {
-    const route = routeRef.current;
-    const trail = trailRef.current;
-    const flowMask = flowMaskRef.current;
-    const car = carRef.current;
-    if (!route || !trail || !flowMask || !car) return undefined;
+    const tracks = [
+      { route: routeRef.current, vehicle: carRef.current, cycleMs: 24000, offsetMs: 14800 },
+      { route: truckRouteRef.current, vehicle: truckRef.current, cycleMs: 20000, offsetMs: 6800 },
+      { route: bikeRouteRef.current, vehicle: bikeRef.current, cycleMs: 17500, offsetMs: 3850 },
+    ].filter((track) => track.route && track.vehicle);
 
-    const totalLen = route.getTotalLength();
-    if (!totalLen) return undefined;
+    if (tracks.length === 0) return undefined;
 
-    const applyFrame = (progress, opacity) => {
-      const dist = Math.max(0, Math.min(1, progress)) * totalLen;
-      const aheadDist = Math.min(totalLen, dist + 2.5);
-      const behindDist = Math.max(0, dist - 2.5);
+    const startTime = performance.now();
 
-      const pt = route.getPointAtLength(dist);
-      const ptA = route.getPointAtLength(behindDist);
-      const ptB = route.getPointAtLength(aheadDist);
-
-      const angle = (Math.atan2(ptB.y - ptA.y, ptB.x - ptA.x) * 180) / Math.PI;
-      car.setAttribute('transform', `translate(${pt.x.toFixed(2)} ${pt.y.toFixed(2)}) rotate(${angle.toFixed(2)})`);
-      car.style.opacity = `${opacity}`;
-
-      const hasDriven = dist >= 1.5;
-      trail.style.opacity = hasDriven ? `${opacity}` : '0';
-      flowMask.style.strokeDasharray = hasDriven ? `${dist} ${totalLen}` : `0 ${totalLen}`;
+    const stepVehicles = (elapsedMs) => {
+      for (const { route, vehicle, cycleMs, offsetMs } of tracks) {
+        const progress = ((elapsedMs + offsetMs) % cycleMs) / cycleMs;
+        positionVehicleAlongPath(route, vehicle, progress, 1);
+      }
     };
 
-    const startOffsetMs = 15200;
-    const startTime = performance.now();
-    applyFrame(evaluateTripCycle(startOffsetMs).progress, evaluateTripCycle(startOffsetMs).opacity);
+    stepVehicles(0);
     let rafId = 0;
 
     const tick = (now) => {
-      const elapsed = now - startTime + startOffsetMs;
-      const { progress, opacity } = evaluateTripCycle(elapsed);
-      applyFrame(progress, opacity);
+      stepVehicles(now - startTime);
       rafId = window.requestAnimationFrame(tick);
     };
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [isMobile, routeRef, trailRef, flowMaskRef, carRef]);
+  }, [isMobile, routeRef, carRef, truckRouteRef, truckRef, bikeRouteRef, bikeRef]);
 }
 
-/**
- * Shared GPS route trail strictly masked behind the moving vehicle so un-driven
- * road ahead remains clean white street with zero pre-drawn blue line.
- */
-const LiveGpsTrail = ({
-  routeD,
-  maskId,
-  routeRef,
-  trailRef,
-  flowMaskRef,
-  haloWidth,
-  coreWidth,
-  pulseWidth,
-}) => (
-  <>
-    <defs>
-      <mask id={maskId}>
-        <path
-          ref={flowMaskRef}
-          d={routeD}
-          fill="none"
-          stroke="#ffffff"
-          strokeWidth={haloWidth + 4}
-          strokeDasharray="0 99999"
-          strokeLinecap="butt"
-          strokeLinejoin="round"
-        />
-      </mask>
-    </defs>
-
-    <path ref={routeRef} d={routeD} fill="none" stroke="none" />
-
-    <g ref={trailRef} mask={`url(#${maskId})`} style={{ opacity: 0 }}>
-      <path d={routeD} fill="none" stroke="#ffffff" strokeWidth={haloWidth} strokeLinecap="round" strokeLinejoin="round" />
-      <path d={routeD} fill="none" stroke="#1e75b3" strokeWidth={coreWidth} strokeLinecap="round" strokeLinejoin="round" />
-      <path d={routeD} fill="none" stroke="#9ee0ff" strokeWidth={pulseWidth} strokeLinecap="round" className="map-route-flow" />
-    </g>
-  </>
-);
-
-/* Desktop GPS Route crossing diagonal River Bridge cleanly onto Eastbank Drop Pin (1310, 162) */
+/* Desktop Car Route: Enters seamlessly from top-left offscreen -> crosses river bridge & roundabout -> exits right offscreen edge */
 const DESKTOP_ROUTE_D =
-  'M 218.09 168 ' +
-  'L 269.86 316.56 ' +
+  'M 131.12 -80 ' +
+  'L 269.43 316.56 ' +
   'C 278.94 342.62 301.95 367.17 327.37 377.92 ' +
   'C 442.5 426.6 575 458 715 458 ' +
   'C 885 458 960 350 1055 350 ' +
   'A 32 32 0 0 0 1077.23 341.02 ' +
   'L 1239.08 184.72 ' +
-  'C 1260.66 163.88 1285 160 1310 162';
+  'C 1260.66 163.88 1285 160 1310 162 ' +
+  'L 1740 192.2';
 
-/* Mobile GPS Route starting on West Avenue beside "Live" (68, 168) -> Drop Pin (358, 467) */
+/* Desktop Truck Route: Enters smoothly from left side -> turns south onto wide arterial -> exits below bottom border */
+const DESKTOP_TRUCK_ROUTE_D =
+  'M -290 115.93 ' +
+  'L 264 351.09 ' +
+  'Q 285 360 291.52 380 ' +
+  'L 385.69 650';
+
+/* Desktop Bike Route: Enters smoothly from right side along North Expressway -> exits left offscreen edge */
+const DESKTOP_BIKE_ROUTE_D =
+  'M 1760 64 ' +
+  'C 1230 64 1050 54 820 54 ' +
+  'C 540 56 260 96 -320 68';
+
+/* Mobile Car Route: Enters smoothly from top-left offscreen -> sweeps around roundabout/bridge -> exits right offscreen edge */
 const MOBILE_ROUTE_D =
-  'M 68 168 ' +
+  'M 68 -115 ' +
   'L 68 495 ' +
   'L 78.25 518.07 ' +
   'C 84.1 531.23 97.6 540 112 540 ' +
   'L 248 542 ' +
   'A 22 22 0 0 0 260.93 537.8 ' +
-  'L 358 467';
+  'L 560 324.28';
+
+/* Mobile Truck Route: Enters from left side (x=-110) -> turns south down arterial road -> exits below bottom edge */
+const MOBILE_TRUCK_ROUTE_D =
+  'M -110 538.1 ' +
+  'L 62 539.5 ' +
+  'Q 81 540 84 560 ' +
+  'L 112 760';
+
+/* Mobile Bike Route: Enters smoothly from right side along North Expressway -> exits left offscreen edge */
+const MOBILE_BIKE_ROUTE_D =
+  'M 580 56 ' +
+  'C 280 66 120 82 -120 74';
 
 const TrackingMapHero = () => {
   const [isMobile, setIsMobile] = useState(() =>
@@ -464,9 +565,11 @@ const TrackingMapHero = () => {
   );
 
   const routeRef = useRef(null);
-  const trailRef = useRef(null);
-  const flowMaskRef = useRef(null);
   const carRef = useRef(null);
+  const truckRouteRef = useRef(null);
+  const truckRef = useRef(null);
+  const bikeRouteRef = useRef(null);
+  const bikeRef = useRef(null);
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -477,17 +580,17 @@ const TrackingMapHero = () => {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  useLiveRouteDriver({ isMobile, routeRef, trailRef, flowMaskRef, carRef });
+  useLiveRouteDriver({ isMobile, routeRef, carRef, truckRouteRef, truckRef, bikeRouteRef, bikeRef });
 
   if (isMobile) {
     const mobileRiverD =
-      'M 332 -50 C 312 65 292 185 305 295 C 316 395 288 490 280 665 L 334 665 C 344 490 370 395 358 295 C 345 185 364 65 385 -50 Z';
+      'M 344 -140 C 338 -95 335 -70 332 -50 C 312 65 292 185 305 295 C 316 395 288 490 280 665 L 274 760 L 328 760 L 334 665 C 344 490 370 395 358 295 C 345 185 364 65 385 -50 C 388 -70 392 -95 397 -140 Z';
 
     return (
       <div className="tracking-hero__map" aria-hidden="true">
-        <svg viewBox="-22 -28 474 676" preserveAspectRatio="xMidYMid slice" className="h-full w-full block">
+        <svg viewBox="-80 -80 590 790" preserveAspectRatio="xMidYMid slice" className="h-full w-full block">
           <MapSvgDefs />
-          <rect x="-60" y="-60" width="550" height="740" fill="#eef1f0" />
+          <rect x="-150" y="-150" width="760" height="940" fill="#eef1f0" />
 
           {/* Road-sealed parks rendered strictly beneath road casings & river channel */}
           <g fill="#d2ebd7">
@@ -504,28 +607,30 @@ const TrackingMapHero = () => {
 
           {/* Crisp white street network with subtle cool-gray casings */}
           <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M 262 66 L 256 222 L 266 434 L 248 498" stroke="#dde6e8" strokeWidth="13" />
-            <path d="M 68 152 L 259 146 M 68 224 L 256 222 M 68 298 L 260 292 M 68 372 L 263 366 M 68 442 L 266 434" stroke="#dde6e8" strokeWidth="13" />
-            <path d="M 145.74 74.7 L 156 665 M 228 -45 L 232 498 M 248 542 L 248 665 M 386 62 L 375 665" stroke="#dde6e8" strokeWidth="13" />
+            <path d="M 262 -120 L 256 222 L 266 434 L 248 498" stroke="#dde6e8" strokeWidth="13" />
+            <path d="M -120 152 L 259 146 M -120 224 L 256 222 M -120 298 L 260 292 M -120 372 L 263 366 M -120 442 L 266 434" stroke="#dde6e8" strokeWidth="13" />
+            <path d="M 145.74 74.7 L 157 760 M 228 -120 L 232 498 M 248 542 L 248 760 M 396 -120 L 375 760 M 476 -120 L 456 760 M 548 -120 L 528 760" stroke="#dde6e8" strokeWidth="13" />
+            <path d="M -120 -35 L 580 -35 M -120 665 L 580 665 M 386 150 L 580 165 M 380 290 L 580 305 M 375 480 L 580 495 M 375 585 L 580 600" stroke="#dde6e8" strokeWidth="13" />
 
-            <path d="M -50 74 C 120 82 280 66 480 56" stroke="#cbd9de" strokeWidth="20" />
+            <path d="M -120 74 C 120 82 280 66 580 56" stroke="#cbd9de" strokeWidth="20" />
 
-            <path d="M -50 538 L 112 540 M 78 518 L 112 665" stroke="#d2dfe3" strokeWidth="22" />
-            <path d="M 68 -45 L 68 495 C 76 518 94 540 112 540 L 248 542" stroke="#cbd9de" strokeWidth="25" />
+            <path d="M -120 538 L 112 540 M 78 518 L 112 760" stroke="#d2dfe3" strokeWidth="22" />
+            <path d="M 68 -120 L 68 495 C 76 518 94 540 112 540 L 248 542" stroke="#cbd9de" strokeWidth="25" />
             <circle cx="248" cy="520" r="22" stroke="#cbd9de" strokeWidth="24" />
-            <path d="M 260.93 537.8 L 480 380" stroke="#cbd9de" strokeWidth="25" />
+            <path d="M 260.93 537.8 L 580 310" stroke="#cbd9de" strokeWidth="25" />
 
             {/* White roadway surfaces */}
-            <path d="M 262 66 L 256 222 L 266 434 L 248 498" stroke="#ffffff" strokeWidth="9.5" />
-            <path d="M 68 152 L 259 146 M 68 224 L 256 222 M 68 298 L 260 292 M 68 372 L 263 366 M 68 442 L 266 434" stroke="#ffffff" strokeWidth="9" />
-            <path d="M 145.74 74.7 L 156 665 M 228 -45 L 232 498 M 248 542 L 248 665 M 386 62 L 375 665" stroke="#ffffff" strokeWidth="9.5" />
+            <path d="M 262 -120 L 256 222 L 266 434 L 248 498" stroke="#ffffff" strokeWidth="9.5" />
+            <path d="M -120 152 L 259 146 M -120 224 L 256 222 M -120 298 L 260 292 M -120 372 L 263 366 M -120 442 L 266 434" stroke="#ffffff" strokeWidth="9" />
+            <path d="M 145.74 74.7 L 157 760 M 228 -120 L 232 498 M 248 542 L 248 760 M 396 -120 L 375 760 M 476 -120 L 456 760 M 548 -120 L 528 760" stroke="#ffffff" strokeWidth="9.5" />
+            <path d="M -120 -35 L 580 -35 M -120 665 L 580 665 M 386 150 L 580 165 M 380 290 L 580 305 M 375 480 L 580 495 M 375 585 L 580 600" stroke="#ffffff" strokeWidth="9" />
 
-            <path d="M -50 74 C 120 82 280 66 480 56" stroke="#ffffff" strokeWidth="14" />
+            <path d="M -120 74 C 120 82 280 66 580 56" stroke="#ffffff" strokeWidth="14" />
 
-            <path d="M -50 538 L 112 540 M 78 518 L 112 665" stroke="#ffffff" strokeWidth="17" />
-            <path d="M 68 -45 L 68 495 C 76 518 94 540 112 540 L 248 542" stroke="#ffffff" strokeWidth="19" />
+            <path d="M -120 538 L 112 540 M 78 518 L 112 760" stroke="#ffffff" strokeWidth="17" />
+            <path d="M 68 -120 L 68 495 C 76 518 94 540 112 540 L 248 542" stroke="#ffffff" strokeWidth="19" />
             <circle cx="248" cy="520" r="22" stroke="#ffffff" strokeWidth="18" />
-            <path d="M 260.93 537.8 L 480 380" stroke="#ffffff" strokeWidth="19" />
+            <path d="M 260.93 537.8 L 580 310" stroke="#ffffff" strokeWidth="19" />
           </g>
 
           <circle cx="248" cy="520" r="10.5" fill="#d2ebd7" stroke="#b3d9bd" strokeWidth="1.5" />
@@ -539,41 +644,41 @@ const TrackingMapHero = () => {
             clipId="advait-mobile-bridge-water-clip"
           />
 
-          <path d="M 68 -40 L 68 485" fill="none" stroke="#c8d6da" strokeWidth="1.3" strokeDasharray="6 7" />
+          {/* Continuous edge-to-edge road centerline dashes */}
+          <g fill="none" stroke="#c8d6da" strokeWidth="1.3" strokeDasharray="6 7">
+            <path d="M -120 74 C 120 82 280 66 580 56" opacity="0.82" />
+            <path d="M 68 -115 L 68 495 L 78.25 518.07 C 84.1 531.23 97.6 540 112 540 L 248 542" />
+            <circle cx="248" cy="520" r="22" strokeDasharray="5 6" />
+            <path d="M 260.93 537.8 L 286.6 519.0 M 353.0 470.8 L 575 313.5" />
+            <path d="M -115 538 L 62 539.5 Q 81 540 84 560 L 112 755" />
+          </g>
 
-          {/* Traveled cobalt-blue GPS trail revealed strictly behind moving vehicle */}
-          <LiveGpsTrail
-            routeD={MOBILE_ROUTE_D}
-            maskId="advait-mobile-route-mask"
-            routeRef={routeRef}
-            trailRef={trailRef}
-            flowMaskRef={flowMaskRef}
-            haloWidth={11.5}
-            coreWidth={6.2}
-            pulseWidth={2.2}
-          />
+          {/* Clean route paths (zero persistent blue trail behind passed vehicles) */}
+          <path ref={routeRef} d={MOBILE_ROUTE_D} fill="none" stroke="none" />
+          <path ref={truckRouteRef} d={MOBILE_TRUCK_ROUTE_D} fill="none" stroke="none" />
+          <path ref={bikeRouteRef} d={MOBILE_BIKE_ROUTE_D} fill="none" stroke="none" />
 
-          <RouteStartDot x={68} y={168} />
+          <RealisticTruck ref={truckRef} initialTransform="translate(12 539) rotate(0.5)" scale={0.76} />
           <RealisticVehicle ref={carRef} initialTransform="translate(260.9 537.8) rotate(-36)" scale={0.90} />
-          <GpsDropPin x={358} y={467} scale={0.86} />
+          <RealisticBike ref={bikeRef} initialTransform="translate(425 61) rotate(178)" scale={0.86} />
         </svg>
       </div>
     );
   }
 
   const desktopRiverD =
-    'M 1207 -50 C 1152 70 1104 158 1108 246 C 1112 326 1155 425 1141 610 L 1223 610 C 1236 425 1192 326 1186 246 C 1180 158 1228 70 1284 -50 Z';
+    'M 1245 -150 C 1226 -100 1216 -75 1207 -50 C 1152 70 1104 158 1108 246 C 1112 326 1155 425 1141 610 L 1134 710 L 1216 710 L 1223 610 C 1236 425 1192 326 1186 246 C 1180 158 1228 70 1284 -50 C 1294 -75 1306 -100 1326 -150 Z';
 
   return (
     <div className="tracking-hero__map" aria-hidden="true">
-      <svg viewBox="-72 -28 1584 616" preserveAspectRatio="xMidYMid slice" className="h-full w-full block">
+      <svg viewBox="-230 -118 1900 740" preserveAspectRatio="xMidYMid slice" className="h-full w-full block">
         <MapSvgDefs />
 
-        <rect x="-150" y="-80" width="1740" height="720" fill="#eef1f0" />
+        <rect x="-340" y="-160" width="2140" height="880" fill="#eef1f0" />
 
         {/* Subtle district land-use zones */}
         <path d="M 320 90 L 980 78 L 1015 410 L 330 390 Z" fill="#eaeff0" opacity="0.7" />
-        <path d="M 1220 100 L 1540 120 L 1540 610 L 1220 610 Z" fill="#f1f3f1" opacity="0.65" />
+        <path d="M 1220 100 L 1760 120 L 1760 710 L 1220 710 Z" fill="#f1f3f1" opacity="0.65" />
 
         {/* Road-sealed parks strictly beneath road casings & water */}
         <g fill="#d2ebd7">
@@ -598,66 +703,68 @@ const TrackingMapHero = () => {
         {/* Complete Multi-Tier White Urban Street Network */}
         <g fill="none" strokeLinecap="round" strokeLinejoin="round">
           {/* Tier 3: Fine vertical & eastbank streets (casings) */}
-          <path d="M 102.65 -45 L 111.36 84.91 M 138.13 297.64 L 171.23 605 M 417.4 -45 L 466.3 605 M 590.2 -45 L 623.5 605 M 766.4 -45 L 796.4 605" stroke="#dde6e8" strokeWidth="11" />
-          <path d="M 230.81 206 L 955.83 194 M 276.16 336 L 963.74 330 M 1262.29 355 L 1540 383.8 M 1282 518 L 1540 540.6" stroke="#dde6e8" strokeWidth="11" />
+          <path d="M -135 -150 L -75 710 M 96.3 -150 L 111.36 84.91 M 138.13 297.64 L 181.5 710 M 410.3 -150 L 473.4 710 M 585.3 -150 L 628.4 710 M 762.0 -150 L 800.8 710 M 1565 -150 L 1615 710" stroke="#dde6e8" strokeWidth="11" />
+          <path d="M 230.81 206 L 955.83 194 M 276.16 336 L 963.74 330 M 1262.29 355 L 1760 406.5 M 1282 518 L 1760 560" stroke="#dde6e8" strokeWidth="11" />
 
           {/* Tier 2: Connected collector avenues (casings) */}
-          <path d="M -90 310.75 L 297.8 398 M -90 450 L 330.6 492 M 44.0 -45 L 117.4 605" stroke="#d6e2e4" strokeWidth="15" />
-          <path d="M 321.9 -45 L 378.6 605 M 502.8 -45 L 543.9 605 M 678.5 -45 L 706.3 605 M 853.2 -45 L 886.5 605 M 943.0 -45 L 979.7 605" stroke="#d6e2e4" strokeWidth="13" />
+          <path d="M -320 -52 L 1760 -36 M -320 622 L 1760 618" stroke="#d6e2e4" strokeWidth="13" />
+          <path d="M -320 259.0 L 297.8 398 M -320 427.0 L 330.6 492 M -225 -150 L -170 710 M -45 -150 L 20 710 M 33.3 -150 L 128.1 710" stroke="#d6e2e4" strokeWidth="15" />
+          <path d="M 313.6 -150 L 386.9 710 M 496.8 -150 L 549.9 710 M 674.4 -150 L 710.4 710 M 848.3 -150 L 891.4 710 M 937.6 -150 L 985.1 710" stroke="#d6e2e4" strokeWidth="13" />
           <path d="M 208.49 142 L 951.87 126 M 253.84 272 L 1023 318 M 345 510 L 1096 500" stroke="#d6e2e4" strokeWidth="13" />
-          <path d="M 1032 295 L 951.87 126 M 1074 344 L 1109.0 605" stroke="#d5e1e4" strokeWidth="14" />
+          <path d="M 1032 295 L 951.87 126 M 1074 344 L 1121.7 710" stroke="#d5e1e4" strokeWidth="14" />
 
           {/* Eastbank Riverfront Collector + avenues (casings) */}
-          <path d="M 1286.7 -45 L 1260 165 L 1252 265 L 1268 405 L 1290.9 605" stroke="#d5e1e4" strokeWidth="16" />
-          <path d="M 1312.4 -45 L 1360.2 605 M 1390.0 -45 L 1426.7 605" stroke="#d5e1e4" strokeWidth="13" />
-          <path d="M 1252 265 L 1540 288 M 1272 444 L 1540 471.8" stroke="#d5e1e4" strokeWidth="14" />
+          <path d="M 1299.4 -150 L 1260 165 L 1252 265 L 1268 405 L 1301.8 710" stroke="#d5e1e4" strokeWidth="16" />
+          <path d="M 1305.4 -150 L 1367.2 710 M 1384.6 -150 L 1432.1 710 M 1475 -150 L 1525 710 M 1655 -150 L 1705 710" stroke="#d5e1e4" strokeWidth="13" />
+          <path d="M 1252 265 L 1760 305.6 M 1272 444 L 1760 494.6" stroke="#d5e1e4" strokeWidth="14" />
 
-          {/* North Expressway casing */}
-          <path d="M -90 80 C 260 96 540 56 820 54 C 1050 52 1230 68 1540 46" stroke="#cbd9de" strokeWidth="25" />
+          {/* North Expressway casing (kept level/clearly below header across wide viewports) */}
+          <path d="M -320 68 C 260 96 540 56 820 54 C 1050 54 1230 64 1760 64" stroke="#cbd9de" strokeWidth="25" />
 
           {/* Primary Arterial Highway & Route Corridor casings */}
-          <path d="M 139.8 -55 L 370.0 605" stroke="#cbd9de" strokeWidth="31" />
-          <path d="M -90 200.8 L 285 360" stroke="#cedbe0" strokeWidth="27" />
+          <path d="M 106.7 -150 L 406.6 710" stroke="#cbd9de" strokeWidth="31" />
+          <path d="M -320 103.2 L 285 360" stroke="#cedbe0" strokeWidth="27" />
           <path
             d="M 269.86 316.56 C 278.94 342.62 301.95 367.17 327.37 377.92 C 442.5 426.6 575 458 715 458 C 885 458 960 350 1055 350"
             stroke="#cbd9de"
             strokeWidth="31"
           />
           <circle cx="1055" cy="318" r="32" stroke="#cbd9de" strokeWidth="29" />
-          <path d="M 1077.23 341.02 L 1239.08 184.72 C 1260.66 163.88 1285 160 1310 162 L 1540 178.2" stroke="#cbd9de" strokeWidth="30" />
+          <path d="M 1077.23 341.02 L 1239.08 184.72 C 1260.66 163.88 1285 160 1310 162 L 1760 193.6" stroke="#cbd9de" strokeWidth="30" />
 
           {/* Fine street fills */}
-          <path d="M 102.65 -45 L 111.36 84.91 M 138.13 297.64 L 171.23 605 M 417.4 -45 L 466.3 605 M 590.2 -45 L 623.5 605 M 766.4 -45 L 796.4 605" stroke="#ffffff" strokeWidth="7.5" />
-          <path d="M 230.81 206 L 955.83 194 M 276.16 336 L 963.74 330 M 1262.29 355 L 1540 383.8 M 1282 518 L 1540 540.6" stroke="#ffffff" strokeWidth="7.5" />
+          <path d="M -135 -150 L -75 710 M 96.3 -150 L 111.36 84.91 M 138.13 297.64 L 181.5 710 M 410.3 -150 L 473.4 710 M 585.3 -150 L 628.4 710 M 762.0 -150 L 800.8 710 M 1565 -150 L 1615 710" stroke="#ffffff" strokeWidth="7.5" />
+          <path d="M 230.81 206 L 955.83 194 M 276.16 336 L 963.74 330 M 1262.29 355 L 1760 406.5 M 1282 518 L 1760 560" stroke="#ffffff" strokeWidth="7.5" />
 
           {/* Secondary collector fills */}
-          <path d="M -90 310.75 L 297.8 398 M -90 450 L 330.6 492 M 44.0 -45 L 117.4 605" stroke="#ffffff" strokeWidth="10.5" />
-          <path d="M 321.9 -45 L 378.6 605 M 502.8 -45 L 543.9 605 M 678.5 -45 L 706.3 605 M 853.2 -45 L 886.5 605 M 943.0 -45 L 979.7 605" stroke="#ffffff" strokeWidth="9.5" />
+          <path d="M -320 -52 L 1760 -36 M -320 622 L 1760 618" stroke="#ffffff" strokeWidth="9.5" />
+          <path d="M -320 259.0 L 297.8 398 M -320 427.0 L 330.6 492 M -225 -150 L -170 710 M -45 -150 L 20 710 M 33.3 -150 L 128.1 710" stroke="#ffffff" strokeWidth="10.5" />
+          <path d="M 313.6 -150 L 386.9 710 M 496.8 -150 L 549.9 710 M 674.4 -150 L 710.4 710 M 848.3 -150 L 891.4 710 M 937.6 -150 L 985.1 710" stroke="#ffffff" strokeWidth="9.5" />
           <path d="M 208.49 142 L 951.87 126 M 253.84 272 L 1023 318 M 345 510 L 1096 500" stroke="#ffffff" strokeWidth="9.5" />
-          <path d="M 1032 295 L 951.87 126 M 1074 344 L 1109.0 605" stroke="#ffffff" strokeWidth="10" />
+          <path d="M 1032 295 L 951.87 126 M 1074 344 L 1121.7 710" stroke="#ffffff" strokeWidth="10" />
 
           {/* Eastbank collector fills */}
-          <path d="M 1286.7 -45 L 1260 165 L 1252 265 L 1268 405 L 1290.9 605" stroke="#ffffff" strokeWidth="11.5" />
-          <path d="M 1312.4 -45 L 1360.2 605 M 1390.0 -45 L 1426.7 605" stroke="#ffffff" strokeWidth="9.5" />
-          <path d="M 1252 265 L 1540 288 M 1272 444 L 1540 471.8" stroke="#ffffff" strokeWidth="10" />
+          <path d="M 1299.4 -150 L 1260 165 L 1252 265 L 1268 405 L 1301.8 710" stroke="#ffffff" strokeWidth="11.5" />
+          <path d="M 1305.4 -150 L 1367.2 710 M 1384.6 -150 L 1432.1 710 M 1475 -150 L 1525 710 M 1655 -150 L 1705 710" stroke="#ffffff" strokeWidth="9.5" />
+          <path d="M 1252 265 L 1760 305.6 M 1272 444 L 1760 494.6" stroke="#ffffff" strokeWidth="10" />
 
           {/* North Expressway fill */}
-          <path d="M -90 80 C 260 96 540 56 820 54 C 1050 52 1230 68 1540 46" stroke="#ffffff" strokeWidth="18" />
+          <path d="M -320 68 C 260 96 540 56 820 54 C 1050 54 1230 64 1760 64" stroke="#ffffff" strokeWidth="18" />
 
           {/* Primary arterial crisp white fills */}
-          <path d="M 139.8 -55 L 370.0 605" stroke="#ffffff" strokeWidth="23" />
-          <path d="M -90 200.8 L 285 360" stroke="#ffffff" strokeWidth="20" />
+          <path d="M 106.7 -150 L 406.6 710" stroke="#ffffff" strokeWidth="23" />
+          <path d="M -320 103.2 L 285 360" stroke="#ffffff" strokeWidth="20" />
           <path
             d="M 269.86 316.56 C 278.94 342.62 301.95 367.17 327.37 377.92 C 442.5 426.6 575 458 715 458 C 885 458 960 350 1055 350"
             stroke="#ffffff"
             strokeWidth="23"
           />
           <circle cx="1055" cy="318" r="32" stroke="#ffffff" strokeWidth="22" />
-          <path d="M 1077.23 341.02 L 1239.08 184.72 C 1260.66 163.88 1285 160 1310 162 L 1540 178.2" stroke="#ffffff" strokeWidth="22.5" />
+          <path d="M 1077.23 341.02 L 1239.08 184.72 C 1260.66 163.88 1285 160 1310 162 L 1760 193.6" stroke="#ffffff" strokeWidth="22.5" />
         </g>
 
         <path
-          d="M -90 80 C 260 96 540 56 820 54 C 1050 52 1230 68 1540 46"
+          d="M -320 68 C 260 96 540 56 820 54 C 1050 54 1230 64 1760 64"
           fill="none"
           stroke="#c8d5d9"
           strokeWidth="1.3"
@@ -679,12 +786,13 @@ const TrackingMapHero = () => {
           clipId="advait-desktop-bridge-water-clip"
         />
 
-        {/* Subtle lane dividers */}
-        <g fill="none" stroke="#c8d5d9" strokeWidth="1.4" strokeDasharray="7 8" opacity="0.85">
-          <path d="M 143 -45 L 214 156" />
-          <path d="M 294 388 L 365 590" />
-          <path d="M -75 207.2 L 265 352" />
-          <path d="M 1322 163 L 1525 177" />
+        {/* Continuous edge-to-edge road centerline dashes matching across every junction and bridge */}
+        <g fill="none" stroke="#c8d5d9" strokeWidth="1.4" strokeDasharray="7 8" opacity="0.88">
+          <path d="M 106.7 -150 L 269.43 316.56 C 278.94 342.62 301.95 367.17 327.37 377.92 C 442.5 426.6 575 458 715 458 C 885 458 960 350 1055 350" />
+          <path d="M 1077.23 341.02 L 1106.0 313.2" />
+          <path d="M 1195.9 226.45 L 1239.08 184.72 C 1260.66 163.88 1285 160 1310 162 L 1755 193.2" />
+          <path d="M 294 388 L 403 699" />
+          <path d="M -315 105.3 L 264 351.09 Q 285 360 291.52 380" />
         </g>
 
         {/* Crosswalk markings */}
@@ -693,22 +801,15 @@ const TrackingMapHero = () => {
           <path d="M 1018 355 L 1024 368 M 1024 352 L 1030 365" />
         </g>
 
-        {/* Traveled cobalt-blue GPS trail revealed strictly behind moving vehicle */}
-        <LiveGpsTrail
-          routeD={DESKTOP_ROUTE_D}
-          maskId="advait-desktop-route-mask"
-          routeRef={routeRef}
-          trailRef={trailRef}
-          flowMaskRef={flowMaskRef}
-          haloWidth={12.0}
-          coreWidth={6.5}
-          pulseWidth={2.4}
-        />
+        {/* Clean vehicle paths (continuous top-left to right for car; left to bottom for truck; right to left for bike) */}
+        <path ref={routeRef} d={DESKTOP_ROUTE_D} fill="none" stroke="none" />
+        <path ref={truckRouteRef} d={DESKTOP_TRUCK_ROUTE_D} fill="none" stroke="none" />
+        <path ref={bikeRouteRef} d={DESKTOP_BIKE_ROUTE_D} fill="none" stroke="none" />
 
-        {/* Start waypoint dot -> Live Vehicle driving TO -> Destination GPS Drop Pin */}
-        <RouteStartDot x={218.09} y={168} />
+        {/* Live Fleet Cargo Truck, Car & Motorbike */}
+        <RealisticTruck ref={truckRef} initialTransform="translate(80 273) rotate(23)" scale={0.86} />
         <RealisticVehicle ref={carRef} initialTransform="translate(1152.7 268.1) rotate(-44)" scale={0.96} />
-        <GpsDropPin x={1310} y={162} scale={0.92} />
+        <RealisticBike ref={bikeRef} initialTransform="translate(1302 64) rotate(180)" scale={0.96} />
       </svg>
     </div>
   );
