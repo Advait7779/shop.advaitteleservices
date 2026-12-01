@@ -401,6 +401,63 @@
     "reviewCount": 29
   },
   {
+    "slug": "simple-dashcam",
+    "title": "SIMPLE DASHCAM (WITHOUT AI)",
+    "category": "dash-cameras",
+    "subtitle": "Standard Full HD 1080p Car & Fleet Dashcam (Without AI) with Wi-Fi App Playback, G-Sensor & Loop MicroSD Storage",
+    "originalPrice": 12000,
+    "sellingPrice": 12000,
+    "discountPercent": 0,
+    "planOptions": [
+      "Standard Unit (Without AI)"
+    ],
+    "primaryImage": "/products/simple-dashcam.jpg",
+    "galleryImages": [
+      "/products/simple-dashcam.jpg"
+    ],
+    "description": "Built on the same rugged heat-vented windshield housing for car owners, taxis, school vans, and commercial fleets who want clear, dependable continuous video evidence without AI alerts, cloud charges, or monthly SIM recharges. Mounted discreetly behind the rearview mirror with a lockable 3M slide bracket, the Simple Dashcam (Without AI) records crisp 1080p Full HD wide-angle footage onto a MicroSD card protected inside a dual-screw tamper-resistant side bay, auto-starts with your ignition, and lets you view or download clips directly on your smartphone via its built-in Wi-Fi hotspot.",
+    "features": [
+      "Full HD 1080p Wide-Angle Video Recording: Captures clear 140-degree windshield views of license plates, lane markings, traffic signals, and roadside activity in daylight and low light without distracting AI beep alerts.",
+      "Zero SIM or Cloud Subscription Required: Operates completely standalone with local MicroSD loop storage (up to 128GB) and local Wi-Fi Direct smartphone access—no recurring SIM card or monthly server plan needed.",
+      "Tamper-Lock Side MicroSD Card Bay: Dual brass screw-secured side door protects the storage card against accidental ejection or unauthorized removal in commercial vehicles.",
+      "G-Sensor Impact & Emergency File Locking: Integrated 3-axis collision sensor detects sudden impacts, hard braking, or parked bumps and locks those video clips against loop overwriting.",
+      "Supercapacitor High-Heat Windshield Build: Replaces heat-sensitive lithium cells with an automotive supercapacitor rated for -20°C to +70°C parked Indian summer windshields and clean power-off file saving.",
+      "Hardwired 9V–36V ACC Ignition Loom & Parking Monitor: Connects cleanly via inline-fused 9V–36V cable for automatic recording on engine start and wake-on-impact parking protection across 12V cars and 24V trucks."
+    ],
+    "specs": {
+      "color": "Matte Charcoal Black",
+      "weight": "210g",
+      "battery": "Internal Supercapacitor Backup (Safe Power-Off File Save)",
+      "powerSupply": "9V – 36V DC Hardwired ACC Ignition Loom (In-Line Fuse)",
+      "connectivity": "Built-In Wi-Fi App Connection + Local MicroSD Loop Recording (No SIM Required)",
+      "storage": "MicroSD Card Slot up to 128GB behind Screw-Locked Cover",
+      "resolution": "Full HD 1080p @ 30fps · 140° Wide-Angle WDR Glass Lens",
+      "compatibility": "Private Cars, Cabs, Taxis, School Vans, LCVs & 12V/24V Fleet Trucks",
+      "waterproof": "Heat-Vented Windshield ABS Chassis (-20°C to +70°C)",
+      "operatingTemp": "-20°C to +70°C High-Sun Windshield Rated",
+      "warranty": "1 Year Replacement Warranty",
+      "skuCode": "85258090",
+      "taxCode": "18% GST Included",
+      "dimensions": "L: 10.9 x B: 6.9 x H: 5.2 cm"
+    },
+    "whatsInBox": [
+      "1x Simple Dashcam (Without AI) Main Unit",
+      "1x 3M Adhesive Windshield Slide-Lock Mounting Plate",
+      "1x Hardwired 9V–36V ACC Power Loom with In-Line Fuse",
+      "1x Tamper-Lock SD Bay Cover & Security Screws",
+      "1x Installation Guide & 1-Year Warranty Card"
+    ],
+    "manufacturerInfo": {
+      "brand": "Advait Teleservices",
+      "warranty": "1 Year Full Replacement Warranty",
+      "supportContact": "082829 82829 / sales@advaitteleservices.com",
+      "countryOfOrigin": "India"
+    },
+    "inStock": true,
+    "rating": 4.8,
+    "reviewCount": 4
+  },
+  {
     "slug": "4g-ai-gps-dashcam",
     "title": "4G AI GPS DASHCAM",
     "category": "dash-cameras",

@@ -67,8 +67,8 @@ export const productCategories = [
     id: 'dash-cameras',
     label: 'Dashcam',
     items: [
+      { label: 'Simple Dashcam', search: 'SIMPLE DASHCAM' },
       { label: 'AI Dashcam', search: '4G AI GPS DASHCAM' },
-      { label: 'Simple Dashcam', upcoming: 'Simple Dashcam' },
     ],
   },
   {
@@ -116,7 +116,7 @@ export const headerNavMenus = [
     label: 'Dashcam',
     to: shopCategoryLink('dash-cameras'),
     items: [
-      { label: 'Simple Dashcam', to: shopCategoryLink('dash-cameras', '', 'Simple Dashcam') },
+      { label: 'Simple Dashcam', to: shopCategoryLink('dash-cameras', 'SIMPLE DASHCAM') },
       { label: 'AI Dashcam', to: shopCategoryLink('dash-cameras', '4G AI GPS DASHCAM') },
     ],
   },

@@ -369,6 +369,9 @@ const AdminProducts = () => {
                         <span className={`w-2 h-2 rounded-full ${p.inStock ? 'bg-brand-500' : 'bg-red-500'}`}></span>
                         <span>{p.inStock ? 'In Stock' : 'Out of Stock'}</span>
                       </button>
+                      <p className="mt-1.5 text-[11px] text-gray-600">
+                        {p.availableStock == null ? 'Count not set' : `${p.availableStock} available`}
+                      </p>
                     </td>
 
                     {/* Actions */}

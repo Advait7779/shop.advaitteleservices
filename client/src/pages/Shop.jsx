@@ -35,7 +35,9 @@ const Shop = () => {
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [page, setPage] = useState(1);
+  const filterKey = `${category}|${searchQuery}|${sort}|${upcomingItem}`;
+  const [pageState, setPageState] = useState({ filterKey, page: 1 });
+  const activePage = pageState.filterKey === filterKey ? pageState.page : 1;
   const [hasNextPage, setHasNextPage] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
@@ -56,12 +58,12 @@ const Shop = () => {
     const fetchProducts = async () => {
       try {
         setLoadError(false);
-        if (page === 1) setLoading(true);
+        if (activePage === 1) setLoading(true);
         else setLoadingMore(true);
         const useStorefrontOrder = !sort && !category && !searchQuery;
         const catalogSort = useStorefrontOrder ? 'storefront' : sort;
         const res = await api.get('/products', { params: {
-          page, limit: 24,
+          page: activePage, limit: 24,
           ...(category ? { category } : {}),
           ...(searchQuery ? { search: searchQuery } : {}),
           ...(catalogSort ? { sort: catalogSort } : {}),
@@ -70,7 +72,7 @@ const Shop = () => {
           setTotalCount(res.data.totalCount);
           setProducts((previous) => {
             let nextProducts = res.data.products;
-            if (page > 1) {
+            if (activePage > 1) {
               const seen = new Set(previous.map((product) => product.id));
               nextProducts = [...previous, ...nextProducts.filter((product) => !seen.has(product.id))];
             }
@@ -95,7 +97,7 @@ const Shop = () => {
 
     fetchProducts();
     return () => controller.abort();
-  }, [page, retryKey, searchQuery, category, sort, upcomingItem]);
+  }, [activePage, retryKey, searchQuery, category, sort, upcomingItem]);
 
   const updateSort = (event) => {
     const next = new URLSearchParams(searchParams);
@@ -109,12 +111,15 @@ const Shop = () => {
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting && !loadRequestedRef.current) {
         loadRequestedRef.current = true;
-        setPage((current) => current + 1);
+        setPageState((current) => ({
+          filterKey,
+          page: (current.filterKey === filterKey ? current.page : 1) + 1,
+        }));
       }
     }, { rootMargin: '400px' });
     observer.observe(loadMoreRef.current);
     return () => observer.disconnect();
-  }, [hasNextPage, loading, loadingMore, page]);
+  }, [hasNextPage, loading, loadingMore, filterKey]);
 
   return (
     <div className="mx-auto grid w-full max-w-[1536px] min-w-0 grid-cols-[minmax(0,1fr)] gap-6 px-4 pb-20 pt-20 sm:px-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:px-8">

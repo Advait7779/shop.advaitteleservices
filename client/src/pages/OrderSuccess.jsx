@@ -15,6 +15,7 @@ const OrderSuccess = () => {
   const [refreshError, setRefreshError] = useState(false);
   const paymentConfirmed = ['PAID', 'PROCESSING', 'SHIPPED', 'DELIVERED'].includes(order?.status);
   const paymentPending = order?.status === 'PENDING';
+  const paymentUnderReview = order?.status === 'PAYMENT_REVIEW';
 
   const refreshOrder = useCallback(async (signal) => {
     const res = await api.get(`/orders/${orderId}`, { signal });
@@ -116,15 +117,17 @@ const OrderSuccess = () => {
           <CheckCircle2 className="w-9 h-9" />
         </div>
         <span className="text-xs font-bold text-brand-700 bg-brand-100/70 px-3 py-1 rounded-full uppercase tracking-wider">
-          {paymentConfirmed ? 'Payment Confirmed via Razorpay' : paymentPending ? 'Payment Confirmation Pending' : 'Order Not Completed'}
+          {paymentConfirmed ? 'Payment Confirmed via Razorpay' : paymentUnderReview ? 'Payment Under Review' : paymentPending ? 'Payment Confirmation Pending' : 'Order Not Completed'}
         </span>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
-          {paymentConfirmed ? 'Thank You For Your Order!' : paymentPending ? 'Awaiting Payment Confirmation' : 'Order Not Completed'}
+          {paymentConfirmed ? 'Thank You For Your Order!' : paymentUnderReview ? 'We’re Reviewing Your Payment' : paymentPending ? 'Awaiting Payment Confirmation' : 'Order Not Completed'}
         </h1>
         <p className="text-xs sm:text-sm text-gray-600 max-w-lg mx-auto">
           {paymentConfirmed
             ? 'Your payment has been confirmed. You can save your order receipt below.'
-            : paymentPending
+            : paymentUnderReview
+              ? 'Contact support with your order number so we can check your payment. Please do not pay again.'
+              : paymentPending
               ? pollingExpired
                 ? 'Payment is still pending. Check the status below or view it in My Orders. Please do not pay again yet.'
                 : 'Your payment is still being confirmed. This page checks for updates for two minutes. Please do not pay again yet.'

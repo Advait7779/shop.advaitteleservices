@@ -135,7 +135,7 @@ const ProductDetails = () => {
   const highlights = buildQuickHighlights(product);
 
   const handleAddToCart = async () => {
-    if (cartStatus !== 'idle') return;
+    if (cartStatus !== 'idle' || product.inStock === false) return;
     setCartStatus('adding');
     const added = await addToCart(product, effectivePlan, quantity);
     if (!added) {
@@ -236,7 +236,15 @@ const ProductDetails = () => {
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[11px] font-bold text-brand-800 bg-brand-100 px-2.5 py-0.5 rounded-full">
-                  {product.slug?.includes('dashcam') ? '4G GPS Dashcam' : product.slug?.includes('8ch') ? 'Complete 8CH CCTV Setup' : product.slug?.includes('cctv-kit') ? 'Complete 4CH CCTV Setup' : (CATEGORY_BADGES[product.category] || companyName)}
+                  {product.slug === '4g-ai-gps-dashcam'
+                    ? '4G AI GPS Dashcam'
+                    : product.slug === 'simple-dashcam'
+                      ? 'HD Car Dashcam'
+                      : product.slug?.includes('8ch')
+                        ? 'Complete 8CH CCTV Setup'
+                        : product.slug?.includes('cctv-kit')
+                          ? 'Complete 4CH CCTV Setup'
+                          : (CATEGORY_BADGES[product.category] || companyName)}
                 </span>
                 <span className="text-[11px] font-bold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-full flex items-center gap-1">
                   <Check className="w-3 h-3" /> In Stock &amp; Ready to Dispatch
@@ -354,14 +362,14 @@ const ProductDetails = () => {
                 <button
                   type="button"
                   onClick={handleAddToCart}
-                  disabled={cartStatus !== 'idle'}
+                  disabled={cartStatus !== 'idle' || product.inStock === false}
                   className={`flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl px-6 py-3 text-sm font-bold uppercase tracking-wide transition-all duration-300 btn-press sm:w-1/2 sm:min-w-fit ${
                     cartStatus !== 'idle'
                       ? 'bg-brand-600 text-white shadow-lg'
                       : 'bg-[#385775] hover:bg-[#293d54] text-white shadow-sm hover:shadow-lg'
                   }`}
                 >
-                  {cartStatus === 'adding' ? (
+                  {product.inStock === false ? 'Out of Stock' : cartStatus === 'adding' ? (
                     <><ShoppingCart className="w-4 h-4" /><span>Adding to Cart...</span></>
                   ) : cartStatus === 'added' ? (
                     <><Check className="w-4 h-4" /><span>Added to Cart!</span></>

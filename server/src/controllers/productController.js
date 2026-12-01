@@ -6,9 +6,10 @@ const { isGpsProduct, SIM_OPTION_CARDS, summarizeReviews } = require('../utils/p
 const productCardSelect = {
   id: true, slug: true, title: true, subtitle: true, description: true,
   category: true, originalPrice: true, sellingPrice: true, discountPercent: true,
-  planOptions: true, primaryImage: true, inStock: true, rating: true, reviewCount: true,
+  planOptions: true, primaryImage: true, inStock: true, availableStock: true, rating: true, reviewCount: true,
 };
 const productCardColumns = Prisma.join(Object.keys(productCardSelect).map((field) => Prisma.raw(`"${field}"`)));
+const withPublicStock = ({ availableStock, ...product }) => availableStock === 0 ? { ...product, inStock: false } : product;
 
 const GPS_GROUP_CATEGORIES = ['vehicle-gps', 'magnetic-trackers', 'fuel-sensors', 'personal-gps'];
 
@@ -64,7 +65,7 @@ exports.getAllProducts = async (req, res) => {
       page,
       totalPages: Math.max(1, Math.ceil(totalCount / limit)),
       hasNextPage: page * limit < totalCount,
-      products,
+      products: products.map(withPublicStock),
     });
   } catch (error) {
     console.error('Get products error:', error);
@@ -114,7 +115,7 @@ exports.getProductBySlug = async (req, res) => {
     return res.status(200).json({
       success: true,
       product: {
-        ...product,
+        ...withPublicStock(product),
         supportsSimOptions: isGpsProduct(product),
         simOptions: isGpsProduct(product) ? SIM_OPTION_CARDS : [],
         rating: ratingSummary.average,

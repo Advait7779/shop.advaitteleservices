@@ -476,16 +476,31 @@ function positionVehicleAlongPath(routeEl, vehicleEl, progress, opacity = 1) {
   vehicleEl.style.opacity = `${opacity}`;
 }
 
+// Phase-locked 2:1 / 1:1 harmonic cycle periods keep minimum vehicle separation > 210 SVG units across all intersections.
+const TRACK_SCHEDULES = {
+  desktop: {
+    car: { cycleMs: 24000, offsetMs: 10000 },
+    truck: { cycleMs: 12000, offsetMs: 7000 },
+    bike: { cycleMs: 24000, offsetMs: 7000 },
+  },
+  mobile: {
+    car: { cycleMs: 18000, offsetMs: 12800 },
+    truck: { cycleMs: 9000, offsetMs: 2600 },
+    bike: { cycleMs: 9000, offsetMs: 2800 },
+  },
+};
+
 /**
  * Zero-rerender animation driver continuously moving all fleet vehicles smoothly
  * along their offscreen-to-offscreen map corridors.
  */
 function useLiveRouteDriver({ isMobile, routeRef, carRef, truckRouteRef, truckRef, bikeRouteRef, bikeRef }) {
   useEffect(() => {
+    const schedule = isMobile ? TRACK_SCHEDULES.mobile : TRACK_SCHEDULES.desktop;
     const tracks = [
-      { route: routeRef.current, vehicle: carRef.current, cycleMs: 24000, offsetMs: 14800 },
-      { route: truckRouteRef.current, vehicle: truckRef.current, cycleMs: 20000, offsetMs: 6800 },
-      { route: bikeRouteRef.current, vehicle: bikeRef.current, cycleMs: 17500, offsetMs: 3850 },
+      { route: routeRef.current, vehicle: carRef.current, ...schedule.car },
+      { route: truckRouteRef.current, vehicle: truckRef.current, ...schedule.truck },
+      { route: bikeRouteRef.current, vehicle: bikeRef.current, ...schedule.bike },
     ].filter((track) => track.route && track.vehicle);
 
     if (tracks.length === 0) return undefined;
@@ -658,9 +673,9 @@ const TrackingMapHero = () => {
           <path ref={truckRouteRef} d={MOBILE_TRUCK_ROUTE_D} fill="none" stroke="none" />
           <path ref={bikeRouteRef} d={MOBILE_BIKE_ROUTE_D} fill="none" stroke="none" />
 
-          <RealisticTruck ref={truckRef} initialTransform="translate(12 539) rotate(0.5)" scale={0.76} />
-          <RealisticVehicle ref={carRef} initialTransform="translate(260.9 537.8) rotate(-36)" scale={0.90} />
-          <RealisticBike ref={bikeRef} initialTransform="translate(425 61) rotate(178)" scale={0.86} />
+          <RealisticTruck ref={truckRef} initialTransform="translate(7.64 539.06) rotate(0.47)" scale={0.76} />
+          <RealisticVehicle ref={carRef} initialTransform="translate(279.07 524.85) rotate(-35.52)" scale={0.90} />
+          <RealisticBike ref={bikeRef} initialTransform="translate(362.27 64.87) rotate(177.4)" scale={0.86} />
         </svg>
       </div>
     );
@@ -807,9 +822,9 @@ const TrackingMapHero = () => {
         <path ref={bikeRouteRef} d={DESKTOP_BIKE_ROUTE_D} fill="none" stroke="none" />
 
         {/* Live Fleet Cargo Truck, Car & Motorbike */}
-        <RealisticTruck ref={truckRef} initialTransform="translate(80 273) rotate(23)" scale={0.86} />
-        <RealisticVehicle ref={carRef} initialTransform="translate(1152.7 268.1) rotate(-44)" scale={0.96} />
-        <RealisticBike ref={bikeRef} initialTransform="translate(1302 64) rotate(180)" scale={0.96} />
+        <RealisticTruck ref={truckRef} initialTransform="translate(208.86 327.68) rotate(23.0)" scale={0.86} />
+        <RealisticVehicle ref={carRef} initialTransform="translate(652.96 455.96) rotate(6.3)" scale={0.96} />
+        <RealisticBike ref={bikeRef} initialTransform="translate(1153.16 58.56) rotate(-179.5)" scale={0.96} />
       </svg>
     </div>
   );

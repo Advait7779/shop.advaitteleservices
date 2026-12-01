@@ -99,6 +99,7 @@ model Product {
   whatsInBox       String[]    @default([])
   manufacturerInfo Json?
   inStock          Boolean     @default(true)
+  availableStock   Int?
   rating           Float       @default(5.0)
   reviewCount      Int         @default(14)
   createdAt        DateTime    @default(now())
@@ -166,6 +167,7 @@ model Order {
   id                String      @id @default(uuid())
   orderNumber       String      @unique
   checkoutKey       String?     @unique
+  checkoutOwnerId   String?     @unique
   userId            String
   totalAmount       Float
   currency          String      @default("INR")
@@ -178,6 +180,11 @@ model Order {
   razorpaySignature String?
   shippingAddress   Json
   cartSnapshot      Json?
+  reservedStock     Json?
+  stockHoldUntil    DateTime?
+  stockReleasedAt   DateTime?
+  gatewayCreateStartedAt DateTime?
+  nextPaymentCheckAt DateTime?
   createdAt         DateTime    @default(now())
   updatedAt         DateTime    @updatedAt
 
@@ -187,7 +194,21 @@ model Order {
   @@index([createdAt, id])
   @@index([status, createdAt, id])
   @@index([userId, status])
+  @@index([status, nextPaymentCheckAt])
   @@map("orders")
+}
+
+model CapturedPaymentEvent {
+  paymentId       String   @id
+  gatewayOrderId  String
+  amount          Int
+  currency        String
+  state           String   @default("PENDING")
+  nextAttemptAt   DateTime @default(now())
+  createdAt       DateTime @default(now())
+
+  @@index([state, nextAttemptAt])
+  @@map("captured_payment_events")
 }
 
 model OrderItem {

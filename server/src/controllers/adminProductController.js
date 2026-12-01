@@ -16,6 +16,7 @@ function slugify(text) {
 }
 const validPrice = (value) => Number.isFinite(Number(value)) && Number(value) >= 1 &&
   Math.abs(Number(value) * 100 - Math.round(Number(value) * 100)) < 0.000001;
+const validAvailableStock = (value) => Number.isInteger(value) && value >= 0 && value <= 1_000_000;
 
 // GET all products for Admin
 exports.getAllProductsAdmin = async (req, res) => {
@@ -47,7 +48,7 @@ exports.getAllProductsAdmin = async (req, res) => {
         select: {
           id: true, slug: true, title: true, subtitle: true, category: true,
           originalPrice: true, sellingPrice: true, discountPercent: true,
-          planOptions: true, primaryImage: true, inStock: true, updatedAt: true,
+          planOptions: true, primaryImage: true, inStock: true, availableStock: true, updatedAt: true,
         },
       }),
       prisma.product.count({ where }),
@@ -104,7 +105,12 @@ exports.createProductAdmin = async (req, res) => {
       specs,
       whatsInBox,
       inStock,
+      availableStock,
     } = req.body;
+
+    if (availableStock !== undefined && !validAvailableStock(availableStock)) {
+      return res.status(400).json({ success: false, message: 'Enter a whole stock count from 0 to 1,000,000.' });
+    }
 
     if (!title || sellingPrice === undefined || !primaryImage || !description) {
       return res.status(400).json({
@@ -177,6 +183,7 @@ exports.createProductAdmin = async (req, res) => {
         specs: specs && typeof specs === 'object' ? specs : {},
         whatsInBox: formattedWhatsInBox,
         inStock: typeof inStock === 'boolean' ? inStock : true,
+        availableStock,
       },
     });
 
@@ -210,6 +217,8 @@ exports.updateProductAdmin = async (req, res) => {
       specs,
       whatsInBox,
       inStock,
+      availableStock,
+      previousAvailableStock,
     } = req.body;
 
     const existing = await prisma.product.findUnique({ where: { id } });
@@ -218,6 +227,16 @@ exports.updateProductAdmin = async (req, res) => {
     }
 
     const updateData = {};
+
+    if (availableStock !== undefined) {
+      if (!validAvailableStock(availableStock)) {
+        return res.status(400).json({ success: false, message: 'Enter a whole stock count from 0 to 1,000,000.' });
+      }
+      if (previousAvailableStock !== null && (!Number.isInteger(previousAvailableStock) || previousAvailableStock < 0)) {
+        return res.status(400).json({ success: false, message: 'Reload this product before changing its stock count.' });
+      }
+      updateData.availableStock = availableStock;
+    }
 
     if (category !== undefined) {
       if (typeof category !== 'string' || !(await prisma.productCategory.findUnique({ where: { id: category }, select: { id: true } }))) {
@@ -299,7 +318,7 @@ exports.updateProductAdmin = async (req, res) => {
     }
 
     const updated = await prisma.product.update({
-      where: { id },
+      where: { id, ...(availableStock !== undefined ? { availableStock: previousAvailableStock } : {}) },
       data: updateData,
     });
 
@@ -309,6 +328,7 @@ exports.updateProductAdmin = async (req, res) => {
       product: updated,
     });
   } catch (error) {
+    if (error.code === 'P2025') return res.status(409).json({ success: false, message: 'Stock changed while you were editing. Reopen the product and check the latest count.' });
     console.error('Update product error:', error);
     return res.status(500).json({ success: false, message: 'Failed to update product.' });
   }

@@ -43,13 +43,15 @@ const loadRazorpay = () => {
   return razorpayScriptPromise;
 };
 
+const checkoutStorageKey = (userId) => `advait-checkout:${userId}`;
+
 const Cart = () => {
   const { user, isAuthenticated, openAuthModal, updateProfile } = useAuth();
   const { cartItems, itemCount, subtotal, loading: cartLoading, syncError, syncGuestCart, updateQuantity, removeItem, clearCart, refreshCart, showToast } = useCart();
   const navigate = useNavigate();
 
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
-  const checkoutKeyRef = useRef(null);
+  const checkoutRef = useRef(null);
   const [isEditingAddress, setIsEditingAddress] = useState(false);
   const hasSavedAddress = Boolean(user?.addressLine1 && user?.city && /^[0-9]{6}$/.test(user?.pincode || ''));
   const [addressForm, setAddressForm] = useState({
@@ -105,23 +107,65 @@ const Cart = () => {
     }
     try {
       setIsProcessingPayment(true);
-      await loadRazorpay();
-      checkoutKeyRef.current ||= crypto.randomUUID();
+      const storageKey = checkoutStorageKey(user.id);
+      let checkout = checkoutRef.current?.userId === user.id ? checkoutRef.current : null;
+      try {
+        checkout ||= JSON.parse(sessionStorage.getItem(storageKey));
+      } catch {
+        // The in-memory key still protects retries when storage is unavailable.
+      }
+      const saveCheckout = (value) => {
+        checkoutRef.current = value ? { ...value, userId: user.id } : null;
+        try {
+          if (value) sessionStorage.setItem(storageKey, JSON.stringify(checkoutRef.current));
+          else sessionStorage.removeItem(storageKey);
+        } catch {
+          // Browser storage is optional.
+        }
+      };
+      if (checkout?.confirmationOrderId) {
+        const { data } = await api.get(`/orders/${checkout.confirmationOrderId}`, { timeout: 12_000 });
+        if (!['FAILED', 'CANCELLED'].includes(data.order?.status)) {
+          if (data.order?.status !== 'PENDING') saveCheckout(null);
+          navigate(`/order-success/${checkout.confirmationOrderId}`);
+          setIsProcessingPayment(false);
+          return;
+        }
+        checkout = null;
+      }
+      checkout ||= { key: crypto.randomUUID() };
+      saveCheckout(checkout);
 
       // Step 1: Create Order on backend
       const res = await api.post('/orders/create', {
         customAddress: addressForm,
-        checkoutKey: checkoutKeyRef.current,
-      });
+        checkoutKey: checkout.key,
+      }, { timeout: 12_000 });
+      if (res.data.checkoutKey) {
+        checkout = { key: res.data.checkoutKey };
+        saveCheckout(checkout);
+      }
 
       if (!res.data.success) {
-        showToast(res.data.message || 'Failed to initialize payment', 'error');
-        checkoutKeyRef.current = null;
+        showToast(res.data.message || 'Failed to initialize payment', res.data.pending ? undefined : 'error');
+        setIsProcessingPayment(false);
+        return;
+      }
+      if (res.data.showOrderStatus) {
+        saveCheckout(res.data.paymentPending ? { ...checkout, confirmationOrderId: res.data.orderId } : null);
+        navigate(`/order-success/${res.data.orderId}`);
         setIsProcessingPayment(false);
         return;
       }
 
-      const { orderId, orderNumber, amount, currency, razorpayOrderId, keyId } = res.data;
+      await loadRazorpay();
+      const { orderId, orderNumber, amount, currency, razorpayOrderId, keyId, stockHoldUntil } = res.data;
+      const secondsRemaining = stockHoldUntil ? Math.floor((Date.parse(stockHoldUntil) - Date.now()) / 1000) : null;
+      if (secondsRemaining !== null && secondsRemaining <= 0) {
+        showToast('This checkout is expiring. Please try again shortly.');
+        setIsProcessingPayment(false);
+        return;
+      }
 
       // Step 2: Open Razorpay Modal
       {
@@ -133,6 +177,7 @@ const Cart = () => {
           description: `Order #${orderNumber}`,
           image: '/logo.png',
           order_id: razorpayOrderId,
+          ...(secondsRemaining === null ? {} : { timeout: secondsRemaining }),
           prefill: {
             name: user.fullName,
             contact: user.mobileNumber,
@@ -141,6 +186,7 @@ const Cart = () => {
             color: '#385775', // Forest Green theme color in Razorpay
           },
           handler: async function (paymentResponse) {
+            saveCheckout({ ...checkout, confirmationOrderId: orderId });
             try {
               // Step 3: Verify payment on backend
               const verifyRes = await api.post('/orders/verify', {
@@ -148,16 +194,15 @@ const Cart = () => {
                 razorpayOrderId: paymentResponse.razorpay_order_id || razorpayOrderId,
                 razorpayPaymentId: paymentResponse.razorpay_payment_id,
                 razorpaySignature: paymentResponse.razorpay_signature,
-              });
+              }, { timeout: 12_000 });
 
               if (verifyRes.data.success) {
                 showToast('Payment successful! Your order has been placed.');
-                checkoutKeyRef.current = null;
+                saveCheckout(null);
                 await refreshCart();
                 navigate(`/order-success/${orderId}`);
               } else if (verifyRes.data.pending) {
                 showToast('Payment is awaiting confirmation. Check your order status.');
-                checkoutKeyRef.current = null;
                 navigate(`/order-success/${orderId}`);
               }
             } catch (err) {
@@ -170,8 +215,7 @@ const Cart = () => {
           modal: {
             ondismiss: function () {
               setIsProcessingPayment(false);
-              checkoutKeyRef.current = null;
-              showToast('Payment cancelled by user', 'error');
+              showToast('Checkout closed. You can resume it from your cart.');
             },
           },
         };
@@ -179,8 +223,6 @@ const Cart = () => {
         const razorpayInstance = new window.Razorpay(options);
         razorpayInstance.on('payment.failed', function (failRes) {
           showToast(`Payment failed: ${failRes.error.description}`, 'error');
-          setIsProcessingPayment(false);
-          checkoutKeyRef.current = null;
         });
 
         razorpayInstance.open();
@@ -188,7 +230,10 @@ const Cart = () => {
     } catch (err) {
       console.error('Razorpay Checkout error:', err);
       showToast(err.response?.data?.message || err.message || 'Checkout error', 'error');
-      checkoutKeyRef.current = null;
+      if (err.response?.data?.code === 'CHECKOUT_ENDED') {
+        checkoutRef.current = null;
+        try { sessionStorage.removeItem(checkoutStorageKey(user.id)); } catch { /* Optional browser storage. */ }
+      }
       setIsProcessingPayment(false);
     }
   };

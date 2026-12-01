@@ -4,9 +4,14 @@ const { parsePagination } = require('../utils/pagination');
 const { razorpayInstance, key_id, key_secret } = require('../config/razorpay');
 const audit = require('../services/securityAudit');
 const { isValidProductPlan } = require('../utils/productOptions');
+const { reserveStock, StockUnavailableError } = require('../services/checkoutStock');
+const {
+  paymentStates, holdDurationMs, startGatewayOrder, settleCapturedPayment, applyCapturedEvent, withPaymentDeadline,
+} = require('../services/checkoutPayments');
 
 const moneyPaise = (price) => Math.round(price * 100);
-const publicOrder = ({ checkoutKey, cartSnapshot, razorpaySignature, ...order }) => order;
+const publicOrder = ({ checkoutKey, checkoutOwnerId, cartSnapshot, reservedStock, gatewayCreateStartedAt,
+  nextPaymentCheckAt, razorpaySignature, ...order }) => order;
 const safeAddress = (user, custom) => {
   const input = custom && typeof custom === 'object' && !Array.isArray(custom) ? custom : {};
   const value = (key, fallback) => typeof input[key] === 'string' && input[key].trim()
@@ -27,6 +32,8 @@ const checkoutResponse = (order, user) => ({
   success: true,
   orderId: order.id,
   orderNumber: order.orderNumber,
+  checkoutKey: order.checkoutKey,
+  stockHoldUntil: order.stockHoldUntil,
   amount: order.totalAmount,
   currency: order.currency,
   razorpayOrderId: order.razorpayOrderId,
@@ -34,21 +41,54 @@ const checkoutResponse = (order, user) => ({
   customer: { name: user.fullName, contact: user.mobileNumber, address: order.shippingAddress },
 });
 
-async function markPaid(order, paymentId, signature) {
-  return prisma.$transaction(async (tx) => {
-    const claimed = await tx.order.updateMany({
-      where: { id: order.id, status: { in: ['PENDING', 'CANCELLED'] } },
-      data: { status: 'PAID', razorpayPaymentId: paymentId, razorpaySignature: signature },
+async function respondToCheckout(order, req, res) {
+  if (order.userId !== req.user.id) return res.status(403).json({ success: false, message: 'Access denied.' });
+  if (paymentStates.includes(order.status) || order.status === 'PAYMENT_REVIEW') {
+    return res.json({ success: true, orderId: order.id, showOrderStatus: true });
+  }
+  if (order.status !== 'PENDING') {
+    return res.status(409).json({ success: false, code: 'CHECKOUT_ENDED', message: 'This checkout has ended. Review your cart and retry.' });
+  }
+  if (order.razorpaySignature) {
+    return res.json({ success: true, orderId: order.id, showOrderStatus: true, paymentPending: true });
+  }
+  if (order.stockHoldUntil && Array.isArray(order.cartSnapshot)) {
+    const cartItems = await prisma.cartItem.findMany({
+      where: { userId: req.user.id }, select: { id: true, quantity: true, planDuration: true },
     });
-    if (claimed.count === 1 && Array.isArray(order.cartSnapshot)) {
-      for (const item of order.cartSnapshot) {
-        await tx.cartItem.deleteMany({
-          where: { id: item.id, userId: order.userId, quantity: item.quantity },
-        });
-      }
+    const currentItems = new Map(cartItems.map((item) => [item.id, item]));
+    const matchingCart = cartItems.length === order.cartSnapshot.length && order.cartSnapshot.every((item) => {
+      const current = currentItems.get(item.id);
+      return current?.quantity === item.quantity && (!item.planDuration || current.planDuration === item.planDuration);
+    });
+    const address = safeAddress(req.user, req.body.customAddress);
+    const matchingAddress = address && Object.keys(address).every((key) => address[key] === order.shippingAddress[key]);
+    if (!matchingCart || !matchingAddress) {
+      return res.status(409).json({
+        success: false, message: 'A checkout is already open for your previous cart or address. Restore those details to resume, or try after it expires.',
+      });
     }
-    return tx.order.findUnique({ where: { id: order.id }, include: { items: true } });
+  }
+
+  if (!order.razorpayOrderId && order.stockHoldUntil && !order.gatewayCreateStartedAt) {
+    try {
+      order = await startGatewayOrder(order);
+    } catch (error) {
+      console.error('Gateway order setup pending:', error.code || error.statusCode || error.name);
+    }
+  }
+  if (order.status === 'PENDING' && order.razorpayOrderId && (!order.stockHoldUntil || order.stockHoldUntil > new Date())) {
+    return res.json(checkoutResponse(order, req.user));
+  }
+  return res.status(202).json({
+    success: false, pending: true, checkoutKey: order.checkoutKey, orderId: order.id,
+    message: 'Your order is being checked. Please retry this checkout shortly.',
   });
+}
+
+async function findCheckout(checkoutKey, userId) {
+  return await prisma.order.findUnique({ where: { checkoutKey } }) ||
+    await prisma.order.findUnique({ where: { checkoutOwnerId: userId } });
 }
 
 exports.createOrder = async (req, res) => {
@@ -63,12 +103,8 @@ exports.createOrder = async (req, res) => {
     if (typeof checkoutKey !== 'string' || !/^[0-9a-f-]{36}$/i.test(checkoutKey)) {
       return res.status(400).json({ success: false, message: 'Invalid checkout request.' });
     }
-    const existing = await prisma.order.findUnique({ where: { checkoutKey } });
-    if (existing) {
-      if (existing.userId !== req.user.id) return res.status(403).json({ success: false, message: 'Access denied.' });
-      if (existing.status === 'PENDING' && existing.razorpayOrderId) return res.json(checkoutResponse(existing, req.user));
-      return res.status(409).json({ success: false, message: 'This checkout attempt has ended. Please retry.' });
-    }
+    const existing = await findCheckout(checkoutKey, req.user.id);
+    if (existing) return await respondToCheckout(existing, req, res);
 
     const cartItems = await prisma.cartItem.findMany({
       where: { userId: req.user.id }, include: { product: true },
@@ -83,22 +119,28 @@ exports.createOrder = async (req, res) => {
       }
     }
     const amountPaise = cartItems.reduce((sum, item) => sum + moneyPaise(item.product.sellingPrice) * item.quantity, 0);
-    if (!Number.isSafeInteger(amountPaise) || amountPaise < 100) {
+    if (!Number.isSafeInteger(amountPaise) || amountPaise < 100 || amountPaise > 2147483647) {
       return res.status(400).json({ success: false, message: 'Invalid order total.' });
     }
     const shippingAddress = safeAddress(req.user, req.body.customAddress);
     if (!shippingAddress) return res.status(400).json({ success: false, message: 'Enter a valid shipping address and PIN.' });
 
-    const order = await prisma.order.create({
-      data: {
+    const now = Date.now();
+    let order;
+    try {
+      order = await prisma.$transaction(async (tx) => tx.order.create({ data: {
         checkoutKey,
+        checkoutOwnerId: req.user.id,
         orderNumber: `ADV-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`,
         userId: req.user.id,
         totalAmount: amountPaise / 100,
         currency: 'INR',
         status: 'PENDING',
         shippingAddress,
-        cartSnapshot: cartItems.map((item) => ({ id: item.id, quantity: item.quantity })),
+        reservedStock: await reserveStock(tx, cartItems),
+        stockHoldUntil: new Date(now + holdDurationMs),
+        nextPaymentCheckAt: new Date(now + 30_000),
+        cartSnapshot: cartItems.map((item) => ({ id: item.id, quantity: item.quantity, planDuration: item.planDuration })),
         items: { create: cartItems.map((item) => ({
           productId: item.productId,
           productTitle: item.product.title,
@@ -107,24 +149,16 @@ exports.createOrder = async (req, res) => {
           quantity: item.quantity,
           subtotal: moneyPaise(item.product.sellingPrice) * item.quantity / 100,
         })) },
-      },
-    });
-    try {
-      const gatewayOrder = await razorpayInstance.orders.create({
-        amount: amountPaise,
-        currency: 'INR',
-        receipt: order.orderNumber,
-        notes: { orderNumber: order.orderNumber },
-      });
-      const updated = await prisma.order.update({
-        where: { id: order.id }, data: { razorpayOrderId: gatewayOrder.id },
-      });
-      return res.json(checkoutResponse(updated, req.user));
-    } catch (gatewayError) {
-      console.error('Razorpay order creation failed:', gatewayError.statusCode || gatewayError.code || 'unknown');
-      await prisma.order.update({ where: { id: order.id }, data: { status: 'FAILED' } });
-      return res.status(502).json({ success: false, message: 'Payment gateway is unavailable. Please retry.' });
+      } }));
+    } catch (error) {
+      if (error.code !== 'P2002' && !(error instanceof StockUnavailableError)) throw error;
+      order = await findCheckout(checkoutKey, req.user.id);
+      if (!order && error instanceof StockUnavailableError) {
+        return res.status(409).json({ success: false, message: error.message });
+      }
+      if (!order) throw error;
     }
+    return await respondToCheckout(order, req, res);
   } catch (error) {
     if (error.code === 'P2002') return res.status(409).json({ success: false, message: 'Checkout already started. Please retry.' });
     console.error('Create order error:', error.code || error.name);
@@ -141,6 +175,9 @@ exports.verifyPayment = async (req, res) => {
     const order = await prisma.order.findUnique({ where: { id: orderId }, include: { items: true } });
     if (!order) return res.status(404).json({ success: false, message: 'Order not found.' });
     if (order.userId !== req.user.id) return res.status(403).json({ success: false, message: 'Access denied.' });
+    if (order.status === 'PAYMENT_REVIEW') {
+      return res.status(202).json({ success: false, pending: true, message: 'Your payment is under review. Check your order status.' });
+    }
     if (order.razorpayPaymentId) {
       return order.razorpayPaymentId === razorpayPaymentId
         ? res.json({ success: true, order: publicOrder(order) })
@@ -155,7 +192,13 @@ exports.verifyPayment = async (req, res) => {
         !crypto.timingSafeEqual(Buffer.from(expected, 'hex'), Buffer.from(razorpaySignature, 'hex'))) {
       return res.status(400).json({ success: false, message: 'Invalid payment signature.' });
     }
-    const payment = await razorpayInstance.payments.fetch(razorpayPaymentId);
+    if (order.stockHoldUntil) {
+      await prisma.order.updateMany({
+        where: { id: order.id, status: 'PENDING', razorpaySignature: null },
+        data: { razorpaySignature, nextPaymentCheckAt: new Date() },
+      });
+    }
+    const payment = await withPaymentDeadline(() => razorpayInstance.payments.fetch(razorpayPaymentId));
     if (payment.id !== razorpayPaymentId || payment.order_id !== order.razorpayOrderId ||
         payment.amount !== moneyPaise(order.totalAmount) || payment.currency !== order.currency) {
       return res.status(400).json({ success: false, message: 'Payment amount or order does not match.' });
@@ -163,7 +206,11 @@ exports.verifyPayment = async (req, res) => {
     if (payment.status !== 'captured') {
       return res.status(202).json({ success: false, pending: true, message: 'Payment is awaiting capture. Your order will update automatically.' });
     }
-    const updated = await markPaid(order, razorpayPaymentId, razorpaySignature);
+    const updated = await settleCapturedPayment(order, payment, razorpaySignature);
+    if (updated?.status === 'PAYMENT_REVIEW') {
+      audit('payment_needs_reconciliation', { route: '/api/orders/verify' });
+      return res.status(202).json({ success: false, pending: true, message: 'Your payment is under review. Check your order status.' });
+    }
     if (updated?.razorpayPaymentId !== razorpayPaymentId) {
       audit('payment_needs_reconciliation', { route: '/api/orders/verify' });
       return res.status(409).json({ success: false, message: 'Payment needs reconciliation. Check your order status.' });
@@ -187,16 +234,17 @@ exports.paymentWebhook = async (req, res) => {
     const event = JSON.parse(req.body.toString('utf8'));
     if (event.event !== 'payment.captured') return res.sendStatus(200);
     const payment = event.payload?.payment?.entity;
-    if (!payment?.id || !payment?.order_id || payment.status !== 'captured') return res.sendStatus(400);
-    const order = await prisma.order.findUnique({ where: { razorpayOrderId: payment.order_id } });
-    if (!order || payment.amount !== moneyPaise(order.totalAmount) || payment.currency !== order.currency) return res.sendStatus(400);
-    const settled = ['PENDING', 'CANCELLED'].includes(order.status)
-      ? await markPaid(order, payment.id, signature)
-      : order;
-    if (settled?.razorpayPaymentId !== payment.id) {
-      audit('payment_needs_reconciliation', { route: '/api/orders/webhook' });
-      return res.sendStatus(409);
-    }
+    if (typeof payment?.id !== 'string' || !payment.id || typeof payment?.order_id !== 'string' || !payment.order_id ||
+        payment.status !== 'captured' || !Number.isInteger(payment.amount) || payment.amount < 1 ||
+        payment.amount > 2147483647 || typeof payment.currency !== 'string') return res.sendStatus(400);
+    await prisma.capturedPaymentEvent.createMany({
+      data: { paymentId: payment.id, gatewayOrderId: payment.order_id, amount: payment.amount, currency: payment.currency },
+      skipDuplicates: true,
+    });
+    const saved = await prisma.capturedPaymentEvent.findUniqueOrThrow({ where: { paymentId: payment.id } });
+    if (saved.state === 'PENDING') await applyCapturedEvent(saved).catch((error) => {
+      console.error('Payment event queued for retry:', error.code || error.name);
+    });
     return res.sendStatus(200);
   } catch (error) {
     console.error('Payment webhook error:', error.code || error.name);

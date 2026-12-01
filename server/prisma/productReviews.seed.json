@@ -293,6 +293,48 @@
       "daysAgo": 81
     }
   ],
+  "simple-dashcam": [
+    {
+      "reviewerName": "Rakesh Sharma",
+      "reviewerCity": "Jaipur, Rajasthan",
+      "vehicleOrUse": "Hyundai Aura",
+      "rating": 5,
+      "title": "Clean footage with zero recurring SIM or cloud fees",
+      "comment": "Wanted a solid hardwired dashcam without AI alerts beeping on every highway merge and without paying monthly 4G SIM recharges. Hidden cleanly behind my mirror, starts automatically with ignition, and connecting over Wi-Fi takes seconds to save clips.",
+      "verifiedPurchase": true,
+      "daysAgo": 6
+    },
+    {
+      "reviewerName": "Prashant Naik",
+      "reviewerCity": "Thane, Maharashtra",
+      "vehicleOrUse": "Maruti Ertiga Tour",
+      "rating": 5,
+      "title": "Screw-lock SD slot keeps recordings secure",
+      "comment": "Earlier dashcams had exposed spring SD slots where cards used to get lost. The brass-screw side hatch keeps the 64GB memory card locked safely inside, and supercapacitor power means no swollen battery in Mumbai summer sun.",
+      "verifiedPurchase": true,
+      "daysAgo": 19
+    },
+    {
+      "reviewerName": "Arvind Choudhary",
+      "reviewerCity": "Indore, Madhya Pradesh",
+      "vehicleOrUse": "Tata Pickup",
+      "rating": 4,
+      "title": "Simple setup for 12V/24V vehicles, crisp daytime plates",
+      "comment": "Wired it straight to the ignition fuse with the bundled cable. Daylight clarity and collision lock work accurately. Great choice if you already run an A5 tracker separately and just need reliable local road video.",
+      "verifiedPurchase": true,
+      "daysAgo": 38
+    },
+    {
+      "reviewerName": "Vinod Kumar Nair",
+      "reviewerCity": "Kochi, Kerala",
+      "vehicleOrUse": "Toyota Hyryder",
+      "rating": 5,
+      "title": "Park-guard event lock caught a bumper scrape",
+      "comment": "Someone tapped my front bumper in mall parking and drove off—the G-sensor automatically locked the 30-second event clip so I could download it on my phone over Wi-Fi and share it with security right away.",
+      "verifiedPurchase": true,
+      "daysAgo": 54
+    }
+  ],
   "4g-ai-gps-dashcam": [
     {
       "reviewerName": "Harishankar Verma",

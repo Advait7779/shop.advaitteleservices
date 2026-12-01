@@ -7,16 +7,33 @@ const razorpayPath = require.resolve('../src/config/razorpay');
 let order;
 let payment;
 let deletedCartRows;
+const events = new Map();
 const prisma = {
   order: {
     findUnique: async ({ where }) => (where.id === order.id || where.razorpayOrderId === order.razorpayOrderId) ? order : null,
     updateMany: async ({ where, data }) => {
-      if (where.id !== order.id || !where.status.in.includes(order.status)) return { count: 0 };
+      const statuses = where.status.in || [where.status];
+      if (where.id !== order.id || !statuses.includes(order.status)) return { count: 0 };
+      if (where.stockReleasedAt === null && order.stockReleasedAt) return { count: 0 };
+      if (where.stockReleasedAt?.not === null && !order.stockReleasedAt) return { count: 0 };
       Object.assign(order, data);
       return { count: 1 };
     },
   },
   cartItem: { deleteMany: async () => { deletedCartRows += 1; return { count: 1 }; } },
+  capturedPaymentEvent: {
+    createMany: async ({ data, skipDuplicates }) => {
+      assert.equal(skipDuplicates, true);
+      if (!events.has(data.paymentId)) events.set(data.paymentId, { ...data, state: 'PENDING', createdAt: new Date() });
+    },
+    findUniqueOrThrow: async ({ where }) => events.get(where.paymentId),
+    updateMany: async ({ where, data }) => {
+      const event = events.get(where.paymentId);
+      if (event?.state !== where.state) return { count: 0 };
+      Object.assign(event, data);
+      return { count: 1 };
+    },
+  },
   $transaction: async (fn) => fn(prisma),
 };
 const gateway = { payments: { fetch: async () => payment } };
@@ -44,6 +61,7 @@ test.beforeEach(() => {
   };
   payment = { id: 'pay_1', order_id: 'order_real_1', amount: 320000, currency: 'INR', status: 'captured' };
   deletedCartRows = 0;
+  events.clear();
 });
 
 test('rejects incomplete payment evidence', async () => {
@@ -126,7 +144,22 @@ test('requires a signed captured-payment webhook', async () => {
   }));
   const conflictingSig = crypto.createHmac('sha256', process.env.RAZORPAY_WEBHOOK_SECRET).update(conflictingBody).digest('hex');
   await controller.paymentWebhook({ body: conflictingBody, get: () => conflictingSig }, conflict);
-  assert.equal(conflict.statusCode, 409);
+  assert.equal(conflict.statusCode, 200);
+  assert.equal(events.get('pay_different').state, 'REVIEW');
   assert.equal(order.razorpayPaymentId, payment.id);
   assert.equal(deletedCartRows, 1);
+});
+
+test('a capture after stock was released is recorded for review without clearing the cart', async () => {
+  order.status = 'CANCELLED';
+  order.stockReleasedAt = new Date();
+  const raw = Buffer.from(JSON.stringify({ event: 'payment.captured', payload: { payment: { entity: payment } } }));
+  const signature = crypto.createHmac('sha256', process.env.RAZORPAY_WEBHOOK_SECRET).update(raw).digest('hex');
+  const res = response();
+  await controller.paymentWebhook({ body: raw, get: () => signature }, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(order.status, 'PAYMENT_REVIEW');
+  assert.equal(order.razorpayPaymentId, payment.id);
+  assert.equal(events.get(payment.id).state, 'REVIEW');
+  assert.equal(deletedCartRows, 0);
 });

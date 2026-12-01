@@ -4,7 +4,11 @@ require('./src/config/validateUploadStorage')();
 const app = require('./src/app');
 const prisma = require('./src/config/db');
 const { bootstrapAdmin } = require('./src/services/adminBootstrap');
+const { syncBuiltInCatalog } = require('./src/services/catalogSync');
 const { pruneUnusedUploads } = require('./src/services/uploadCleanup');
+const { processPaymentWork } = require('./src/services/checkoutPayments');
+const seedProducts = require('./prisma/products.seed.json');
+const seedReviewsBySlug = require('./prisma/productReviews.seed.json');
 
 const PORT = process.env.PORT || 5000;
 
@@ -18,7 +22,30 @@ async function start() {
     console.error('Administrator bootstrap failed:', error);
   }
 
+  try {
+    const summary = await syncBuiltInCatalog(prisma, {
+      products: seedProducts,
+      reviewsBySlug: seedReviewsBySlug,
+      syncProductInfo: process.env.SYNC_PRODUCT_INFO === 'true',
+    });
+    if (summary.newlyAdded > 0 || summary.addedReviews > 0) {
+      console.log(`Catalog auto-synced (+${summary.newlyAdded} products, +${summary.addedReviews} reviews).`);
+    }
+  } catch (error) {
+    console.error('Built-in catalog sync failed:', error);
+  }
+
   app.listen(PORT, () => {
+    const recoverPayments = async () => {
+      try {
+        await processPaymentWork();
+      } catch (error) {
+        console.error('Payment recovery worker:', error.code || error.name);
+      } finally {
+        setTimeout(recoverPayments, 10_000).unref();
+      }
+    };
+    recoverPayments();
     console.log(`\n======================================================`);
     console.log(`🚀 Advait Teleservices Backend running on port ${PORT}`);
     console.log(`📦 Database: PostgreSQL`);

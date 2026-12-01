@@ -148,9 +148,9 @@ const AdminOrders = () => {
     }
   };
 
-  const tabs = ['ALL', 'PENDING', 'FAILED', 'PAID', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED'];
+  const tabs = ['ALL', 'PENDING', 'PAYMENT_REVIEW', 'FAILED', 'PAID', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED'];
   const nextStatuses = {
-    PENDING: ['PENDING', 'CANCELLED'], FAILED: ['FAILED', 'CANCELLED'],
+    PENDING: ['PENDING', 'CANCELLED'], PAYMENT_REVIEW: ['PAYMENT_REVIEW'], FAILED: ['FAILED', 'CANCELLED'],
     PAID: ['PAID', 'PROCESSING'], PROCESSING: ['PROCESSING', 'SHIPPED'],
     SHIPPED: ['SHIPPED', 'DELIVERED'], DELIVERED: ['DELIVERED'], CANCELLED: ['CANCELLED'],
   };
@@ -378,12 +378,16 @@ const AdminOrders = () => {
                     <ThemeSelect
                       value={newStatus}
                       onChange={(e) => setNewStatus(e.target.value)}
-                      options={(nextStatuses[selectedOrder.status] || [selectedOrder.status]).map((value) => ({
+                      options={(selectedOrder.status === 'PENDING' && selectedOrder.stockHoldUntil
+                        ? ['PENDING'] : nextStatuses[selectedOrder.status] || [selectedOrder.status]).map((value) => ({
                         value,
                         label: value,
                       }))}
                       className="w-full"
                     />
+                    {selectedOrder.status === 'PAYMENT_REVIEW' && (
+                      <p className="mt-2 text-xs text-amber-800">Check this payment in Razorpay before fulfilling or refunding the order.</p>
+                    )}
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

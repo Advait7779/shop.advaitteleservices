@@ -18,6 +18,7 @@ const ProductEditorModal = ({ product, isOpen, onClose, onSaved }) => {
     primaryImage: '',
     planOptions: '1 Year, 2 Years',
     inStock: true,
+    availableStock: '',
     description: '',
     features: '',
     whatsInBox: '',
@@ -68,6 +69,7 @@ const ProductEditorModal = ({ product, isOpen, onClose, onSaved }) => {
         primaryImage: product.primaryImage || '',
         planOptions: Array.isArray(product.planOptions) ? product.planOptions.join(', ') : '1 Year',
         inStock: product.inStock !== undefined ? product.inStock : true,
+        availableStock: product.availableStock == null ? '' : String(product.availableStock),
         description: product.description || '',
         features: Array.isArray(product.features) ? product.features.join('\n') : '',
         whatsInBox: Array.isArray(product.whatsInBox) ? product.whatsInBox.join('\n') : '',
@@ -92,6 +94,7 @@ const ProductEditorModal = ({ product, isOpen, onClose, onSaved }) => {
         primaryImage: '',
         planOptions: '1 Year, 2 Years',
         inStock: true,
+        availableStock: '',
         description: '',
         features: '',
         whatsInBox: '',
@@ -193,6 +196,10 @@ const ProductEditorModal = ({ product, isOpen, onClose, onSaved }) => {
       primaryImage: formData.primaryImage.trim(),
       planOptions: formData.planOptions.split(',').map((p) => p.trim()).filter(Boolean),
       inStock: formData.inStock,
+      ...(formData.availableStock !== '' && Number(formData.availableStock) !== product?.availableStock ? {
+        availableStock: Number(formData.availableStock),
+        ...(product ? { previousAvailableStock: product.availableStock ?? null } : {}),
+      } : {}),
       description: formData.description,
       features: formData.features.split('\n').map((f) => f.trim()).filter(Boolean),
       whatsInBox: formData.whatsInBox.split('\n').map((w) => w.trim()).filter(Boolean),
@@ -340,6 +347,20 @@ const ProductEditorModal = ({ product, isOpen, onClose, onSaved }) => {
                 placeholder="e.g. GPS TRACKER A5 device with 1 YEAR REPLACEMENT Warranty"
                 className="w-full bg-brand-50/40 border border-gray-200 rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/30"
               />
+            </div>
+
+            <div>
+              <label htmlFor="editor-available-stock" className="mb-1 block text-[11px] font-bold text-gray-700">Available units</label>
+              <input
+                id="editor-available-stock"
+                type="number" min="0" max="1000000" step="1"
+                required={product?.availableStock != null}
+                value={formData.availableStock}
+                onChange={(e) => setFormData({ ...formData, availableStock: e.target.value })}
+                placeholder="Not tracked"
+                className="w-full rounded-md border border-gray-200 bg-brand-50/40 px-3 py-2 text-xs"
+              />
+              <p className="mt-1 text-xs text-gray-500">Count only units available for new orders. Enter 0 when sold out.</p>
             </div>
 
             <div className="flex items-center gap-3 pt-1">

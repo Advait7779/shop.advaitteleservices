@@ -3,7 +3,8 @@ const smsService = require('../services/smsService');
 const { parsePagination } = require('../utils/pagination');
 const maskMobile = require('../utils/maskMobile');
 const publicUserFields = { id: true, fullName: true, mobileNumber: true };
-const safeOrder = ({ checkoutKey, cartSnapshot, razorpaySignature, ...order }) => order;
+const safeOrder = ({ checkoutKey, checkoutOwnerId, cartSnapshot, reservedStock, gatewayCreateStartedAt,
+  nextPaymentCheckAt, razorpaySignature, ...order }) => order;
 
 // GET all orders
 exports.getAllOrdersAdmin = async (req, res) => {
@@ -101,7 +102,7 @@ exports.updateOrderStatusAdmin = async (req, res) => {
     const { id } = req.params;
     const { status, trackingNumber, courierName, notes } = req.body;
 
-    const validStatuses = ['PENDING', 'FAILED', 'PAID', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED'];
+    const validStatuses = ['PENDING', 'FAILED', 'PAID', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED', 'PAYMENT_REVIEW'];
     if (status && !validStatuses.includes(status.toUpperCase())) {
       return res.status(400).json({
         success: false,
@@ -119,6 +120,9 @@ exports.updateOrderStatusAdmin = async (req, res) => {
     }
 
     const nextStatus = status?.toUpperCase();
+    if (nextStatus === 'CANCELLED' && existing.status === 'PENDING' && existing.stockHoldUntil) {
+      return res.status(409).json({ success: false, message: 'This checkout is still being checked for payment. Unpaid stock holds expire automatically.' });
+    }
     const allowedTransitions = {
       PENDING: ['CANCELLED'], FAILED: ['CANCELLED'], PAID: ['PROCESSING'],
       PROCESSING: ['SHIPPED'], SHIPPED: ['DELIVERED'], DELIVERED: [], CANCELLED: [],
