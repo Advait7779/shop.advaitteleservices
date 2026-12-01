@@ -64,7 +64,7 @@ const AdminCustomers = () => {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search name, last 4 digits or city"
+              placeholder="Search name, phone digits or city"
               className="w-full pl-9 pr-4 py-2 bg-brand-50/50 border border-gray-200 rounded-md text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500/30"
             />
           </form>
@@ -128,7 +128,7 @@ const AdminCustomers = () => {
                     <td data-label="Phone" className="px-3.5 py-3 xl:px-5 xl:py-3.5">
                       <div className="flex items-center gap-1.5 font-sans font-semibold text-gray-800 whitespace-nowrap">
                         <Phone className="w-3.5 h-3.5 text-brand-600" />
-                        <span>{c.mobileNumber}</span>
+                        <span>{/^\d{10}$/.test(c.mobileNumber) ? `+91 ${c.mobileNumber}` : c.mobileNumber}</span>
                       </div>
                     </td>
 

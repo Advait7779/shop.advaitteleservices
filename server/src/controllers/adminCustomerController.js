@@ -1,6 +1,7 @@
 const prisma = require('../config/db');
 const { parsePagination } = require('../utils/pagination');
 const maskMobile = require('../utils/maskMobile');
+const { adminPermissions } = require('../middleware/authMiddleware');
 
 exports.getAllCustomersAdmin = async (req, res) => {
   try {
@@ -53,10 +54,11 @@ exports.getAllCustomersAdmin = async (req, res) => {
     const countByUser = new Map(orderCounts.map((row) => [row.userId, row._count.id]));
     const spendByUser = new Map(paidTotals.map((row) => [row.userId, row._sum.totalAmount || 0]));
 
+    const canViewContact = req.user?.role === 'ADMIN' && adminPermissions(req.user).includes('customer-contact');
     const formatted = customers.map((c) => ({
         id: c.id,
         fullName: c.fullName,
-        mobileNumber: maskMobile(c.mobileNumber),
+        mobileNumber: canViewContact ? c.mobileNumber : maskMobile(c.mobileNumber),
         city: c.city,
         registeredAt: c.createdAt,
         totalOrders: countByUser.get(c.id) || 0,

@@ -83,7 +83,7 @@ test('admin products are bounded and return total metadata with a list projectio
 
 test('customer page aggregates only the displayed customer IDs', async () => {
   const res = response();
-  await adminCustomers.getAllCustomersAdmin({ query: { page: '1' } }, res);
+  await adminCustomers.getAllCustomersAdmin({ query: { page: '1' }, user: { role: 'ADMIN', adminAccess: 'SUPPORT' } }, res);
   assert.equal(res.statusCode, 200);
   assert.equal(calls.customers.take, 25);
   assert.equal(calls.customers.include, undefined);
@@ -94,6 +94,13 @@ test('customer page aggregates only the displayed customer IDs', async () => {
   assert.equal(res.body.customers[0].mobileNumber, '••••••3210');
   assert.equal(calls.customers.select.addressLine1, undefined);
   assert.equal(calls.customers.select.email, undefined);
+});
+
+test('owners receive complete customer numbers in the directory', async () => {
+  const res = response();
+  await adminCustomers.getAllCustomersAdmin({ query: {}, user: { role: 'ADMIN', adminAccess: 'OWNER' } }, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.customers[0].mobileNumber, '9876543210');
 });
 
 test('admin orders list omits detail-only and payment fields', async () => {
