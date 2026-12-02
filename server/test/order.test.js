@@ -228,3 +228,12 @@ test('cancellation fails safely when the provider is unavailable or a checkout i
   assert.equal((await cancel()).statusCode, 200);
   assert.equal(order.status, 'CANCELLED');
 });
+
+test('an order Razorpay cannot look up stays pending and directs the customer to support', async () => {
+  paymentLookupError = { statusCode: 400, error: { code: 'BAD_REQUEST_ERROR' } };
+  const res = await cancel();
+  assert.equal(res.statusCode, 409);
+  assert.match(res.body.message, /Contact support/);
+  assert.equal(order.status, 'PENDING');
+  assert.equal(restockedQuantity, 0);
+});

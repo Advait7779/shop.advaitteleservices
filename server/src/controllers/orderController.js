@@ -292,7 +292,12 @@ exports.cancelOrder = async (req, res) => {
           return res.status(409).json({ success: false, message: 'This order already has a payment or a payment in progress. Check its status or contact support.' });
         }
       } catch (error) {
-        console.error('Cancellation payment check failed:', error.code || error.statusCode || error.name);
+        console.error('Cancellation payment check failed:', order.orderNumber, error.statusCode || error.code || error.name);
+        if ([400, 401, 403, 404].includes(error.statusCode)) {
+          return res.status(409).json({
+            success: false, message: 'We could not verify payment for this order. Contact support with your order number to request cancellation.',
+          });
+        }
         return paymentCheckUnavailable();
       }
     }
