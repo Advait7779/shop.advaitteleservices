@@ -1,8 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import api from '../../services/api';
-import { Users, Search, Phone, MapPin, Calendar, ShoppingBag, DollarSign, RefreshCw } from 'lucide-react';
+import { Users, Search, Phone, RefreshCw, Trash2 } from 'lucide-react';
+import { useAdminAuth } from '../../context/AdminAuthContext';
+import DeleteRecordDialog from '../../components/admin/DeleteRecordDialog';
 
 const AdminCustomers = () => {
+  const { adminUser } = useAdminAuth();
+  const canDelete = adminUser.permissions.includes('delete-test-records');
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -11,6 +15,7 @@ const AdminCustomers = () => {
   const [totalPages, setTotalPages] = useState(1);
   const [refreshKey, setRefreshKey] = useState(0);
   const [listError, setListError] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   const refreshCustomers = () => setRefreshKey((current) => current + 1);
 
@@ -106,6 +111,7 @@ const AdminCustomers = () => {
                   <th className="px-3.5 py-3 xl:px-5 xl:py-3.5">Orders Placed</th>
                   <th className="px-3.5 py-3 xl:px-5 xl:py-3.5">Lifetime Spend</th>
                   <th className="px-3.5 py-3 xl:px-5 xl:py-3.5">Registered Date</th>
+                  {canDelete && <th className="px-3.5 py-3 xl:px-5 xl:py-3.5 text-right">Actions</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -157,6 +163,18 @@ const AdminCustomers = () => {
                       })}
                     </td>
 
+                    {canDelete && (
+                      <td data-label="Actions" className="px-3.5 py-3 xl:px-5 xl:py-3.5 text-right">
+                        <span title={c.totalOrders ? 'Delete eligible test orders first' : 'Delete test customer'}>
+                          <button type="button" disabled={c.totalOrders > 0} onClick={() => setDeleteTarget(c)}
+                            aria-label={c.totalOrders ? 'Delete eligible test orders first' : `Delete ${c.fullName}`}
+                            className="inline-flex rounded-md border border-red-100 p-2 text-red-700 enabled:hover:bg-red-50 disabled:opacity-40">
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
+                          </button>
+                        </span>
+                      </td>
+                    )}
+
                   </tr>
                 ))}
               </tbody>
@@ -170,6 +188,12 @@ const AdminCustomers = () => {
         <span>Page {page} of {totalPages}</span>
         <button type="button" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)} className="px-3 py-2 bg-white border border-gray-200 rounded-md disabled:opacity-40">Next</button>
       </div>
+
+      {deleteTarget && (
+        <DeleteRecordDialog title="Delete this test customer?"
+          description={`Permanently remove ${deleteTarget.fullName} and their saved cart and sessions.`}
+          endpoint={`/admin/customers/${deleteTarget.id}`} onClose={() => setDeleteTarget(null)} onDeleted={refreshCustomers} />
+      )}
 
     </div>
   );

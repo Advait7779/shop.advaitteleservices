@@ -3,6 +3,24 @@ const { parsePagination } = require('../utils/pagination');
 const maskMobile = require('../utils/maskMobile');
 const { adminPermissions } = require('../middleware/authMiddleware');
 
+exports.deleteCustomerAdmin = async (req, res) => {
+  const where = { id: req.params.id, role: 'CUSTOMER' };
+  const ordersRemaining = () => res.status(409).json({
+    success: false, message: 'This customer still has orders. Delete eligible test orders first.',
+  });
+
+  try {
+    const deleted = await prisma.user.deleteMany({ where: { ...where, orders: { none: {} } } });
+    if (deleted.count) return res.json({ success: true });
+    if (await prisma.user.count({ where })) return ordersRemaining();
+    return res.status(404).json({ success: false, message: 'Customer not found.' });
+  } catch (error) {
+    if (error.code === 'P2003') return ordersRemaining();
+    console.error('Admin delete customer error:', error.code || error.name);
+    return res.status(500).json({ success: false, message: 'Could not delete the customer.' });
+  }
+};
+
 exports.getAllCustomersAdmin = async (req, res) => {
   try {
     const search = typeof req.query.search === 'string' ? req.query.search.trim().slice(0, 100) : '';

@@ -14,7 +14,7 @@ function requireSession(kind) {
 }
 
 const accessByRole = {
-  OWNER: ['analytics', 'catalog', 'orders', 'customers', 'callbacks', 'customer-contact'],
+  OWNER: ['analytics', 'catalog', 'orders', 'customers', 'callbacks', 'customer-contact', 'delete-test-records'],
   CATALOG: ['catalog'],
   FULFILLMENT: ['orders'],
   SUPPORT: ['customers'],
