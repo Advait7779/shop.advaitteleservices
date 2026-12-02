@@ -2,15 +2,11 @@ import React, { useState, useEffect } from 'react';
 import api from '../../services/api';
 import { 
   Search, Filter, ShoppingBag, Eye, Truck, Check, X, 
-  MapPin, Phone, CreditCard, Calendar, RefreshCw, AlertCircle, FileText, Trash2
+  MapPin, Phone, CreditCard, Calendar, RefreshCw, AlertCircle, FileText
 } from 'lucide-react';
 import ThemeSelect from '../../components/common/ThemeSelect';
-import { useAdminAuth } from '../../context/AdminAuthContext';
-import DeleteRecordDialog from '../../components/admin/DeleteRecordDialog';
 
 const AdminOrders = () => {
-  const { adminUser } = useAdminAuth();
-  const canDelete = adminUser.permissions.includes('delete-test-records');
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('ALL');
@@ -23,7 +19,6 @@ const AdminOrders = () => {
   const [listError, setListError] = useState('');
   const [detailError, setDetailError] = useState('');
   const [selectedOrder, setSelectedOrder] = useState(null);
-  const [deleteTarget, setDeleteTarget] = useState(null);
   const [updating, setUpdating] = useState(false);
   const [updateMessage, setUpdateMessage] = useState({ type: '', text: '' });
 
@@ -307,25 +302,14 @@ const AdminOrders = () => {
 
                     {/* Action */}
                     <td data-label="Action" className="px-3.5 py-3.5 xl:px-5 text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <button
-                          onClick={() => handleOpenDetail(order)}
-                          disabled={!!openingId}
-                          className="px-3 py-1.5 rounded-md bg-[#385775] hover:bg-[#293d54] text-white font-bold text-xs transition-colors btn-press flex items-center gap-1.5"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                          <span>Manage</span>
-                        </button>
-                        {canDelete && (
-                          <span title={order.canDeleteTestOrder ? 'Delete test order' : 'This order is protected from deletion'}>
-                            <button type="button" disabled={!order.canDeleteTestOrder || !!openingId} onClick={() => setDeleteTarget(order)}
-                              aria-label={order.canDeleteTestOrder ? `Delete ${order.orderNumber}` : 'This order is protected from deletion'}
-                              className="inline-flex rounded-md border border-red-100 p-2 text-red-700 enabled:hover:bg-red-50 disabled:opacity-40">
-                              <Trash2 className="h-4 w-4" aria-hidden="true" />
-                            </button>
-                          </span>
-                        )}
-                      </div>
+                      <button
+                        onClick={() => handleOpenDetail(order)}
+                        disabled={!!openingId}
+                        className="px-3 py-1.5 rounded-md bg-[#385775] hover:bg-[#293d54] text-white font-bold text-xs transition-colors btn-press flex items-center gap-1.5 ml-auto"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                        <span>Manage</span>
+                      </button>
                     </td>
 
                   </tr>
@@ -341,13 +325,6 @@ const AdminOrders = () => {
         <span>Page {page} of {totalPages}</span>
         <button type="button" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)} className="px-3 py-2 bg-white border rounded-md disabled:opacity-40">Next</button>
       </div>
-
-      {deleteTarget && (
-        <DeleteRecordDialog title="Delete this test order?"
-          description={`Permanently remove order ${deleteTarget.orderNumber} and its items from the shop.`}
-          endpoint={`/admin/orders/${deleteTarget.id}`} needsPaymentConfirmation={deleteTarget.needsPaymentConfirmation}
-          onClose={() => setDeleteTarget(null)} onDeleted={refreshOrders} />
-      )}
 
       {/* ================= ORDER DETAIL SLIDE-OVER DRAWER ================= */}
       {selectedOrder && (

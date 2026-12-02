@@ -2,23 +2,9 @@ const prisma = require('../config/db');
 const smsService = require('../services/smsService');
 const { parsePagination } = require('../utils/pagination');
 const maskMobile = require('../utils/maskMobile');
-const { adminPermissions } = require('../middleware/authMiddleware');
 const publicUserFields = { id: true, fullName: true, mobileNumber: true };
 const safeOrder = ({ checkoutKey, checkoutOwnerId, cartSnapshot, reservedStock, gatewayCreateStartedAt,
   nextPaymentCheckAt, razorpaySignature, ...order }) => order;
-
-const testOrderPaymentFields = {
-  razorpayOrderId: true, razorpayPaymentId: true, razorpaySignature: true,
-  gatewayCreateStartedAt: true, stockHoldUntil: true, stockReleasedAt: true,
-};
-
-function canDeleteTestOrder(order) {
-  if (order.razorpayPaymentId || order.razorpaySignature || order.gatewayCreateStartedAt) return false;
-  if (order.stockHoldUntil) {
-    return order.status === 'CANCELLED' && Boolean(order.stockReleasedAt) && !order.razorpayOrderId;
-  }
-  return ['PENDING', 'CANCELLED', 'FAILED'].includes(order.status);
-}
 
 // GET all orders
 exports.getAllOrdersAdmin = async (req, res) => {
@@ -28,7 +14,6 @@ exports.getAllOrdersAdmin = async (req, res) => {
     try { pagination = parsePagination(req.query, { defaultLimit: 25 }); }
     catch (error) { return res.status(400).json({ success: false, message: error.message }); }
     const { page, limit, skip } = pagination;
-    const canDelete = req.user?.role === 'ADMIN' && adminPermissions(req.user).includes('delete-test-records');
 
     let where = {};
 
@@ -51,7 +36,6 @@ exports.getAllOrdersAdmin = async (req, res) => {
         select: {
           id: true, orderNumber: true, createdAt: true, totalAmount: true,
           status: true, courierName: true, trackingNumber: true,
-          ...(canDelete ? testOrderPaymentFields : {}),
           user: {
             select: {
               id: true,
@@ -72,17 +56,10 @@ exports.getAllOrdersAdmin = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      orders: orders.map((order) => {
-        const { id, orderNumber, createdAt, totalAmount, status, courierName, trackingNumber, items, user } = order;
-        return {
-          id, orderNumber, createdAt, totalAmount, status, courierName, trackingNumber, items,
-          user: user && { ...user, mobileNumber: maskMobile(user.mobileNumber) },
-          ...(canDelete ? {
-            canDeleteTestOrder: canDeleteTestOrder(order),
-            needsPaymentConfirmation: Boolean(order.razorpayOrderId),
-          } : {}),
-        };
-      }),
+      orders: orders.map((order) => ({
+        ...order,
+        user: order.user && { ...order.user, mobileNumber: maskMobile(order.user.mobileNumber) },
+      })),
       totalCount,
       page,
       totalPages: Math.max(1, Math.ceil(totalCount / limit)),
@@ -91,49 +68,6 @@ exports.getAllOrdersAdmin = async (req, res) => {
   } catch (error) {
     console.error('Admin get orders error:', error.code || error.name);
     return res.status(500).json({ success: false, message: 'Failed to retrieve orders.' });
-  }
-};
-
-exports.deleteTestOrderAdmin = async (req, res) => {
-  const id = req.params.id;
-  const protectedOrder = () => res.status(409).json({
-    success: false, message: 'This order has payment activity or an active checkout and cannot be deleted.',
-  });
-  try {
-    const order = await prisma.order.findUnique({
-      where: { id },
-      select: { status: true, updatedAt: true, ...testOrderPaymentFields },
-    });
-    if (!order) return res.status(404).json({ success: false, message: 'Order not found.' });
-    if (!canDeleteTestOrder(order)) return protectedOrder();
-
-    if (order.razorpayOrderId) {
-      const event = await prisma.capturedPaymentEvent.findFirst({
-        where: { gatewayOrderId: order.razorpayOrderId },
-        select: { paymentId: true },
-      });
-      if (event) return protectedOrder();
-      if (req.body?.verifiedUnpaid !== true) {
-        return res.status(409).json({
-          success: false, message: 'Verify that this test order has no authorized or captured payment in its original Razorpay account.',
-        });
-      }
-    }
-
-    const deleted = await prisma.order.deleteMany({
-      where: {
-        id, updatedAt: order.updatedAt, status: order.status,
-        razorpayOrderId: order.razorpayOrderId, stockHoldUntil: order.stockHoldUntil, stockReleasedAt: order.stockReleasedAt,
-        razorpayPaymentId: null, razorpaySignature: null, gatewayCreateStartedAt: null,
-      },
-    });
-    if (!deleted.count) return res.status(409).json({
-      success: false, message: 'The order changed. Refresh the list and check its status.',
-    });
-    return res.json({ success: true });
-  } catch (error) {
-    console.error('Admin delete order error:', error.code || error.name);
-    return res.status(500).json({ success: false, message: 'Could not delete the order.' });
   }
 };
 

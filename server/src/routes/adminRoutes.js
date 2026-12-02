@@ -51,7 +51,6 @@ router.use((req, res, next) => {
 
 const catalog = requirePermission('catalog');
 const orders = requirePermission('orders');
-const deleteTestRecords = requirePermission('delete-test-records');
 
 // Dashboard Analytics
 router.get('/analytics/overview', requirePermission('analytics'), adminStatsController.getAdminDashboardStats);
@@ -73,11 +72,9 @@ router.delete('/upload', catalog, adminUploadController.deleteUnusedProductImage
 router.get('/orders', orders, adminOrderController.getAllOrdersAdmin);
 router.get('/orders/:id', orders, adminOrderController.getOrderByIdAdmin);
 router.patch('/orders/:id/status', orders, adminOrderController.updateOrderStatusAdmin);
-router.delete('/orders/:id', deleteTestRecords, adminOrderController.deleteTestOrderAdmin);
 
 // Customer Directory
 router.get('/customers', requirePermission('customers'), adminCustomerController.getAllCustomersAdmin);
-router.delete('/customers/:id', deleteTestRecords, adminCustomerController.deleteCustomerAdmin);
 router.get('/callbacks', requirePermission('callbacks'), storefrontController.getTeamCallbacksAdmin);
 
 module.exports = router;
