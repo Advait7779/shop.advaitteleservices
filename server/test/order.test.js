@@ -7,20 +7,31 @@ const razorpayPath = require.resolve('../src/config/razorpay');
 let order;
 let payment;
 let deletedCartRows;
+let restockedQuantity;
+let gatewayPayments;
+let gatewayOrder;
+let paymentLookupError;
 const events = new Map();
 const prisma = {
   order: {
-    findUnique: async ({ where }) => (where.id === order.id || where.razorpayOrderId === order.razorpayOrderId) ? order : null,
+    findUnique: async ({ where }) => {
+      const found = where.id === order.id || (where.razorpayOrderId && where.razorpayOrderId === order.razorpayOrderId);
+      return found && (!where.userId || where.userId === order.userId) ? { ...order } : null;
+    },
     updateMany: async ({ where, data }) => {
       const statuses = where.status.in || [where.status];
       if (where.id !== order.id || !statuses.includes(order.status)) return { count: 0 };
       if (where.stockReleasedAt === null && order.stockReleasedAt) return { count: 0 };
       if (where.stockReleasedAt?.not === null && !order.stockReleasedAt) return { count: 0 };
+      for (const field of ['userId', 'razorpayOrderId', 'gatewayCreateStartedAt', 'razorpayPaymentId', 'razorpaySignature']) {
+        if (where[field] !== undefined && where[field] !== (order[field] ?? null)) return { count: 0 };
+      }
       Object.assign(order, data);
       return { count: 1 };
     },
   },
   cartItem: { deleteMany: async () => { deletedCartRows += 1; return { count: 1 }; } },
+  product: { update: async ({ data }) => { restockedQuantity += data.availableStock.increment; } },
   capturedPaymentEvent: {
     createMany: async ({ data, skipDuplicates }) => {
       assert.equal(skipDuplicates, true);
@@ -36,7 +47,16 @@ const prisma = {
   },
   $transaction: async (fn) => fn(prisma),
 };
-const gateway = { payments: { fetch: async () => payment } };
+const gateway = {
+  payments: { fetch: async () => payment },
+  orders: {
+    fetchPayments: async () => {
+      if (paymentLookupError) throw paymentLookupError;
+      return { items: gatewayPayments };
+    },
+    fetch: async () => gatewayOrder,
+  },
+};
 require.cache[dbPath] = { id: dbPath, filename: dbPath, loaded: true, exports: prisma };
 require.cache[razorpayPath] = {
   id: razorpayPath, filename: razorpayPath, loaded: true,
@@ -61,6 +81,10 @@ test.beforeEach(() => {
   };
   payment = { id: 'pay_1', order_id: 'order_real_1', amount: 320000, currency: 'INR', status: 'captured' };
   deletedCartRows = 0;
+  restockedQuantity = 0;
+  gatewayPayments = [];
+  gatewayOrder = { id: order.razorpayOrderId, status: 'created', amount_paid: 0 };
+  paymentLookupError = null;
   events.clear();
 });
 
@@ -162,4 +186,45 @@ test('a capture after stock was released is recorded for review without clearing
   assert.equal(order.razorpayPaymentId, payment.id);
   assert.equal(events.get(payment.id).state, 'REVIEW');
   assert.equal(deletedCartRows, 0);
+});
+
+const cancel = async (userId = order.userId) => {
+  const res = response();
+  await controller.cancelOrder({ params: { id: order.id }, user: { id: userId } }, res);
+  return res;
+};
+
+test('a customer can cancel their unpaid order and concurrent repeats release stock once', async () => {
+  order.reservedStock = [{ productId: 'product-1', quantity: 2 }];
+  const [first, repeated] = await Promise.all([cancel(), cancel()]);
+  assert.equal(first.statusCode, 200);
+  assert.equal(repeated.statusCode, 200);
+  assert.equal(order.status, 'CANCELLED');
+  assert.ok(order.stockReleasedAt instanceof Date);
+  assert.equal(restockedQuantity, 2);
+  assert.equal(deletedCartRows, 0);
+});
+
+test('cancellation blocks other customers and orders with successful or active payments', async () => {
+  assert.equal((await cancel('customer-2')).statusCode, 404);
+  gatewayPayments = [{ status: 'authorized' }];
+  assert.equal((await cancel()).statusCode, 409);
+  gatewayPayments = [];
+  gatewayOrder = { ...gatewayOrder, status: 'paid', amount_paid: 320000 };
+  assert.equal((await cancel()).statusCode, 409);
+  assert.equal(order.status, 'PENDING');
+  assert.equal(restockedQuantity, 0);
+});
+
+test('cancellation fails safely when the provider is unavailable or a checkout is still being created', async () => {
+  paymentLookupError = new Error('Simulated payment lookup failure');
+  assert.equal((await cancel()).statusCode, 503);
+  order.razorpayOrderId = null;
+  order.stockHoldUntil = new Date();
+  order.gatewayCreateStartedAt = new Date();
+  assert.equal((await cancel()).statusCode, 409);
+  assert.equal(order.status, 'PENDING');
+  order.gatewayCreateStartedAt = null;
+  assert.equal((await cancel()).statusCode, 200);
+  assert.equal(order.status, 'CANCELLED');
 });

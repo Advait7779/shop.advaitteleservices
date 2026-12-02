@@ -29,18 +29,24 @@ async function reserveStock(tx, cartItems) {
   return reservations;
 }
 
-async function releaseExpiredStock(order) {
+async function cancelPendingOrder(order, { expiredOnly = false } = {}) {
   return prisma.$transaction(async (tx) => {
     const now = new Date();
     const released = await tx.order.updateMany({
-      where: { id: order.id, status: 'PENDING', stockHoldUntil: { lte: now }, razorpayOrderId: order.razorpayOrderId },
+      where: {
+        id: order.id, userId: order.userId, status: 'PENDING', stockReleasedAt: null,
+        razorpayOrderId: order.razorpayOrderId, gatewayCreateStartedAt: order.gatewayCreateStartedAt,
+        razorpayPaymentId: null,
+        ...(expiredOnly ? { stockHoldUntil: { lte: now } } : { razorpaySignature: null }),
+      },
       data: { status: 'CANCELLED', stockReleasedAt: now, checkoutOwnerId: null, nextPaymentCheckAt: null },
     });
-    if (!released.count) return;
+    if (!released.count) return false;
     for (const { productId, quantity } of order.reservedStock || []) {
       await tx.product.update({ where: { id: productId }, data: { availableStock: { increment: quantity } } });
     }
+    return true;
   });
 }
 
-module.exports = { reserveStock, releaseExpiredStock, StockUnavailableError };
+module.exports = { reserveStock, cancelPendingOrder, StockUnavailableError };

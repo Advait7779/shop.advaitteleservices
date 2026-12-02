@@ -1,7 +1,7 @@
 const prisma = require('../config/db');
 const { razorpayInstance } = require('../config/razorpay');
 const audit = require('./securityAudit');
-const { releaseExpiredStock } = require('./checkoutStock');
+const { cancelPendingOrder } = require('./checkoutStock');
 
 const paymentStates = ['PAID', 'PROCESSING', 'SHIPPED', 'DELIVERED'];
 const holdDurationMs = 20 * 60_000;
@@ -22,6 +22,19 @@ async function withPaymentDeadline(operation) {
 }
 
 const orderAmount = (order) => Math.round(order.totalAmount * 100);
+
+async function getGatewayPayments(gatewayOrderId) {
+  const result = await withPaymentDeadline(() => razorpayInstance.orders.fetchPayments(gatewayOrderId));
+  if (!Array.isArray(result.items)) throw new Error('Missing gateway payment list');
+  return result.items;
+}
+
+async function isGatewayOrderUnpaid(gatewayOrderId, payments) {
+  const attempts = payments ?? await getGatewayPayments(gatewayOrderId);
+  if (attempts.some((payment) => payment.status !== 'failed')) return false;
+  const gatewayOrder = await withPaymentDeadline(() => razorpayInstance.orders.fetch(gatewayOrderId));
+  return gatewayOrder.id === gatewayOrderId && ['created', 'attempted'].includes(gatewayOrder.status) && gatewayOrder.amount_paid === 0;
+}
 
 async function linkGatewayOrder(order, gatewayOrder) {
   if (!gatewayOrder?.id || gatewayOrder.receipt !== order.orderNumber ||
@@ -103,13 +116,12 @@ async function recoverCheckout(order) {
   }
   if (order.status !== 'PENDING') return;
   if (!order.razorpayOrderId) {
-    if (expired) await releaseExpiredStock(order);
+    if (expired) await cancelPendingOrder(order, { expiredOnly: true });
     return;
   }
 
-  const result = await withPaymentDeadline(() => razorpayInstance.orders.fetchPayments(order.razorpayOrderId));
-  if (!Array.isArray(result.items)) throw new Error('Missing gateway payment list');
-  const captured = result.items.find((payment) => payment.status === 'captured');
+  const payments = await getGatewayPayments(order.razorpayOrderId);
+  const captured = payments.find((payment) => payment.status === 'captured');
   if (captured) {
     if (captured.order_id !== order.razorpayOrderId || captured.amount !== orderAmount(order) || captured.currency !== order.currency) {
       audit('payment_needs_reconciliation', { route: '/api/orders/verify' });
@@ -119,12 +131,8 @@ async function recoverCheckout(order) {
     if (updated?.status === 'PAYMENT_REVIEW') audit('payment_needs_reconciliation', { route: '/api/orders/verify' });
     return;
   }
-  const hasUnsettledPayment = result.items.some((payment) => payment.status !== 'failed');
-  if (expired && !hasUnsettledPayment) {
-    const gatewayOrder = await withPaymentDeadline(() => razorpayInstance.orders.fetch(order.razorpayOrderId));
-    if (['created', 'attempted'].includes(gatewayOrder.status) && gatewayOrder.amount_paid === 0) {
-      await releaseExpiredStock(order);
-    }
+  if (expired && await isGatewayOrderUnpaid(order.razorpayOrderId, payments)) {
+    await cancelPendingOrder(order, { expiredOnly: true });
   }
 }
 
@@ -164,4 +172,7 @@ async function processPaymentWork() {
   }));
 }
 
-module.exports = { paymentStates, holdDurationMs, startGatewayOrder, settleCapturedPayment, applyCapturedEvent, processPaymentWork, withPaymentDeadline };
+module.exports = {
+  paymentStates, holdDurationMs, startGatewayOrder, settleCapturedPayment, applyCapturedEvent,
+  processPaymentWork, withPaymentDeadline, isGatewayOrderUnpaid,
+};

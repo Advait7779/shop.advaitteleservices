@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Mail, MapPin, Package, Phone, ShoppingCart, UserRound } from 'lucide-react';
 import api from '../services/api';
@@ -27,6 +27,11 @@ export default function Account() {
   const [orderLoading, setOrderLoading] = useState(false);
   const [orderError, setOrderError] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
+  const [cancelTarget, setCancelTarget] = useState(null);
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState('');
+  const [orderNotice, setOrderNotice] = useState('');
+  const cancelDialog = useRef(null);
 
   useEffect(() => { if (user && !editing) setForm(formFromUser(user)); }, [user, editing]);
   useEffect(() => { setPage(1); setTotalPages(1); setOrders([]); }, [user?.id]);
@@ -59,6 +64,24 @@ export default function Account() {
     } else setProfileNotice(result.message || 'Could not update your details.');
   };
 
+  const confirmCancellation = async (event) => {
+    event.preventDefault();
+    if (!cancelTarget || cancelling) return;
+    setCancelling(true);
+    setCancelError('');
+    try {
+      const { data } = await api.post(`/orders/${cancelTarget.id}/cancel`, {}, { timeout: 20_000 });
+      setOrders((current) => current.map((order) => order.id === cancelTarget.id
+        ? { ...order, status: data.status, canCancel: false } : order));
+      setOrderNotice(`Order ${cancelTarget.orderNumber} was cancelled.`);
+      cancelDialog.current?.close();
+    } catch (error) {
+      setCancelError(error.response?.data?.message || 'Could not confirm cancellation. Refresh your orders and try again.');
+    } finally {
+      setCancelling(false);
+    }
+  };
+
   if (authLoading) return <div className="mx-auto max-w-6xl px-4 pb-16 pt-28 text-center text-sm text-gray-600">Loading your account…</div>;
   if (!isAuthenticated) return (
     <div className="mx-auto max-w-lg px-4 pb-20 pt-28 text-center">
@@ -79,7 +102,7 @@ export default function Account() {
         <div className="flex flex-wrap gap-2"><Link to="/shop" className="rounded-lg border border-brand-200 bg-white px-4 py-2.5 text-xs font-bold text-[#385775] hover:bg-brand-50">Shop Products</Link><Link to="/cart" className="rounded-lg bg-[#385775] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#2a435d]">My Cart</Link></div>
       </div>
 
-      <section className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]" aria-label="Profile details">
+      <section className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]" aria-label="Profile details">
         <div className="min-w-0 rounded-2xl border border-brand-200 bg-white p-5 shadow-sm sm:p-6 break-words">
           <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-bold">Personal Details</h2>{!editing && <button type="button" onClick={() => { setProfileNotice(''); setEditing(true); }} className="text-xs font-bold text-[#385775] hover:underline">Edit Details</button>}</div>
           {profileNotice && <p role="status" className="mt-4 rounded-lg bg-brand-50 p-3 text-xs text-[#385775]">{profileNotice}</p>}
@@ -108,11 +131,58 @@ export default function Account() {
       <section aria-label="Order history" className="min-w-0 break-words rounded-2xl border border-brand-200 bg-white p-5 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">My Orders</h2><p className="mt-1 text-xs text-gray-500">Recent purchases and their current status.</p></div><button type="button" onClick={() => setRefreshKey((current) => current + 1)} className="rounded-lg border border-brand-200 px-3 py-2 text-xs font-bold text-[#385775] hover:bg-brand-50">Refresh Orders</button></div>
         {orderError && <p role="alert" className="mt-5 rounded-lg bg-red-50 p-3 text-sm text-red-700">{orderError}</p>}
+        {orderNotice && <p role="status" className="mt-5 rounded-lg bg-brand-50 p-3 text-sm text-[#385775]">{orderNotice}</p>}
         {orderLoading ? <p className="py-10 text-center text-sm text-gray-500">Loading orders…</p> : orders.length === 0 && !orderError ? <div className="py-12 text-center"><Package className="mx-auto h-9 w-9 text-[#385775]" /><p className="mt-3 text-sm font-semibold">No orders yet</p><Link to="/shop" className="mt-3 inline-block text-xs font-bold text-[#385775] hover:underline">Browse products</Link></div> : (
-          <div className="mt-5 space-y-3">{orders.map((order) => <article key={order.id} className="rounded-xl border border-brand-100 bg-brand-50/40 p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-sm font-bold">{order.orderNumber}</p><p className="mt-1 text-xs text-gray-500">{new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p></div><span className={`rounded-full px-3 py-1 text-[11px] font-bold ${statusClass(order.status)}`}>{order.status}</span></div><p className="mt-3 text-xs text-gray-600">{order.items.map((item) => `${item.productTitle} × ${item.quantity}`).join(', ')}</p>{order.trackingNumber && <p className="mt-2 text-xs text-gray-600">{order.courierName || 'Courier'}: {order.trackingNumber}</p>}<div className="mt-4 flex items-center justify-between border-t border-brand-100 pt-3"><p className="text-sm font-bold">₹{formatMoney(order.totalAmount)}</p><Link to={`/order-success/${order.id}`} className="inline-flex items-center gap-1 text-xs font-bold text-[#385775] hover:underline">View Order <ArrowRight className="h-3.5 w-3.5" /></Link></div></article>)}</div>
+          <div className="mt-5 space-y-3">
+            {orders.map((order) => (
+              <article key={order.id} className="rounded-xl border border-brand-100 bg-brand-50/40 p-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-bold">{order.orderNumber}</p>
+                    <p className="mt-1 text-xs text-gray-500">{new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+                  </div>
+                  <span className={`rounded-full px-3 py-1 text-[11px] font-bold ${statusClass(order.status)}`}>{order.status.replaceAll('_', ' ')}</span>
+                </div>
+                <p className="mt-3 text-xs text-gray-600">{order.items.map((item) => `${item.productTitle} × ${item.quantity}`).join(', ')}</p>
+                {order.trackingNumber && <p className="mt-2 text-xs text-gray-600">{order.courierName || 'Courier'}: {order.trackingNumber}</p>}
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-brand-100 pt-3">
+                  <p className="text-sm font-bold">₹{formatMoney(order.totalAmount)}</p>
+                  <div className="flex flex-wrap items-center gap-4">
+                    {order.canCancel && (
+                      <button type="button" className="text-xs font-bold text-red-700 hover:underline"
+                        onClick={() => { setCancelTarget(order); setCancelError(''); setOrderNotice(''); cancelDialog.current?.showModal(); }}>
+                        Cancel Order
+                      </button>
+                    )}
+                    <Link to={`/order-success/${order.id}`} className="inline-flex items-center gap-1 text-xs font-bold text-[#385775] hover:underline">View Order <ArrowRight className="h-3.5 w-3.5" /></Link>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
         )}
         {totalPages > 1 && <div className="mt-5 flex items-center justify-end gap-3 text-xs font-semibold"><button type="button" disabled={page <= 1 || orderLoading} onClick={() => setPage((current) => current - 1)} className="rounded-lg border border-brand-200 px-3 py-2 disabled:opacity-40">Previous</button><span>Page {page} of {totalPages}</span><button type="button" disabled={page >= totalPages || orderLoading} onClick={() => setPage((current) => current + 1)} className="rounded-lg border border-brand-200 px-3 py-2 disabled:opacity-40">Next</button></div>}
       </section>
+      <dialog ref={cancelDialog} aria-labelledby="cancel-order-title" aria-describedby="cancel-order-description"
+        onCancel={(event) => { if (cancelling) event.preventDefault(); }}
+        onClose={() => { setCancelTarget(null); setCancelError(''); }}
+        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-brand-200 bg-white p-5 text-[#172536] shadow-xl backdrop:bg-[#172536]/60 sm:p-6">
+        <form onSubmit={confirmCancellation}>
+          <h2 id="cancel-order-title" className="text-lg font-bold">Cancel this order?</h2>
+          <p id="cancel-order-description" className="mt-2 text-sm text-gray-600">
+            We'll check whether payment is in progress before cancelling order {cancelTarget?.orderNumber}.
+          </p>
+          {cancelError && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-xs text-red-700">{cancelError}</p>}
+          <div className="mt-6 flex flex-wrap justify-end gap-2">
+            <button type="button" autoFocus disabled={cancelling} onClick={() => cancelDialog.current?.close()}
+              className="rounded-lg border border-brand-200 px-4 py-2.5 text-xs font-bold text-[#385775] disabled:opacity-50">Keep Order</button>
+            <button type="submit" disabled={cancelling}
+              className="rounded-lg bg-red-700 px-4 py-2.5 text-xs font-bold text-white hover:bg-red-800 disabled:opacity-50">
+              {cancelling ? 'Checking payment…' : 'Cancel Order'}
+            </button>
+          </div>
+        </form>
+      </dialog>
     </div>
   );
 }

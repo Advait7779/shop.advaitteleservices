@@ -4,14 +4,19 @@ const { parsePagination } = require('../utils/pagination');
 const { razorpayInstance, key_id, key_secret } = require('../config/razorpay');
 const audit = require('../services/securityAudit');
 const { isValidProductPlan } = require('../utils/productOptions');
-const { reserveStock, StockUnavailableError } = require('../services/checkoutStock');
+const { reserveStock, cancelPendingOrder, StockUnavailableError } = require('../services/checkoutStock');
 const {
   paymentStates, holdDurationMs, startGatewayOrder, settleCapturedPayment, applyCapturedEvent, withPaymentDeadline,
+  isGatewayOrderUnpaid,
 } = require('../services/checkoutPayments');
 
 const moneyPaise = (price) => Math.round(price * 100);
 const publicOrder = ({ checkoutKey, checkoutOwnerId, cartSnapshot, reservedStock, gatewayCreateStartedAt,
   nextPaymentCheckAt, razorpaySignature, ...order }) => order;
+const canRequestCancellation = (order) => order.status === 'PENDING' &&
+  !order.razorpayPaymentId && !order.razorpaySignature && Boolean(
+    order.razorpayOrderId || (order.stockHoldUntil && !order.gatewayCreateStartedAt),
+  );
 const safeAddress = (user, custom) => {
   const input = custom && typeof custom === 'object' && !Array.isArray(custom) ? custom : {};
   const value = (key, fallback) => typeof input[key] === 'string' && input[key].trim()
@@ -268,6 +273,44 @@ exports.getOrderById = async (req, res) => {
   }
 };
 
+exports.cancelOrder = async (req, res) => {
+  const paymentCheckUnavailable = () => res.status(503).json({
+    success: false, message: 'Could not check your payment status. Try again shortly.',
+  });
+  try {
+    const order = await prisma.order.findUnique({ where: { id: req.params.id, userId: req.user.id } });
+    if (!order) return res.status(404).json({ success: false, message: 'Order not found.' });
+    if (order.status === 'CANCELLED') return res.json({ success: true, status: 'CANCELLED' });
+    if (!canRequestCancellation(order)) {
+      return res.status(409).json({ success: false, message: 'This order cannot be cancelled online. Check its status or contact support.' });
+    }
+
+    if (order.razorpayOrderId) {
+      if (!razorpayInstance) return paymentCheckUnavailable();
+      try {
+        if (!(await isGatewayOrderUnpaid(order.razorpayOrderId))) {
+          return res.status(409).json({ success: false, message: 'This order already has a payment or a payment in progress. Check its status or contact support.' });
+        }
+      } catch (error) {
+        console.error('Cancellation payment check failed:', error.code || error.statusCode || error.name);
+        return paymentCheckUnavailable();
+      }
+    }
+
+    const cancelled = await cancelPendingOrder(order);
+    if (!cancelled) {
+      const latest = await prisma.order.findUnique({ where: { id: order.id, userId: req.user.id }, select: { status: true } });
+      if (latest?.status !== 'CANCELLED') {
+        return res.status(409).json({ success: false, message: 'This order changed while cancellation was being checked. Refresh your orders and try again.' });
+      }
+    }
+    return res.json({ success: true, status: 'CANCELLED' });
+  } catch (error) {
+    console.error('Cancel order failed:', error.code || error.name);
+    return res.status(500).json({ success: false, message: 'Could not cancel this order. Please try again.' });
+  }
+};
+
 exports.getMyOrders = async (req, res) => {
   try {
     let pagination;
@@ -280,6 +323,8 @@ exports.getMyOrders = async (req, res) => {
         select: {
           id: true, orderNumber: true, totalAmount: true, currency: true,
           status: true, createdAt: true, trackingNumber: true, courierName: true,
+          razorpayOrderId: true, razorpayPaymentId: true, razorpaySignature: true,
+          stockHoldUntil: true, gatewayCreateStartedAt: true,
           items: { select: { id: true, productTitle: true, planDuration: true, quantity: true, unitPrice: true, subtotal: true } },
         },
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -288,7 +333,11 @@ exports.getMyOrders = async (req, res) => {
       }),
       prisma.order.count({ where }),
     ]);
-    return res.json({ success: true, orders, totalCount, page: pagination.page,
+    const orderHistory = orders.map((order) => {
+      const { razorpayOrderId, razorpayPaymentId, stockHoldUntil, ...details } = publicOrder(order);
+      return { ...details, canCancel: canRequestCancellation(order) && (!razorpayOrderId || Boolean(razorpayInstance)) };
+    });
+    return res.json({ success: true, orders: orderHistory, totalCount, page: pagination.page,
       totalPages: Math.max(1, Math.ceil(totalCount / pagination.limit)),
       hasNextPage: pagination.page * pagination.limit < totalCount });
   } catch (error) {
