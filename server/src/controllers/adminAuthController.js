@@ -1,7 +1,7 @@
 const bcrypt = require('bcryptjs');
 const prisma = require('../config/db');
 const { adminPermissions } = require('../middleware/authMiddleware');
-const { createSession } = require('../services/sessions');
+const { createSession, readSession } = require('../services/sessions');
 const { allowAttempt } = require('../services/authThrottle');
 const audit = require('../services/securityAudit');
 
@@ -58,6 +58,19 @@ exports.adminLogin = async (req, res) => {
   } catch {
     audit('admin_login_error');
     return res.status(503).json({ success: false, message: 'Admin sign-in is unavailable. Please try again later.' });
+  }
+};
+
+exports.getAdminSession = async (req, res) => {
+  try {
+    const admin = await readSession(req, 'ADMIN');
+    return res.json({
+      success: true,
+      authenticated: Boolean(admin),
+      admin: admin ? publicAdmin(admin) : null,
+    });
+  } catch {
+    return res.json({ success: true, authenticated: false, admin: null });
   }
 };
 

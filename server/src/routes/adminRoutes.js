@@ -32,6 +32,7 @@ if (Number.isFinite(slowRequestMs) && slowRequestMs > 0) {
 
 // Authentication
 router.post('/auth/login', sharedAuthLimit('admin-login', 20, 15 * 60_000), adminAuthController.adminLogin);
+router.get('/auth/session', adminAuthController.getAdminSession);
 router.post('/auth/logout', logout('ADMIN'));
 router.use(verifyAdmin);
 router.get('/auth/me', adminAuthController.getAdminProfile);

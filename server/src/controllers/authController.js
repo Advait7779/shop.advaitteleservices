@@ -4,7 +4,7 @@ const prisma = require('../config/db');
 const smsService = require('../services/smsService');
 const otpQuota = require('../services/otpQuota');
 const { JWT_SECRET } = require('../config/sessionSecret');
-const { createSession } = require('../services/sessions');
+const { createSession, readSession } = require('../services/sessions');
 
 const isIndianMobile = (value) =>
   typeof value === 'string' && value.length === 10 && /^[6-9][0-9]{9}$/.test(value);
@@ -136,6 +136,19 @@ exports.completeRegistration = async (req, res) => {
     if (error.code === 'P2002') return res.status(409).json({ success: false, message: 'This mobile number is already registered. Please sign in.' });
     console.error('Complete registration error:', error.code || error.name);
     return res.status(500).json({ success: false, message: 'Could not create your account.' });
+  }
+};
+
+exports.getSession = async (req, res) => {
+  try {
+    const user = await readSession(req, 'CUSTOMER');
+    return res.json({
+      success: true,
+      authenticated: Boolean(user),
+      user: user ? publicUser(user) : null,
+    });
+  } catch {
+    return res.json({ success: true, authenticated: false, user: null });
   }
 };
 

@@ -24,8 +24,8 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const abort = new AbortController();
     const initial = generation.current;
-    api.get('/auth/me', { signal: abort.signal, skipSessionExpiry: true }).then(({ data }) => {
-      if (!abort.signal.aborted && initial === generation.current) setUser(data.user);
+    api.get('/auth/session', { signal: abort.signal, skipSessionExpiry: true }).then(({ data }) => {
+      if (!abort.signal.aborted && initial === generation.current) setUser(data.user || null);
     }).catch(() => {}).finally(() => {
       if (!abort.signal.aborted) setLoading(false);
     });

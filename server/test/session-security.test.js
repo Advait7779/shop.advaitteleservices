@@ -23,7 +23,8 @@ const prisma = {
 };
 require.cache[dbPath] = { id: dbPath, filename: dbPath, loaded: true, exports: prisma };
 const { createSession, logout, readSession } = require('../src/services/sessions');
-const { adminLogin } = require('../src/controllers/adminAuthController');
+const { adminLogin, getAdminSession } = require('../src/controllers/adminAuthController');
+const { getSession } = require('../src/controllers/authController');
 const { requirePermission } = require('../src/middleware/authMiddleware');
 const { protectBrowserWrites } = require('../src/middleware/browserSecurity');
 
@@ -79,4 +80,39 @@ test('cross-site form submissions and staff access outside assigned sections are
   const staff = response();
   requirePermission('orders')({ user: { adminAccess: 'CATALOG' } }, staff, () => assert.fail());
   assert.equal(staff.statusCode, 403);
+});
+
+test('quiet session checks return 200 without 401 console errors when signed out', async () => {
+  const customerAnon = response();
+  await getSession({ headers: {} }, customerAnon);
+  assert.equal(customerAnon.statusCode, 200);
+  assert.deepEqual(customerAnon.body, { success: true, authenticated: false, user: null });
+
+  const adminAnon = response();
+  await getAdminSession({ headers: {} }, adminAnon);
+  assert.equal(adminAnon.statusCode, 200);
+  assert.deepEqual(adminAnon.body, { success: true, authenticated: false, admin: null });
+
+  const customerUser = {
+    id: 'cust-1',
+    fullName: 'Rohan',
+    mobileNumber: '9876543210',
+    email: null,
+    addressLine1: null,
+    addressLine2: null,
+    city: null,
+    pincode: null,
+    role: 'CUSTOMER',
+    passwordHash: 'secret',
+  };
+  const custSet = response();
+  (await createSession({ headers: {} }, custSet, customerUser, 'CUSTOMER'))();
+  stored.get(createHash('sha256').update(custSet.set.value).digest('hex')).user = customerUser;
+
+  const customerAuthed = response();
+  await getSession({ headers: { cookie: `${custSet.set.name}=${custSet.set.value}` } }, customerAuthed);
+  assert.equal(customerAuthed.statusCode, 200);
+  assert.equal(customerAuthed.body.authenticated, true);
+  assert.equal(customerAuthed.body.user.id, 'cust-1');
+  assert.equal(customerAuthed.body.user.passwordHash, undefined);
 });

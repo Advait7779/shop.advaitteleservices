@@ -16,8 +16,8 @@ export function AdminAuthProvider({ children }) {
       setAdminUser(null);
     };
     window.addEventListener('advait-admin-session-expired', expire);
-    api.get('/admin/auth/me', { signal: abort.signal, skipSessionExpiry: true }).then(({ data }) => {
-      if (!abort.signal.aborted && initial === generation.current) setAdminUser(data.admin);
+    api.get('/admin/auth/session', { signal: abort.signal, skipSessionExpiry: true }).then(({ data }) => {
+      if (!abort.signal.aborted && initial === generation.current) setAdminUser(data.admin || null);
     }).catch(() => {}).finally(() => {
       if (!abort.signal.aborted) setLoading(false);
     });
