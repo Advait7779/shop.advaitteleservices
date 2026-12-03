@@ -52,8 +52,8 @@ export const productCategories = [
     id: 'cctv',
     label: 'CCTV',
     items: [
-      { label: 'CP Plus 4CH CCTV Setup', search: 'CP PLUS 4-CHANNEL FULL CCTV SETUP' },
-      { label: 'CP Plus 8CH CCTV Setup', search: 'CP PLUS 8-CHANNEL FULL CCTV SETUP' },
+      { label: '4CH Full CCTV Setup', search: '4-CHANNEL FULL CCTV SETUP' },
+      { label: '8CH Full CCTV Setup', search: '8-CHANNEL FULL CCTV SETUP' },
     ],
   },
   {
@@ -99,8 +99,8 @@ export const headerNavMenus = [
     label: 'CCTV',
     to: shopCategoryLink('cctv'),
     items: [
-      { label: 'CP Plus 4CH CCTV Setup', to: shopCategoryLink('cctv', 'CP PLUS 4-CHANNEL FULL CCTV SETUP') },
-      { label: 'CP Plus 8CH CCTV Setup', to: shopCategoryLink('cctv', 'CP PLUS 8-CHANNEL FULL CCTV SETUP') },
+      { label: '4CH Full CCTV Setup', to: shopCategoryLink('cctv', '4-CHANNEL FULL CCTV SETUP') },
+      { label: '8CH Full CCTV Setup', to: shopCategoryLink('cctv', '8-CHANNEL FULL CCTV SETUP') },
     ],
   },
   {

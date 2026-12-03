@@ -45,11 +45,15 @@ const RelatedProducts = ({ productId, category }) => {
 
   return (
     <section aria-labelledby="related-products-title" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <h2 id="related-products-title" className="mb-5 text-xl font-extrabold tracking-tight text-gray-900 sm:text-2xl">
+      <h2 id="related-products-title" className="mb-4 text-xl font-extrabold tracking-tight text-gray-900 sm:mb-5 sm:text-2xl">
         {recommendations.title}
       </h2>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
-        {recommendations.products.map((product) => <ProductCard key={product.id} product={product} />)}
+      <div className="flex gap-3 overflow-x-auto overscroll-x-contain pb-2 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:pb-0 lg:grid-cols-3 xl:grid-cols-4">
+        {recommendations.products.map((product) => (
+          <div key={product.id} className="compact-mobile-card w-[184px] shrink-0 snap-start sm:w-auto">
+            <ProductCard product={product} />
+          </div>
+        ))}
       </div>
     </section>
   );

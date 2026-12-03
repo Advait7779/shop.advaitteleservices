@@ -10,7 +10,7 @@ import {
 } from '../../data/productCategories';
 import { useProductCategories } from '../../context/CategoryContext';
 import { 
-  ShoppingCart, User, LogOut, Menu, X, ChevronDown, ChevronRight, ArrowRight, MapPin
+  ShoppingCart, User, LogOut, ChevronDown, MapPin
 } from 'lucide-react';
 
 const accountInitials = (fullName) => {
@@ -28,10 +28,17 @@ const Navbar = () => {
   const navMenus = [...headerNavMenus, ...extraCustomCategories];
   const mainCategories = navMenus.slice(0, 5);
   const moreCategories = navMenus.slice(5);
+  const mobileCategoryLinks = [
+    { id: 'all', label: 'All Products', to: '/shop' },
+    ...navMenus.map((menu) => ({
+      id: menu.id,
+      label: menu.label,
+      to: menu.to || shopCategoryLink(menu.id),
+    })),
+  ];
   const { itemCount, showToast } = useCart();
   const location = useLocation();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [mobileExpanded, setMobileExpanded] = useState(null);
+  const activeShopCategory = location.pathname === '/shop' ? new URLSearchParams(location.search).get('category') || 'all' : null;
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [openCategory, setOpenCategory] = useState(null);
   const [scrolled, setScrolled] = useState(false);
@@ -41,7 +48,6 @@ const Navbar = () => {
 
   const requestSignOut = () => {
     setUserDropdownOpen(false);
-    setMobileMenuOpen(false);
     setShowSignOutConfirm(true);
   };
 
@@ -55,26 +61,14 @@ const Navbar = () => {
   };
 
   useEffect(() => {
-    setMobileMenuOpen(false);
-    setMobileExpanded(null);
     setUserDropdownOpen(false);
     setOpenCategory(null);
   }, [location.pathname, location.search]);
 
   useEffect(() => {
-    if (!mobileMenuOpen) return undefined;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [mobileMenuOpen]);
-
-  useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
     const onEscape = (event) => {
       if (event.key === 'Escape') {
-        setMobileMenuOpen(false);
         setUserDropdownOpen(false);
         setOpenCategory(null);
         setShowSignOutConfirm(false);
@@ -113,7 +107,7 @@ const Navbar = () => {
     <>
     <header className={`fixed inset-x-0 top-0 z-40 w-full text-white ${scrolled ? 'shadow-xl' : ''}`}>
       <div className="bg-[#293d54]">
-        <div className="flex h-[58px] items-center justify-between gap-2 px-4 sm:px-6 lg:h-[62px] lg:gap-4 xl:px-9">
+        <div className="flex h-[58px] items-center justify-between gap-2 px-3 sm:px-6 lg:h-[62px] lg:gap-4 xl:px-9">
           {/* Brand at the left of the main header */}
           <Link to="/" className="group flex shrink-0 items-center gap-2 lg:gap-2.5">
             <img 
@@ -122,7 +116,7 @@ const Navbar = () => {
               className="h-8 w-8 shrink-0 object-contain transition-transform duration-200 group-hover:scale-105 sm:h-9 sm:w-9"
             />
             <div>
-              <span className="block whitespace-nowrap text-[clamp(10px,3.2vw,13px)] font-extrabold uppercase leading-tight tracking-tight text-white drop-shadow-sm sm:text-sm xl:text-base">Advait Teleservices</span>
+              <span className="block whitespace-nowrap text-[clamp(10px,3vw,13px)] font-extrabold uppercase leading-tight tracking-tight text-white drop-shadow-sm sm:text-sm xl:text-base">Advait Teleservices</span>
               <span className="block text-[8px] font-bold uppercase tracking-[0.1em] text-brand-200 sm:text-[9px]">Pvt. Ltd.</span>
             </div>
           </Link>
@@ -219,26 +213,27 @@ const Navbar = () => {
           </nav>
 
           {/* Account and cart */}
-          <div className="flex shrink-0 items-center gap-1 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-0.5 sm:gap-3">
             
             {/* User Profile / Login */}
             {isAuthenticated ? (
-              <div className="relative hidden lg:block">
+              <div className="relative">
                 <button
+                  type="button"
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
                   aria-label="Account menu"
                   aria-expanded={userDropdownOpen}
                   aria-haspopup="menu"
-                  className="flex items-center gap-1.5 px-2 py-1.5 text-xs font-medium text-white/90 hover:text-white transition-colors"
+                  className="flex items-center gap-1 px-1.5 py-1.5 text-xs font-medium text-white/90 hover:text-white transition-colors sm:gap-1.5 sm:px-2"
                 >
-                  <div className="flex h-8 min-w-8 items-center justify-center rounded-full border border-white/20 bg-[#385775] px-1 text-[11px] font-bold text-white">
+                  <div className="flex h-7 min-w-7 sm:h-8 sm:min-w-8 items-center justify-center rounded-full border border-white/20 bg-[#385775] px-1 text-[10.5px] sm:text-[11px] font-bold text-white">
                     {initials}
                   </div>
                   <ChevronDown className={`w-3.5 h-3.5 text-brand-300 transition-transform duration-200 ${userDropdownOpen ? 'rotate-180' : ''}`} />
                 </button>
 
                 {userDropdownOpen && (
-                  <div className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-xl border border-[#385775] bg-white text-[#172536] shadow-2xl">
+                  <div className="absolute right-0 z-50 mt-2 w-64 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-[#385775] bg-white text-[#172536] shadow-2xl">
                     <div className="bg-[#2a435d] px-4 py-4 text-white">
                       <div className="flex items-center gap-2.5">
                         <span className="flex h-9 min-w-9 items-center justify-center rounded-full bg-white px-1 text-xs font-bold text-[#385775]">{initials}</span>
@@ -266,17 +261,21 @@ const Navbar = () => {
                 )}
               </div>
             ) : (
-              <div className="hidden items-center gap-1 whitespace-nowrap text-xs font-medium text-white/90 lg:flex sm:text-[13px]">
-                <User className="h-3.5 w-3.5 text-white/80" aria-hidden="true" />
-                <button type="button" onClick={() => openAuthModal()} className="rounded px-1 py-1.5 hover:text-white focus-visible:outline-2 focus-visible:outline-brand-300">Account</button>
-              </div>
+              <button
+                type="button"
+                onClick={() => openAuthModal()}
+                className="flex items-center gap-1 whitespace-nowrap rounded-lg px-1.5 py-1.5 text-xs font-medium text-white/90 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-brand-300 sm:px-2 sm:text-[13px]"
+              >
+                <User className="h-4 w-4 shrink-0 text-white/85 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+                <span>Account</span>
+              </button>
             )}
 
             {/* Cart Button — Icon Only, Transparent BG */}
             <Link
               to="/cart"
               aria-label="View shopping cart"
-              className="relative p-2 text-white/90 hover:text-white transition-colors flex items-center justify-center group"
+              className="relative p-1.5 sm:p-2 text-white/90 hover:text-white transition-colors flex items-center justify-center group"
             >
               <ShoppingCart className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" />
               {itemCount > 0 && (
@@ -286,180 +285,37 @@ const Navbar = () => {
               )}
             </Link>
 
-            {/* Mobile Menu Toggle */}
-            <button type="button" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="lg:hidden p-2 text-white hover:text-brand-400 rounded-lg transition-colors duration-150" aria-label="Toggle menu" aria-expanded={mobileMenuOpen} aria-controls="mobile-storefront-menu">
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
           </div>
         </div>
+
+        {/* Thin Horizontally Scrollable Mobile Product Categories Bar */}
+        <nav
+          aria-label="Mobile product categories"
+          className="flex h-9 w-full items-center gap-1 overflow-x-auto overscroll-x-contain border-t border-white/10 bg-[#1d2e40] px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:hidden"
+        >
+          {mobileCategoryLinks.map((item) => {
+            const isActive = item.id === 'all'
+              ? activeShopCategory === 'all'
+              : activeShopCategory === item.id || (
+                item.id === 'gps' && ['vehicle-gps', 'magnetic-trackers', 'fuel-sensors', 'personal-gps'].includes(activeShopCategory)
+              );
+            return (
+              <Link
+                key={item.id}
+                to={item.to}
+                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold tracking-wide transition-colors ${
+                  isActive
+                    ? 'bg-[#385775] text-white'
+                    : 'text-white/95 hover:bg-white/10 hover:text-white'
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
       </div>
     </header>
-    {typeof document !== 'undefined' && createPortal(
-      <div
-        id="mobile-storefront-menu"
-        inert={!mobileMenuOpen}
-        aria-hidden={!mobileMenuOpen}
-        className={`fixed inset-0 z-50 lg:hidden transition-opacity duration-300 ${mobileMenuOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'}`}
-      >
-        <div
-          onClick={() => setMobileMenuOpen(false)}
-          className="absolute inset-0 bg-[#0d1826]/55 backdrop-blur-[2px]"
-          aria-hidden="true"
-        />
-
-        <aside
-          role="dialog"
-          aria-modal="true"
-          aria-label="Mobile navigation menu"
-          className={`relative ml-auto flex h-dvh w-[84%] max-w-[330px] flex-col bg-white text-[#172536] shadow-2xl transition-transform duration-300 ease-out ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}
-        >
-          {/* Drawer Brand Header */}
-          <div className="flex items-center justify-between gap-3 border-b border-[#e8eef4] px-5 py-4">
-            <Link
-              to="/"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex min-w-0 items-center gap-2.5"
-            >
-              <img src="/logo.png" alt="" className="h-8 w-8 shrink-0 object-contain" />
-              <div className="min-w-0">
-                <span className="block truncate text-[13px] font-extrabold uppercase leading-tight tracking-tight text-[#172536]">
-                  Advait Teleservices
-                </span>
-                <span className="block text-[9px] font-bold uppercase tracking-[0.12em] text-[#385775]">
-                  Pvt. Ltd.
-                </span>
-              </div>
-            </Link>
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(false)}
-              aria-label="Close navigation menu"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#dde5ed] bg-white text-[#4b6075] transition-colors hover:bg-[#f4f7fa] hover:text-[#172536]"
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </div>
-
-          {/* Scrollable Card Menu Items */}
-          <nav aria-label="Mobile product categories" className="flex-1 space-y-2.5 overflow-y-auto px-4 py-4">
-            <Link
-              to="/shop"
-              onClick={() => setMobileMenuOpen(false)}
-              className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-semibold transition-colors ${
-                location.pathname === '/shop' && !new URLSearchParams(location.search).has('category')
-                  ? 'border-[#b9cce0] bg-[#eef4fa] text-[#293d54]'
-                  : 'border-[#e6edf4] bg-[#fafcfe] text-[#172536] hover:bg-[#f2f6fa]'
-              }`}
-            >
-              <span>All Products</span>
-              <ChevronRight className="h-4 w-4 text-[#7a8ea3]" aria-hidden="true" />
-            </Link>
-
-            {navMenus.map((menu) => {
-              const hasItems = menu.items.length > 0;
-              const isExpanded = mobileExpanded === menu.id;
-              return (
-                <div
-                  key={menu.id}
-                  className="overflow-hidden rounded-xl border border-[#e6edf4] bg-[#fafcfe]"
-                >
-                  <div className={`flex items-center justify-between transition-colors ${isExpanded ? 'bg-[#f1f6fb]' : 'hover:bg-[#f2f6fa]'}`}>
-                    <Link
-                      to={menu.to || shopCategoryLink(menu.id)}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="flex-1 px-4 py-3 text-sm font-semibold text-[#172536]"
-                    >
-                      {menu.label}
-                    </Link>
-                    {hasItems ? (
-                      <button
-                        type="button"
-                        onClick={() => setMobileExpanded(isExpanded ? null : menu.id)}
-                        aria-label={`Toggle ${menu.label} submenu`}
-                        aria-expanded={isExpanded}
-                        className="px-4 py-3 text-[#5b7186] hover:text-[#172536]"
-                      >
-                        <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isExpanded ? 'rotate-180 text-[#293d54]' : ''}`} aria-hidden="true" />
-                      </button>
-                    ) : (
-                      <Link
-                        to={menu.to || shopCategoryLink(menu.id)}
-                        onClick={() => setMobileMenuOpen(false)}
-                        aria-label={menu.label}
-                        className="px-4 py-3 text-[#7a8ea3]"
-                      >
-                        <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                      </Link>
-                    )}
-                  </div>
-
-                  {hasItems && isExpanded && (
-                    <div className="space-y-0.5 border-t border-[#e6edf4] bg-white px-2.5 py-2">
-                      {menu.items.map((item) => (
-                        <Link
-                          key={item.to || item.search || item.label}
-                          to={item.to || shopCategoryLink(menu.id, item.search, item.upcoming)}
-                          onClick={() => setMobileMenuOpen(false)}
-                          className="flex items-center justify-between rounded-lg px-3 py-2 text-[13px] font-medium text-[#364d63] transition-colors hover:bg-[#eef4fa] hover:text-[#172536]"
-                        >
-                          <span>{item.label}</span>
-                          <ChevronRight className="h-3.5 w-3.5 text-[#8ea0b2]" aria-hidden="true" />
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </nav>
-
-          {/* Pinned Bottom Action Pills */}
-          <div className="space-y-2.5 border-t border-[#e8eef4] bg-white px-4 py-4">
-            <Link
-              to="/cart"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-[#293d54] px-5 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#172536]"
-            >
-              <ShoppingCart className="h-4 w-4" aria-hidden="true" />
-              <span>My Cart{itemCount > 0 ? ` (${itemCount})` : ''}</span>
-            </Link>
-
-            {isAuthenticated ? (
-              <div className="space-y-2">
-                <Link
-                  to="/account"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex w-full items-center justify-center gap-2 rounded-full border border-[#293d54] bg-white px-5 py-2.5 text-sm font-bold text-[#172536] transition-colors hover:bg-[#f2f6fa]"
-                >
-                  <User className="h-4 w-4 text-[#293d54]" aria-hidden="true" />
-                  <span>My Profile ({initials})</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-                <button
-                  type="button"
-                  onClick={requestSignOut}
-                  className="flex w-full items-center justify-center gap-1.5 py-1 text-xs font-semibold text-[#5c7185] hover:text-[#172536]"
-                >
-                  <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Sign Out</span>
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => { setMobileMenuOpen(false); openAuthModal(); }}
-                className="flex w-full items-center justify-center gap-2 rounded-full border border-[#293d54] bg-white px-5 py-2.5 text-sm font-bold text-[#172536] transition-colors hover:bg-[#f2f6fa]"
-              >
-                <User className="h-4 w-4 text-[#293d54]" aria-hidden="true" />
-                <span>Account / Sign In</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            )}
-          </div>
-        </aside>
-      </div>,
-      document.body
-    )}
     {showSignOutConfirm && createPortal(
       <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/65 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowSignOutConfirm(false); }}>
         <div ref={signOutDialogRef} role="dialog" aria-modal="true" aria-labelledby="sign-out-title" aria-describedby="sign-out-description" className="w-full max-w-sm overflow-hidden rounded-2xl border border-[#c3d2e0] bg-white text-[#172536] shadow-2xl">

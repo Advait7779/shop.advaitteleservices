@@ -284,7 +284,8 @@ const Cart = () => {
             <div className="min-w-0 lg:col-span-8 space-y-6">
               
               {/* Delivery Address Box */}
-              {isAuthenticated ? <div className="bg-white p-4 sm:p-6 rounded-2xl border border-gray-200/80 shadow-xs reveal">
+              {isAuthenticated && (
+                <div className="bg-white p-4 sm:p-6 rounded-2xl border border-gray-200/80 shadow-xs reveal">
                 <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-gray-100">
                   <div className="flex items-center gap-2">
                     <MapPin className="w-5 h-5 text-brand-700" />
@@ -389,11 +390,8 @@ const Cart = () => {
                     </div>
                   </form>
                 )}
-              </div> : <div className="rounded-2xl border border-brand-200 bg-white p-5 text-sm text-gray-700">
-                <p className="font-bold text-gray-900">Checkout with your mobile number</p>
-                <p className="mt-1">Your items are saved in this browser. Sign in to enter your delivery address and place the order.</p>
-                <button type="button" onClick={() => openAuthModal()} className="mt-3 text-xs font-bold text-[#385775] hover:underline">Continue with mobile</button>
-              </div>}
+                </div>
+              )}
 
               {/* Items List */}
               <div className="bg-white rounded-2xl border border-gray-200/80 shadow-xs overflow-hidden reveal">
@@ -411,68 +409,74 @@ const Cart = () => {
                   </button>
                 </div>
 
-                <div className="divide-y divide-gray-100">
+                <div className="flex gap-2.5 overflow-x-auto overscroll-x-contain p-3 snap-x snap-mandatory sm:block sm:divide-y sm:divide-gray-100 sm:overflow-visible sm:p-0">
                   {cartItems.map((item) => (
-                    <div key={item.id} className="p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4">
+                    <div
+                      key={item.id}
+                      className="w-[calc(50%-5px)] min-w-[152px] shrink-0 snap-start rounded-xl border border-gray-200/80 bg-white p-3 flex flex-col items-center gap-2.5 sm:w-auto sm:min-w-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-5 sm:flex-row sm:items-center sm:gap-4"
+                    >
                       {/* Product Image */}
                       <img
                         src={item.product?.primaryImage}
                         alt={item.product?.title}
-                        className="w-20 h-20 object-contain p-1 rounded-xl bg-brand-50/50 border border-brand-100 shrink-0"
+                        className="w-14 h-14 sm:w-20 sm:h-20 object-contain p-1 rounded-xl bg-brand-50/50 border border-brand-100 shrink-0"
                       />
 
                       {/* Product Info */}
-                      <div className="flex-1 text-center sm:text-left space-y-1">
+                      <div className="w-full flex-1 text-center sm:text-left space-y-0.5 sm:space-y-1 min-w-0">
                         <Link
                           to={`/product/${item.product?.slug}`}
-                          className="text-sm font-bold text-gray-900 hover:text-brand-700 transition-colors duration-150"
+                          className="block text-xs sm:text-sm font-bold text-gray-900 hover:text-brand-700 transition-colors duration-150 line-clamp-2 sm:line-clamp-none leading-snug"
                         >
                           {item.product?.title}
                         </Link>
-                        <div className="text-xs text-gray-500">
+                        <div className="text-[10.5px] sm:text-xs text-gray-500 leading-tight">
                           {getPlanOptionHeading(item.planDuration)}:{' '}
                           <span className="font-semibold text-brand-800">{item.planDuration}</span>
                         </div>
-                        <div className="text-xs font-bold text-gray-900">
+                        <div className="text-[11px] sm:text-xs font-bold text-gray-900 tabular-nums">
                           ₹{formatMoney(item.product?.sellingPrice)}
                         </div>
                       </div>
 
                       {/* Quantity Controller */}
-                      <div className="flex items-center border border-gray-300 rounded-lg bg-brand-50/60 overflow-hidden">
+                      <div className="mt-auto sm:mt-0 flex items-center border border-gray-300 rounded-lg bg-brand-50/60 overflow-hidden">
                         <button
                           type="button"
                           onClick={() => updateQuantity(item.id, item.quantity - 1)}
                           disabled={cartLoading}
-                          className="px-2.5 py-1.5 text-gray-700 hover:bg-brand-200 transition-colors duration-150"
+                          aria-label={`Decrease quantity for ${item.product?.title}`}
+                          className="px-2 py-1 sm:px-2.5 sm:py-1.5 text-gray-700 hover:bg-brand-200 transition-colors duration-150"
                         >
                           <Minus className="w-3 h-3" />
                         </button>
-                        <span className="w-9 text-center text-xs font-bold text-gray-800">
+                        <span className="w-7 sm:w-9 text-center text-xs font-bold text-gray-800">
                           {item.quantity}
                         </span>
                         <button
                           type="button"
                           onClick={() => updateQuantity(item.id, item.quantity + 1)}
                           disabled={cartLoading || item.quantity >= 100}
-                          className="px-2.5 py-1.5 text-gray-700 hover:bg-brand-200 transition-colors duration-150"
+                          aria-label={`Increase quantity for ${item.product?.title}`}
+                          className="px-2 py-1 sm:px-2.5 sm:py-1.5 text-gray-700 hover:bg-brand-200 transition-colors duration-150"
                         >
                           <Plus className="w-3 h-3" />
                         </button>
                       </div>
 
                       {/* Subtotal & Delete */}
-                      <div className="text-right min-w-[100px] flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto">
-                        <span className="text-sm font-extrabold text-[#293d54]">
+                      <div className="pt-2 border-t border-gray-100 w-full sm:w-auto sm:border-0 sm:pt-0 sm:min-w-[100px] flex sm:flex-col items-center sm:items-end justify-between text-right">
+                        <span className="text-xs sm:text-sm font-extrabold text-[#293d54] tabular-nums">
                           ₹{formatMoney(item.product?.sellingPrice * item.quantity)}
                         </span>
                         <button
                           onClick={() => removeItem(item.id)}
                           disabled={cartLoading}
-                          className="text-red-500 hover:text-red-700 p-1 rounded transition-colors duration-150 mt-1"
+                          className="text-red-500 hover:text-red-700 p-1 rounded transition-colors duration-150 sm:mt-1"
                           title="Remove item"
+                          aria-label={`Remove ${item.product?.title}`}
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                         </button>
                       </div>
                     </div>

@@ -43,6 +43,22 @@ const buildQuickHighlights = (product) => {
   ].filter((item) => Boolean(item.value && String(item.value).trim()));
 };
 
+const buildMobileFeatureHighlights = (product) => {
+  const fromFeatures = (product?.features || [])
+    .map((entry) => String(entry || '').split(':')[0].trim())
+    .filter(Boolean);
+  if (fromFeatures.length > 0) return fromFeatures.slice(0, 3);
+  return buildQuickHighlights(product).map((item) => item.value).slice(0, 3);
+};
+
+const getProductBadgeLabel = (product) => {
+  if (product.slug === '4g-ai-gps-dashcam') return '4G AI GPS Dashcam';
+  if (product.slug === 'simple-dashcam') return 'HD Car Dashcam';
+  if (product.slug?.includes('8ch')) return 'Complete 8CH CCTV Setup';
+  if (product.slug?.includes('cctv-kit')) return 'Complete 4CH CCTV Setup';
+  return CATEGORY_BADGES[product.category] || companyName;
+};
+
 const SpecsTable = ({ entries }) => (
   <div className="border border-gray-200 rounded-xl overflow-x-auto max-w-2xl">
     <table className="w-full text-sm text-left">
@@ -134,6 +150,8 @@ const ProductDetails = () => {
     ? Object.entries(product.specs).filter(([, val]) => val !== null && val !== undefined && String(val).trim() !== '')
     : [];
   const highlights = buildQuickHighlights(product);
+  const mobileHighlights = buildMobileFeatureHighlights(product);
+  const productBadge = getProductBadgeLabel(product);
   const delivery = getProductDelivery(product);
   const setupMessage = getOnSiteSetupMessage(product);
 
@@ -170,9 +188,71 @@ const ProductDetails = () => {
   ];
 
   const manufacturer = product.manufacturerInfo || {};
+  const hasMultiplePlans = (product.planOptions || []).length > 1;
+  const sideBySidePlanAndQty = !showSimSelector && hasMultiplePlans;
+
+  const planSelector = hasMultiplePlans && (
+    <div>
+      <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">
+        {getPlanOptionHeading(product.planOptions)}:
+      </label>
+      <ThemeSelect
+        value={selectedPlan}
+        onChange={(e) => setSelectedPlan(e.target.value)}
+        options={(product.planOptions || []).map((opt) => ({
+          value: opt,
+          label: opt,
+        }))}
+        className="!block w-full sm:w-72"
+      />
+    </div>
+  );
+
+  const quantityStepper = (
+    <div className="flex shrink-0 items-center border border-gray-300 rounded-xl overflow-hidden bg-white h-[34px] sm:h-auto">
+      <button
+        type="button"
+        onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+        aria-label="Decrease quantity"
+        className="flex h-full items-center justify-center px-3.5 sm:px-4 sm:py-3 text-gray-600 hover:bg-brand-50 transition-colors duration-150"
+      >
+        <Minus className="w-4 h-4" />
+      </button>
+      <span className="flex h-full w-11 sm:w-14 items-center justify-center text-sm font-bold text-gray-800 border-x border-gray-200">{quantity}</span>
+      <button
+        type="button"
+        onClick={() => setQuantity((q) => q + 1)}
+        aria-label="Increase quantity"
+        className="flex h-full items-center justify-center px-3.5 sm:px-4 sm:py-3 text-gray-600 hover:bg-brand-50 transition-colors duration-150"
+      >
+        <Plus className="w-4 h-4" />
+      </button>
+    </div>
+  );
+
+  const renderAddToCartButton = (widthClass) => (
+    <button
+      type="button"
+      onClick={handleAddToCart}
+      disabled={cartStatus !== 'idle' || product.inStock === false}
+      className={`flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl px-5 sm:px-6 py-3 text-sm font-bold uppercase tracking-wide transition-all duration-300 btn-press ${widthClass} ${
+        cartStatus !== 'idle'
+          ? 'bg-brand-600 text-white shadow-lg'
+          : 'bg-[#385775] hover:bg-[#293d54] text-white shadow-sm hover:shadow-lg'
+      }`}
+    >
+      {product.inStock === false ? 'Out of Stock' : cartStatus === 'adding' ? (
+        <><ShoppingCart className="w-4 h-4" /><span>Adding to Cart...</span></>
+      ) : cartStatus === 'added' ? (
+        <><Check className="w-4 h-4" /><span>Added to Cart!</span></>
+      ) : (
+        <><ShoppingCart className="w-4 h-4" /><span>ADD TO CART</span></>
+      )}
+    </button>
+  );
 
   return (
-    <div className="min-w-0 space-y-12 pb-20">
+    <div className="min-w-0 space-y-5 lg:space-y-12 pb-20">
       {/* Slim breadcrumb bar */}
       <div className="bg-gradient-to-r from-[#172536] via-[#293d54] to-[#385775] pb-4 pt-20 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-2 text-xs font-medium">
@@ -186,6 +266,23 @@ const ProductDetails = () => {
 
       {/* ========== MAIN PRODUCT LAYOUT ========== */}
       <section className="max-w-7xl min-w-0 mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Mobile-only compact title & 3 horizontal feature highlights above image */}
+        <div className="mb-3 lg:hidden">
+          <p className="text-base font-extrabold text-gray-900 tracking-tight leading-snug">
+            {product.title}
+          </p>
+          {mobileHighlights.length > 0 && (
+            <ul className="mt-1.5 flex items-center gap-3 overflow-x-auto overscroll-x-contain pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {mobileHighlights.map((point) => (
+                <li key={point} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[11.5px] font-medium text-[#293d54]">
+                  <Check className="h-3.5 w-3.5 text-[#385775] shrink-0" aria-hidden="true" />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] lg:grid-cols-12 gap-8 lg:gap-12">
           {/* LEFT: Vertical Side Thumbnails + Main Featured Viewer */}
           <div className="min-w-0 lg:col-span-6 reveal-left">
@@ -239,15 +336,7 @@ const ProductDetails = () => {
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[11px] font-bold text-brand-800 bg-brand-100 px-2.5 py-0.5 rounded-full">
-                  {product.slug === '4g-ai-gps-dashcam'
-                    ? '4G AI GPS Dashcam'
-                    : product.slug === 'simple-dashcam'
-                      ? 'HD Car Dashcam'
-                      : product.slug?.includes('8ch')
-                        ? 'Complete 8CH CCTV Setup'
-                        : product.slug?.includes('cctv-kit')
-                          ? 'Complete 4CH CCTV Setup'
-                          : (CATEGORY_BADGES[product.category] || companyName)}
+                  {productBadge}
                 </span>
                 <span className="text-[11px] font-bold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-full flex items-center gap-1">
                   <Check className="w-3 h-3" /> In Stock &amp; Ready to Dispatch
@@ -312,76 +401,39 @@ const ProductDetails = () => {
               </div>
             )}
 
-            {/* Plan / Option Selector */}
-            {(product.planOptions || []).length > 1 && (
-              <div>
-                <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">
-                  {getPlanOptionHeading(product.planOptions)}:
-                </label>
-                <ThemeSelect
-                  value={selectedPlan}
-                  onChange={(e) => setSelectedPlan(e.target.value)}
-                  options={(product.planOptions || []).map((opt) => ({
-                    value: opt,
-                    label: opt,
-                  }))}
-                  className="w-full sm:w-72"
-                />
+            {/* Plan + Quantity + Add to Cart */}
+            {sideBySidePlanAndQty ? (
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-start gap-3 sm:flex-col sm:items-stretch sm:gap-4">
+                  <div className="min-w-0 flex-1 sm:flex-none">{planSelector}</div>
+                  <div className="shrink-0">
+                    <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2 sm:hidden">
+                      Qty:
+                    </label>
+                    {quantityStepper}
+                  </div>
+                </div>
+                {renderAddToCartButton('sm:w-72')}
               </div>
+            ) : (
+              <>
+                {planSelector}
+
+                {/* GPS SIM Selector — Shown Strictly for GPS Tracking Devices */}
+                {showSimSelector && (
+                  <SimOptionSelector
+                    selectedSim={selectedSim}
+                    onChange={setSelectedSim}
+                    options={product.simOptions?.length ? product.simOptions : SIM_OPTIONS}
+                  />
+                )}
+
+                <div className="flex flex-row items-center gap-3 sm:gap-4">
+                  {quantityStepper}
+                  <div className="min-w-0 flex-1">{renderAddToCartButton('sm:w-1/2 sm:min-w-fit')}</div>
+                </div>
+              </>
             )}
-
-            {/* GPS SIM Selector — Shown Strictly for GPS Tracking Devices */}
-            {showSimSelector && (
-              <SimOptionSelector
-                selectedSim={selectedSim}
-                onChange={setSelectedSim}
-                options={product.simOptions?.length ? product.simOptions : SIM_OPTIONS}
-              />
-            )}
-
-            {/* Quantity + Add to Cart */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-              <div className="flex items-center border border-gray-300 rounded-xl overflow-hidden bg-white">
-                <button
-                  type="button"
-                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  aria-label="Decrease quantity"
-                  className="px-4 py-3 text-gray-600 hover:bg-brand-50 transition-colors duration-150"
-                >
-                  <Minus className="w-4 h-4" />
-                </button>
-                <span className="w-14 text-center text-sm font-bold text-gray-800 border-x border-gray-200">{quantity}</span>
-                <button
-                  type="button"
-                  onClick={() => setQuantity((q) => q + 1)}
-                  aria-label="Increase quantity"
-                  className="px-4 py-3 text-gray-600 hover:bg-brand-50 transition-colors duration-150"
-                >
-                  <Plus className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="min-w-0 sm:flex-1">
-                <button
-                  type="button"
-                  onClick={handleAddToCart}
-                  disabled={cartStatus !== 'idle' || product.inStock === false}
-                  className={`flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl px-6 py-3 text-sm font-bold uppercase tracking-wide transition-all duration-300 btn-press sm:w-1/2 sm:min-w-fit ${
-                    cartStatus !== 'idle'
-                      ? 'bg-brand-600 text-white shadow-lg'
-                      : 'bg-[#385775] hover:bg-[#293d54] text-white shadow-sm hover:shadow-lg'
-                  }`}
-                >
-                  {product.inStock === false ? 'Out of Stock' : cartStatus === 'adding' ? (
-                    <><ShoppingCart className="w-4 h-4" /><span>Adding to Cart...</span></>
-                  ) : cartStatus === 'added' ? (
-                    <><Check className="w-4 h-4" /><span>Added to Cart!</span></>
-                  ) : (
-                    <><ShoppingCart className="w-4 h-4" /><span>ADD TO CART</span></>
-                  )}
-                </button>
-              </div>
-            </div>
 
             {/* Trust Micro-Badges */}
             <div className="flex flex-wrap gap-6 pt-2 text-xs text-gray-500">
@@ -410,13 +462,13 @@ const ProductDetails = () => {
 
       {/* ========== PRODUCT DETAILS & SPECS TABS ========== */}
       <section className="max-w-7xl min-w-0 mx-auto px-4 sm:px-6 lg:px-8 reveal">
-        <div className="flex w-full min-w-0 flex-wrap gap-1 border-b border-gray-200 mb-8 pb-0.5">
+        <div className="flex w-full min-w-0 flex-nowrap items-center gap-1 overflow-x-auto overscroll-x-contain border-b border-gray-200 mb-8 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:overflow-visible">
           {tabs.map((tab) => (
             <button
               key={tab.key}
               type="button"
               onClick={() => setActiveTab(tab.key)}
-              className={`py-2.5 px-3 sm:py-3 sm:px-5 text-[11px] sm:text-xs font-bold uppercase tracking-wider border-b-2 transition-all duration-200 ${
+              className={`shrink-0 whitespace-nowrap py-2.5 px-3 sm:py-3 sm:px-5 text-[11px] sm:text-xs font-bold uppercase tracking-wider border-b-2 transition-all duration-200 ${
                 activeTab === tab.key
                   ? 'border-[#385775] text-[#385775]'
                   : 'border-transparent text-gray-500 hover:text-gray-800 hover:border-gray-300'

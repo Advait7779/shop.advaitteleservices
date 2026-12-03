@@ -52,7 +52,7 @@ const SimOptionSelector = ({ selectedSim, onChange, options = SIM_OPTIONS }) => 
       <div
         role="radiogroup"
         aria-label="Choose SIM card option"
-        className="grid grid-cols-1 sm:grid-cols-3 gap-2.5"
+        className="grid grid-cols-3 gap-2 sm:gap-2.5"
       >
         {normalizedOptions.map((opt) => {
           const active = selectedSim === opt.id;
@@ -63,23 +63,23 @@ const SimOptionSelector = ({ selectedSim, onChange, options = SIM_OPTIONS }) => 
               role="radio"
               aria-checked={active}
               onClick={() => onChange(opt.id)}
-              className={`relative flex sm:flex-col items-center sm:items-center gap-3 sm:gap-1.5 rounded-xl px-3.5 py-3 text-left sm:text-center transition-all duration-200 border ${
+              className={`relative flex flex-col items-center gap-1.5 rounded-xl px-2 py-2.5 text-center transition-all duration-200 border sm:px-3.5 sm:py-3 ${
                 active
                   ? 'border-[#385775] ring-2 ring-[#385775]/20 bg-[#f1f6fb] shadow-sm'
                   : 'border-gray-200 bg-white hover:border-[#9fb6cc] hover:bg-gray-50/70'
               }`}
             >
               {active && (
-                <span className="absolute top-2 right-2 flex h-4 w-4 items-center justify-center rounded-full bg-[#385775] text-white">
+                <span className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 flex h-3.5 w-3.5 sm:h-4 sm:w-4 items-center justify-center rounded-full bg-[#385775] text-white">
                   <Check className="h-2.5 w-2.5 stroke-[3]" />
                 </span>
               )}
               <CarrierMark carrier={opt.carrier} active={active} />
-              <div className="min-w-0">
-                <div className={`text-xs font-bold ${active ? 'text-[#172536]' : 'text-gray-800'}`}>
+              <div className="min-w-0 w-full">
+                <div className={`text-[11px] sm:text-xs font-bold leading-tight ${active ? 'text-[#172536]' : 'text-gray-800'}`}>
                   {opt.label}
                 </div>
-                <div className="text-[10px] leading-tight text-gray-500 mt-0.5">
+                <div className="text-[9.5px] sm:text-[10px] leading-tight text-gray-500 mt-0.5">
                   {opt.caption}
                 </div>
               </div>

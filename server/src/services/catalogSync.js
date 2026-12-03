@@ -48,6 +48,7 @@ async function syncBuiltInCatalog(prisma, { products, reviewsBySlug = {}, syncPr
       await prisma.product.updateMany({
         where: { slug: product.slug },
         data: {
+          title: product.title,
           category: product.category,
           primaryImage: product.primaryImage,
           galleryImages: product.galleryImages,
@@ -60,12 +61,46 @@ async function syncBuiltInCatalog(prisma, { products, reviewsBySlug = {}, syncPr
         },
       });
     }
+  } else {
+    // Strip legacy third-party brand wording on built-in CCTV kits while preserving images and prices.
+    for (const product of products) {
+      if (product.slug !== 'cp-plus-4ch-cctv-kit' && product.slug !== 'cp-plus-8ch-cctv-kit') continue;
+      const existing = await prisma.product.findUnique({ where: { slug: product.slug } });
+      if (existing && /cp\s*plus/i.test(`${existing.title || ''} ${existing.description || ''} ${existing.manufacturerInfo?.brand || ''}`)) {
+        await prisma.product.update({
+          where: { id: existing.id },
+          data: {
+            title: product.title,
+            subtitle: product.subtitle,
+            description: product.description,
+            features: product.features,
+            specs: product.specs,
+            whatsInBox: product.whatsInBox,
+            manufacturerInfo: product.manufacturerInfo,
+          },
+        });
+      }
+    }
   }
 
   let addedReviews = 0;
   for (const product of products) {
     const dbProduct = await prisma.product.findUnique({ where: { slug: product.slug } });
     if (!dbProduct) continue;
+
+    const existingGallery = Array.isArray(dbProduct.galleryImages) ? dbProduct.galleryImages : [];
+    const targetGallery = Array.isArray(product.galleryImages) ? product.galleryImages : [];
+    const canUpgradeSeedGallery =
+      !syncProductInfo &&
+      targetGallery.length > existingGallery.length &&
+      (existingGallery.length <= 1 ||
+        existingGallery.every((img) => img === dbProduct.primaryImage || targetGallery.includes(img)));
+    if (canUpgradeSeedGallery) {
+      await prisma.product.update({
+        where: { id: dbProduct.id },
+        data: { galleryImages: targetGallery },
+      });
+    }
 
     const existingReviews = await prisma.productReview.count({ where: { productId: dbProduct.id } });
     const seedReviews = reviewsBySlug[product.slug] || [];
@@ -85,6 +120,25 @@ async function syncBuiltInCatalog(prisma, { products, reviewsBySlug = {}, syncPr
         })),
       });
       addedReviews += seedReviews.length;
+    } else if (
+      (product.slug === 'cp-plus-4ch-cctv-kit' || product.slug === 'cp-plus-8ch-cctv-kit') &&
+      seedReviews.length > 0 &&
+      typeof prisma.productReview?.update === 'function'
+    ) {
+      const dbReviews = await prisma.productReview.findMany({
+        where: { productId: dbProduct.id },
+        select: { id: true, reviewerName: true, title: true, comment: true },
+      });
+      for (const review of dbReviews) {
+        if (!/cp\s*plus/i.test(`${review.title || ''} ${review.comment || ''}`)) continue;
+        const cleanSeed = seedReviews.find((entry) => entry.reviewerName === review.reviewerName);
+        if (cleanSeed) {
+          await prisma.productReview.update({
+            where: { id: review.id },
+            data: { title: cleanSeed.title, comment: cleanSeed.comment },
+          });
+        }
+      }
     }
 
     const allReviews = await prisma.productReview.findMany({

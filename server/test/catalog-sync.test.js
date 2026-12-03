@@ -19,7 +19,11 @@ test('syncBuiltInCatalog migrates legacy categories and seeds new products witho
     ],
     [
       'cp-plus-8ch-cctv-kit',
-      { id: 'p-8ch', slug: 'cp-plus-8ch-cctv-kit', title: 'CP PLUS 8-CHANNEL FULL CCTV SETUP', category: 'solar-cctv', sellingPrice: 18999 },
+      { id: 'p-8ch', slug: 'cp-plus-8ch-cctv-kit', title: 'CP PLUS 8-CHANNEL FULL CCTV SETUP', category: 'solar-cctv', sellingPrice: 18999, galleryImages: ['/products/cp-plus-8ch-cctv-kit.jpg'] },
+    ],
+    [
+      'v5-device',
+      { id: 'p-v5', slug: 'v5-device', title: 'V5 DEVICE', category: 'vehicle-gps', primaryImage: '/products/v5-device-current.png', galleryImages: ['/products/v5-device.jpg'], sellingPrice: 3100 },
     ],
   ]);
 
@@ -53,7 +57,12 @@ test('syncBuiltInCatalog migrates legacy categories and seeds new products witho
         return { count };
       },
       findUnique: async ({ where }) => productStore.get(where.slug) || null,
-      update: async () => ({}),
+      update: async ({ where, data }) => {
+        for (const row of productStore.values()) {
+          if (row.id === where.id) Object.assign(row, data);
+        }
+        return {};
+      },
     },
     productReview: {
       count: async () => 1,
@@ -62,12 +71,15 @@ test('syncBuiltInCatalog migrates legacy categories and seeds new products witho
   };
 
   const summary = await syncBuiltInCatalog(fakePrisma, { products: seedProducts });
-  assert.equal(summary.newlyAdded, seedProducts.length - 3);
+  assert.equal(summary.newlyAdded, seedProducts.length - 4);
   assert.equal(categoryStore.get('solar-cctv').sortOrder, 5);
   assert.equal(productStore.get('4g-ai-gps-dashcam').category, 'dash-cameras');
   assert.equal(productStore.get('4g-ai-gps-dashcam').sellingPrice, 14999);
   assert.equal(productStore.get('cp-plus-4ch-cctv-kit').category, 'cctv');
+  assert.equal(productStore.get('cp-plus-4ch-cctv-kit').title, '4-CHANNEL FULL CCTV SETUP');
   assert.equal(productStore.get('cp-plus-8ch-cctv-kit').category, 'cctv');
+  assert.equal(productStore.get('cp-plus-8ch-cctv-kit').title, '8-CHANNEL FULL CCTV SETUP');
+  assert.equal(productStore.get('v5-device').galleryImages.length >= 3, true);
 
   const simpleDashcam = productStore.get('simple-dashcam');
   assert.ok(simpleDashcam);

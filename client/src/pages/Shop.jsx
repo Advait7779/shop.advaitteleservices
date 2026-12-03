@@ -123,7 +123,7 @@ const Shop = () => {
 
   return (
     <div className="mx-auto grid w-full max-w-[1536px] min-w-0 grid-cols-[minmax(0,1fr)] gap-6 px-4 pb-20 pt-20 sm:px-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:px-8">
-      <aside aria-label="Product categories" className="min-w-0 self-start rounded-xl border border-[#dce5ee] bg-white p-4 lg:sticky lg:top-20">
+      <aside aria-label="Product categories" className="hidden min-w-0 self-start rounded-xl border border-[#dce5ee] bg-white p-4 lg:sticky lg:top-20 lg:block">
         <h1 className="mb-4 text-lg font-semibold text-[#172536]">Product Categories</h1>
         <nav className="flex w-full min-w-0 gap-2 overflow-x-auto overscroll-x-contain pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
           <Link to="/shop" className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors lg:w-full ${!category ? 'bg-[#eaf0f6] text-[#385775]' : 'text-gray-600 hover:bg-[#f6f8fb]'}`}>
@@ -139,18 +139,18 @@ const Shop = () => {
       </aside>
 
       <section aria-label="Products" className="min-w-0">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#dce5ee] bg-white px-5 py-3">
-          <div>
-            <p className="text-sm text-gray-600">
+        <div className="mb-4 sm:mb-6 flex items-center justify-between gap-2 sm:gap-3 rounded-xl border border-[#dce5ee] bg-white px-3.5 py-2.5 sm:px-5 sm:py-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-xs sm:text-sm text-gray-600 truncate">
               {upcomingItem
                 ? `${upcomingItem} — Product Details Coming Soon`
                 : loading
                   ? 'Loading products...'
                   : `Showing ${totalCount} ${totalCount === 1 ? 'product' : 'products'}${activeCategory ? ` in ${activeCategory.label}` : ''}`}
             </p>
-            {searchQuery && !upcomingItem && <p className="mt-1 text-xs text-[#385775]">Search: {searchQuery}</p>}
+            {searchQuery && !upcomingItem && <p className="mt-1 text-xs text-[#385775] truncate">Search: {searchQuery}</p>}
           </div>
-          <div className="flex min-w-0 items-center gap-2 text-xs font-semibold text-gray-600">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 text-xs font-semibold text-gray-600">
             <span>Sort:</span>
             <ThemeSelect
               value={sort}
@@ -161,14 +161,15 @@ const Shop = () => {
                 { value: 'price-desc', label: 'Price: High to Low' },
                 { value: 'name-asc', label: 'Name: A to Z' },
               ]}
-              className="w-44 max-w-[calc(100vw-8rem)]"
+              className="w-32 sm:w-44"
+              dropdownClassName="!left-auto min-w-44"
             />
           </div>
         </div>
         {loading ? (
-          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid min-w-0 grid-cols-2 gap-2.5 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
             {[...Array(8)].map((_, i) => (
-              <div key={i} className="h-[360px] bg-brand-100/30 rounded-2xl animate-pulse"></div>
+              <div key={i} className="h-[260px] sm:h-[360px] bg-brand-100/30 rounded-2xl animate-pulse"></div>
             ))}
           </div>
         ) : loadError && products.length === 0 ? (
@@ -207,11 +208,11 @@ const Shop = () => {
             <TalkToTeamCard productTitle={upcomingItem || activeCategory?.label || ''} />
           </div>
         ) : (
-          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid min-w-0 grid-cols-2 gap-2.5 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
             {products.map((product, idx) => (
               <div
                 key={product.id}
-                className="product-card-enter"
+                className="product-card-enter compact-mobile-card min-w-0"
                 style={{ animationDelay: `${idx * 50}ms` }}
               >
                 <ProductCard product={product} />

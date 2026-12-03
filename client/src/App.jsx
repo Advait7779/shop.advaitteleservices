@@ -86,7 +86,7 @@ function AppContent() {
   return (
     <div className="min-h-screen flex flex-col bg-[#f6f8fb] text-[#172536]">
       <Navbar />
-      <main className="flex-1">
+      <main className="flex-1 pt-9 lg:pt-0">
         <div key={location.pathname} className="page-transition">
           <Suspense fallback={<RouteLoading />}><Routes location={location}>
             <Route path="/" element={<Home />} />
