@@ -65,7 +65,7 @@ export default function AuthModal() {
       if (data.success) {
         setOtp(data.devOtp || '');
         setDevOtp(data.devOtp || '');
-        setResendTimer(30);
+        setResendTimer(60);
         setStep('OTP');
       }
     } catch (err) {
