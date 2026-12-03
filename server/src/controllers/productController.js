@@ -2,6 +2,7 @@ const { Prisma } = require('@prisma/client');
 const prisma = require('../config/db');
 const { parsePagination } = require('../utils/pagination');
 const { isGpsProduct, SIM_OPTION_CARDS, summarizeReviews } = require('../utils/productOptions');
+const { readCatalog, invalidateCatalog } = require('../services/catalogCache');
 
 const productCardSelect = {
   id: true, slug: true, title: true, subtitle: true, description: true,
@@ -17,9 +18,10 @@ exports.getAllProducts = async (req, res) => {
   try {
     const { sort, search, category } = req.query;
     const isVirtualGpsGroup = category === 'gps';
-    if (category && !isVirtualGpsGroup && (typeof category !== 'string' || !(await prisma.productCategory.findUnique({ where: { id: category }, select: { id: true } })))) {
+    if (category && typeof category !== 'string') {
       return res.status(400).json({ success: false, message: 'Unknown product category.' });
     }
+    if (search && typeof search !== 'string') return res.status(400).json({ success: false, message: 'Invalid product search.' });
     let pagination;
     try { pagination = parsePagination(req.query, { defaultLimit: 24 }); }
     catch (error) { return res.status(400).json({ success: false, message: error.message }); }
@@ -41,8 +43,13 @@ exports.getAllProducts = async (req, res) => {
     }
 
     const storefrontOrder = sort === 'storefront' && !category && !search;
-    const productList = storefrontOrder
-      ? prisma.$queryRaw`
+    const cacheKey = JSON.stringify(['products', category, search, orderBy, storefrontOrder, page, limit]);
+    const payload = await readCatalog(cacheKey, async () => {
+      if (category && !isVirtualGpsGroup && !(await prisma.productCategory.findUnique({ where: { id: category }, select: { id: true } }))) {
+        return null;
+      }
+      const productList = storefrontOrder
+        ? prisma.$queryRaw`
         SELECT ${productCardColumns}
         FROM "products"
         WHERE "inStock" = true
@@ -54,76 +61,79 @@ exports.getAllProducts = async (req, res) => {
         END, "createdAt" ASC, "id" ASC
         LIMIT ${limit} OFFSET ${skip}
       `
-      : prisma.product.findMany({ where, orderBy, take: limit, skip, select: productCardSelect });
+        : prisma.product.findMany({ where, orderBy, take: limit, skip, select: productCardSelect });
 
-    const [products, totalCount] = await Promise.all([productList, prisma.product.count({ where })]);
+      const [products, totalCount] = await Promise.all([productList, prisma.product.count({ where })]);
 
-    return res.status(200).json({
-      success: true,
-      count: totalCount,
-      totalCount,
-      page,
-      totalPages: Math.max(1, Math.ceil(totalCount / limit)),
-      hasNextPage: page * limit < totalCount,
-      products: products.map(withPublicStock),
+      return {
+        success: true,
+        count: totalCount,
+        totalCount,
+        page,
+        totalPages: Math.max(1, Math.ceil(totalCount / limit)),
+        hasNextPage: page * limit < totalCount,
+        products: products.map(withPublicStock),
+      };
     });
+    if (!payload) return res.status(400).json({ success: false, message: 'Unknown product category.' });
+    return res.status(200).json(payload);
   } catch (error) {
     console.error('Get products error:', error);
     return res.status(500).json({ success: false, message: 'Failed to retrieve products.' });
   }
 };
 
+async function loadProductDetails(slug) {
+  const product = await prisma.product.findFirst({
+    where: {
+      inStock: true,
+      OR: [{ slug }, { id: slug }],
+    },
+  });
+
+  if (!product) return null;
+
+  let reviews = [];
+  if (prisma.productReview?.findMany) {
+    reviews = await prisma.productReview.findMany({
+      where: { productId: product.id },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: 50,
+      select: {
+        id: true,
+        reviewerName: true,
+        reviewerCity: true,
+        vehicleOrUse: true,
+        rating: true,
+        title: true,
+        comment: true,
+        verifiedPurchase: true,
+        createdAt: true,
+      },
+    });
+  }
+
+  const ratingSummary = reviews.length > 0
+    ? summarizeReviews(reviews)
+    : { average: product.rating || 5, total: product.reviewCount || 0, counts: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 } };
+
+  return {
+    ...withPublicStock(product),
+    supportsSimOptions: isGpsProduct(product),
+    simOptions: isGpsProduct(product) ? SIM_OPTION_CARDS : [],
+    rating: ratingSummary.average,
+    reviewCount: ratingSummary.total,
+    ratingBreakdown: ratingSummary.counts,
+    reviews,
+  };
+}
+
 exports.getProductBySlug = async (req, res) => {
   try {
     const { slug } = req.params;
-
-    const product = await prisma.product.findFirst({
-      where: {
-        inStock: true,
-        OR: [{ slug }, { id: slug }],
-      },
-    });
-
-    if (!product) {
-      return res.status(404).json({ success: false, message: 'Product not found.' });
-    }
-
-    let reviews = [];
-    if (prisma.productReview?.findMany) {
-      reviews = await prisma.productReview.findMany({
-        where: { productId: product.id },
-        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-        take: 50,
-        select: {
-          id: true,
-          reviewerName: true,
-          reviewerCity: true,
-          vehicleOrUse: true,
-          rating: true,
-          title: true,
-          comment: true,
-          verifiedPurchase: true,
-          createdAt: true,
-        },
-      });
-    }
-
-    const ratingSummary = reviews.length > 0
-      ? summarizeReviews(reviews)
-      : { average: product.rating || 5, total: product.reviewCount || 0, counts: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 } };
-
-    return res.status(200).json({
-      success: true,
-      product: {
-        ...withPublicStock(product),
-        supportsSimOptions: isGpsProduct(product),
-        simOptions: isGpsProduct(product) ? SIM_OPTION_CARDS : [],
-        rating: ratingSummary.average,
-        reviewCount: ratingSummary.total,
-        ratingBreakdown: ratingSummary.counts,
-        reviews,
-      },
-    });
+    const product = await readCatalog(`product:${slug}`, () => loadProductDetails(slug));
+    if (!product) return res.status(404).json({ success: false, message: 'Product not found.' });
+    return res.status(200).json({ success: true, product });
   } catch (error) {
     console.error('Get product details error:', error);
     return res.status(500).json({ success: false, message: 'Failed to retrieve product details.' });
@@ -207,6 +217,7 @@ exports.createProductReview = async (req, res) => {
       return { review, summary };
     });
 
+    invalidateCatalog();
     return res.status(201).json({
       success: true,
       message: 'Thank you for sharing your feedback!',

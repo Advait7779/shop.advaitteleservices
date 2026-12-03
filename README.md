@@ -54,6 +54,14 @@ OTP requests are limited to five successful sends per mobile number and five per
 
 Run `cd client && npm run build` and `cd server && npm test` before deployment. No live SMS, Razorpay, or production database operations run as part of those checks.
 
+## Traffic and checkout checks
+
+- The public product and category cache is per application process and expires after 15 seconds. Admin catalog writes and reviews clear it immediately in that process. Checkout calculates prices and checks stock against current database records. Hashed client assets have long cache headers. Configure a CDN separately when needed.
+- The visitor counter batches database writes and returns a confirmed total after the transaction commits. Log entries with `event` equal to `performance.api` summarize API requests, errors, aborted requests, latency buckets, and process memory every 60 seconds. Set `PERFORMANCE_LOG_INTERVAL_MS=0` to disable those summaries.
+- With separate staging data, seed the catalog and run `npm run load:storefront -- http://127.0.0.1:5000 5 20` from `server`. The arguments are the loopback app origin, concurrent workers, and requests per scenario. A staging app on another host can be reached over a loopback port forward. The script exercises browsing and checkout reads, reports p95 and errors, and uses 500 ms and under 1% errors as initial thresholds. Use the mocked OTP and payment tests for transaction correctness and test the real provider flows separately. Keep live SMS and live payments out of load tests.
+- Review the shipping, returns/refunds, and privacy content in `client/src/pages/StorePolicy.jsx` before publishing it.
+- Add the public `GOOGLE_ADS_ID` (`AW-…`) and `GOOGLE_ADS_PURCHASE_LABEL`, and/or `META_PIXEL_ID` as runtime settings. The tags load after the customer allows ad measurement. A purchase is measured when a checkout started in that browser has a confirmed Razorpay payment and the customer reaches its receipt. Test both platforms with their event diagnostics after configuration. The event includes the internal order ID, currency, and total. No credentials or contact fields are needed for these tags.
+
 ## Catalog and admin pagination
 
 `GET /api/products` defaults to 24 products per page. `GET /api/admin/products`, `/api/admin/orders`, and `/api/admin/customers` default to 25 per page. All accept positive integer `page` and `limit` parameters (maximum limit 100; maximum offset 100,000) and return `totalCount`, `totalPages`, and `hasNextPage`. Product lists load additional pages as the user scrolls; order and customer pages retain their existing controls. List responses contain only fields needed by the list. The admin editor and order drawer request full details when opened. Deep catalogs beyond the offset cap should move to cursor pagination.

@@ -19,6 +19,7 @@ const ProductDetails = lazy(() => import('./pages/ProductDetails'));
 const Cart = lazy(() => import('./pages/Cart'));
 const OrderSuccess = lazy(() => import('./pages/OrderSuccess'));
 const Account = lazy(() => import('./pages/Account'));
+const StorePolicy = lazy(() => import('./pages/StorePolicy'));
 
 // Admin Portal Components & Pages
 import AdminRoute from './components/admin/AdminRoute';
@@ -94,6 +95,9 @@ function AppContent() {
             <Route path="/product/:slug" element={<ProductDetails />} />
             <Route path="/cart" element={<Cart />} />
             <Route path="/account" element={<Account />} />
+            <Route path="/shipping" element={<StorePolicy type="shipping" />} />
+            <Route path="/returns" element={<StorePolicy type="returns" />} />
+            <Route path="/privacy" element={<StorePolicy type="privacy" />} />
             <Route path="/order-success/:orderId" element={<OrderSuccess />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes></Suspense>

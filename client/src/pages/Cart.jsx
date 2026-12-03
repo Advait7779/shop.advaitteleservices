@@ -3,8 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import api from '../services/api';
+import { rememberCheckoutOrder } from '../services/purchaseTracking';
 import { formatMoney } from '../utils/money';
 import { getPlanOptionHeading } from '../utils/productOptions';
+import { getOnSiteSetupMessage, getProductDelivery } from '../utils/productDelivery';
 import { companyName } from '../utils/branding';
 import { 
   ShoppingCart, 
@@ -12,12 +14,13 @@ import {
   Plus, 
   Minus, 
   MapPin, 
-  ShieldCheck, 
   CreditCard, 
   ArrowRight, 
+  Smartphone,
   Edit3, 
   Check, 
   Truck,
+  Wrench,
   RotateCcw
 } from 'lucide-react';
 
@@ -48,6 +51,9 @@ const checkoutStorageKey = (userId) => `advait-checkout:${userId}`;
 const Cart = () => {
   const { user, isAuthenticated, openAuthModal, updateProfile } = useAuth();
   const { cartItems, itemCount, subtotal, loading: cartLoading, syncError, syncGuestCart, updateQuantity, removeItem, clearCart, refreshCart, showToast } = useCart();
+  const deliveryTypes = new Set(cartItems.map(({ product }) => getProductDelivery(product)));
+  const setupMessages = [...new Set(cartItems.map(({ product }) => getOnSiteSetupMessage(product)).filter(Boolean))];
+  const CheckoutIcon = isAuthenticated ? CreditCard : Smartphone;
   const navigate = useNavigate();
 
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
@@ -141,6 +147,7 @@ const Cart = () => {
         customAddress: addressForm,
         checkoutKey: checkout.key,
       }, { timeout: 12_000 });
+      rememberCheckoutOrder(res.data.orderId);
       if (res.data.checkoutKey) {
         checkout = { key: res.data.checkoutKey };
         saveCheckout(checkout);
@@ -476,61 +483,67 @@ const Cart = () => {
             </div>
 
             {/* Right Column: Order Summary & Razorpay Trigger */}
-            <div className="min-w-0 lg:col-span-4 space-y-4">
-              <div className="bg-white p-6 rounded-2xl border border-gray-200/80 shadow-sm space-y-5 reveal">
-                <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider pb-3 border-b border-gray-100">
-                  Payment Summary
-                </h3>
-
-                <div className="space-y-2.5 text-xs text-gray-600">
-                  <div className="flex justify-between">
-                    <span>Items Subtotal</span>
-                    <span className="font-semibold text-gray-900">₹{formatMoney(subtotal)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>GST (18% Included)</span>
-                    <span className="text-brand-700 font-semibold">Included</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Pan-India Courier</span>
-                    <span className="text-brand-700 font-bold uppercase">FREE</span>
-                  </div>
+            <section aria-labelledby="cart-payment-summary" className="min-w-0 overflow-hidden rounded-2xl border border-brand-200 bg-white shadow-sm lg:col-span-4 lg:self-start">
+              <div className="bg-linear-to-br from-[#172536] to-[#355571] px-5 py-5 text-white sm:px-6">
+                <h3 id="cart-payment-summary" className="text-base font-bold">Payment summary</h3>
+                <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-white/20 pt-4">
+                  <span className="text-sm font-medium text-slate-200">Product total</span>
+                  <span className="text-[clamp(1.5rem,5vw,1.875rem)] leading-tight font-extrabold tracking-tight tabular-nums">
+                    ₹{formatMoney(subtotal)}
+                  </span>
                 </div>
+              </div>
 
-                <div className="border-t border-gray-100 pt-3 flex justify-between items-baseline">
-                  <span className="text-sm font-bold text-gray-900">Total Payable</span>
-                  <div className="text-right">
-                    <span className="text-xl font-extrabold text-[#293d54]">
-                      ₹{formatMoney(subtotal)}
-                    </span>
-                    <p className="text-[10px] text-gray-400">All taxes included</p>
+              <div className="space-y-4 p-5 sm:px-6">
+                <dl className="space-y-2.5 text-sm text-gray-600">
+                  <div className="flex justify-between gap-3">
+                    <dt>Items subtotal</dt>
+                    <dd className="font-semibold text-gray-900 tabular-nums">₹{formatMoney(subtotal)}</dd>
                   </div>
-                </div>
+                  <div className="flex justify-between gap-3">
+                    <dt>GST (18%)</dt>
+                    <dd className="font-semibold text-brand-700">Included</dd>
+                  </div>
+                </dl>
 
-                {/* Razorpay Proceed Button */}
+                {(deliveryTypes.has('free-shipping') || setupMessages.length > 0 || deliveryTypes.has('confirm-shipping')) && (
+                  <ul className="space-y-2.5 rounded-xl border border-brand-100 bg-brand-50 px-3.5 py-3 text-sm leading-relaxed text-brand-800">
+                    {deliveryTypes.has('free-shipping') && (
+                      <li className="flex items-start gap-2.5">
+                        <Truck aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+                        <span className="font-semibold">Free shipping for GPS devices</span>
+                      </li>
+                    )}
+                    {setupMessages.map((message) => (
+                      <li key={message} className="flex items-start gap-2.5">
+                        <Wrench aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+                        <span>{message}</span>
+                      </li>
+                    ))}
+                    {deliveryTypes.has('confirm-shipping') && (
+                      <li className="flex items-start gap-2.5">
+                        <Truck aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+                        <Link to="/shipping" className="underline underline-offset-2">
+                          {deliveryTypes.size > 1 ? 'Confirm shipping charges for the other items before payment.' : 'Confirm shipping charges with our team before payment.'}
+                        </Link>
+                      </li>
+                    )}
+                  </ul>
+                )}
+
                 {syncError && <div role="alert" className="rounded-lg bg-red-50 p-3 text-xs text-red-700">{syncError} <button type="button" onClick={syncGuestCart} className="font-bold underline">Retry</button></div>}
                 <button
                   type="button"
                   onClick={handleProceedToRazorpay}
                   disabled={isProcessingPayment || cartLoading}
-                  className="w-full py-3.5 px-4 bg-[#385775] hover:bg-[#293d54] active:scale-[0.98] text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md hover:shadow-xl transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50 btn-press"
+                  className="flex min-h-12 w-full items-center gap-3 rounded-xl bg-[#293d54] px-4 py-3 text-left text-sm font-bold text-white transition-colors hover:bg-[#355571] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 disabled:opacity-50 btn-press"
                 >
-                  <CreditCard className="w-4 h-4" />
-                  <span>{isProcessingPayment ? 'Connecting Razorpay...' : cartLoading ? 'Updating cart...' : !isAuthenticated ? 'Continue with mobile' : !hasSavedAddress ? 'Add delivery address' : 'PAY WITH RAZORPAY'}</span>
+                  <CheckoutIcon aria-hidden="true" className="h-4 w-4 shrink-0 text-slate-200" />
+                  <span className="flex-1">{isProcessingPayment ? 'Connecting Razorpay...' : cartLoading ? 'Updating cart...' : !isAuthenticated ? 'Continue with mobile' : !hasSavedAddress ? 'Add delivery address' : 'Pay with Razorpay'}</span>
+                  <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
                 </button>
-
-                <div className="space-y-2 pt-2 text-[11px] text-gray-500 border-t border-gray-100">
-                  <div className="flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-brand-700 shrink-0" />
-                    <span>Instant UPI, Cards & Netbanking via Razorpay</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Truck className="w-4 h-4 text-brand-700 shrink-0" />
-                    <span>Dispatched within 24 hours from Pune warehouse</span>
-                  </div>
-                </div>
               </div>
-            </div>
+            </section>
 
           </div>
         )}

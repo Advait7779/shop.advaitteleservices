@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '../services/api';
+import { measureConfirmedPurchase, subscribeToMeasurement } from '../services/purchaseTracking';
 import { formatMoney } from '../utils/money';
 import { getPlanOptionHeading } from '../utils/productOptions';
 import { companyName } from '../utils/branding';
@@ -16,6 +17,12 @@ const OrderSuccess = () => {
   const paymentConfirmed = ['PAID', 'PROCESSING', 'SHIPPED', 'DELIVERED'].includes(order?.status);
   const paymentPending = order?.status === 'PENDING';
   const paymentUnderReview = order?.status === 'PAYMENT_REVIEW';
+
+  useEffect(() => {
+    const measure = () => measureConfirmedPurchase(order);
+    measure();
+    return subscribeToMeasurement(measure);
+  }, [order]);
 
   const refreshOrder = useCallback(async (signal) => {
     const res = await api.get(`/orders/${orderId}`, { signal });

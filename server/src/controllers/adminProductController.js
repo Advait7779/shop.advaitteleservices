@@ -2,6 +2,7 @@ const prisma = require('../config/db');
 const { parsePagination } = require('../utils/pagination');
 const { productImageExists } = require('../utils/productImages');
 const { removeUnusedUploadedImage } = require('../services/uploadCleanup');
+const { invalidateCatalog } = require('../services/catalogCache');
 
 function slugify(text) {
   return text
@@ -187,6 +188,7 @@ exports.createProductAdmin = async (req, res) => {
       },
     });
 
+    invalidateCatalog();
     return res.status(201).json({
       success: true,
       message: 'Product created successfully.',
@@ -321,6 +323,7 @@ exports.updateProductAdmin = async (req, res) => {
       where: { id, ...(availableStock !== undefined ? { availableStock: previousAvailableStock } : {}) },
       data: updateData,
     });
+    invalidateCatalog();
 
     return res.status(200).json({
       success: true,
@@ -347,6 +350,7 @@ exports.toggleStockAdmin = async (req, res) => {
       where: { id },
       data: { inStock: !existing.inStock },
     });
+    invalidateCatalog();
 
     return res.status(200).json({
       success: true,
@@ -371,6 +375,7 @@ exports.deleteProductAdmin = async (req, res) => {
         where: { id },
         data: { inStock: false },
       });
+      invalidateCatalog();
       return res.status(200).json({
         success: true,
         message: 'Product has linked customer orders. It has been marked as Out of Stock / Inactive to preserve historical order records.',
@@ -379,6 +384,7 @@ exports.deleteProductAdmin = async (req, res) => {
     }
 
     const deleted = await prisma.product.delete({ where: { id } });
+    invalidateCatalog();
     await removeUnusedUploadedImage(deleted.primaryImage).catch((error) => console.warn('Could not clean up deleted product image:', error));
     return res.status(200).json({ success: true, message: 'Product deleted permanently.' });
   } catch (error) {

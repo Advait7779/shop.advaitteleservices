@@ -1,11 +1,17 @@
+const tracking = require('../config/purchaseTracking');
+const googleScript = tracking.google ? ' https://www.googletagmanager.com https://www.googleadservices.com https://www.google.com' : '';
+const googleEvent = tracking.google ? ' https://www.googletagmanager.com https://www.google.com https://www.google.co.in https://www.googleadservices.com https://*.doubleclick.net' : '';
+const metaScript = tracking.meta ? ' https://connect.facebook.net' : '';
+const metaEvent = tracking.meta ? ' https://www.facebook.com' : '';
+
 const policy = [
   "default-src 'self'",
-  "script-src 'self' https://checkout.razorpay.com",
+  `script-src 'self' https://checkout.razorpay.com${googleScript}${metaScript}`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
-  "img-src 'self' data: blob: https://*.razorpay.com",
-  "connect-src 'self' https://*.razorpay.com",
-  "frame-src https://*.razorpay.com",
+  `img-src 'self' data: blob: https://*.razorpay.com${googleEvent}${metaEvent}`,
+  `connect-src 'self' https://*.razorpay.com${googleEvent}${metaEvent}`,
+  `frame-src https://*.razorpay.com${googleEvent}`,
   "object-src 'none'",
   "frame-ancestors 'none'",
   "base-uri 'none'",

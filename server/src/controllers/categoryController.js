@@ -1,4 +1,5 @@
 const prisma = require('../config/db');
+const { readCatalog, invalidateCatalog } = require('../services/catalogCache');
 
 const slugifyCategory = (label) => label.toLowerCase()
   .normalize('NFKD')
@@ -8,10 +9,10 @@ const slugifyCategory = (label) => label.toLowerCase()
 
 exports.getCategories = async (req, res) => {
   try {
-    const categories = await prisma.productCategory.findMany({
+    const categories = await readCatalog('categories', () => prisma.productCategory.findMany({
       orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
       select: { id: true, label: true },
-    });
+    }));
     return res.json({ success: true, categories });
   } catch (error) {
     console.error('Get categories error:', error);
@@ -36,6 +37,7 @@ exports.createCategory = async (req, res) => {
       data: { id, label, sortOrder: (last?.sortOrder ?? -1) + 1 },
       select: { id: true, label: true },
     });
+    invalidateCatalog();
     return res.status(201).json({ success: true, category });
   } catch (error) {
     if (error.code === 'P2002') return res.status(409).json({ success: false, message: 'This category already exists.' });

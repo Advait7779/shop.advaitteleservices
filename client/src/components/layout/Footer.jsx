@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { MapPin, Phone, Mail } from 'lucide-react';
 import { companyName } from '../../utils/branding';
 import StorefrontViews from './StorefrontViews';
+import MeasurementPreferences from './MeasurementPreferences';
 
 const Footer = () => {
   return (
@@ -26,6 +27,9 @@ const Footer = () => {
                 { to: '/shop', label: 'Shop GPS Trackers' },
                 { to: '/cart', label: 'My Cart' },
                 { to: '/account', label: 'My Account' },
+                { to: '/shipping', label: 'Shipping' },
+                { to: '/returns', label: 'Returns and Refunds' },
+                { to: '/privacy', label: 'Privacy' },
               ].map((link) => (
                 <li key={link.to}>
                   <Link to={link.to} className="text-brand-300 hover:text-white transition-colors duration-200 flex items-center gap-1.5">
@@ -59,6 +63,7 @@ const Footer = () => {
         <div className="mt-10 flex flex-col flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-brand-400 sm:flex-row">
           <p className="text-center sm:text-left">© {new Date().getFullYear()} {companyName} All rights reserved.</p>
           <StorefrontViews />
+          <MeasurementPreferences />
           <div className="flex items-center gap-4 text-[11px]">
             <span>Secured by Razorpay</span>
             <span>•</span>

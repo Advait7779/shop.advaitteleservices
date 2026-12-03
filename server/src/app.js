@@ -5,6 +5,7 @@ const fs = require('fs');
 const prisma = require('./config/db');
 const orderController = require('./controllers/orderController');
 const { browserSecurity, protectBrowserWrites } = require('./middleware/browserSecurity');
+const { observeApi } = require('./middleware/performanceMetrics');
 
 const authRoutes = require('./routes/authRoutes');
 const productRoutes = require('./routes/productRoutes');
@@ -27,6 +28,7 @@ if (process.env.CLIENT_URL) {
 }
 app.disable('x-powered-by');
 app.use(browserSecurity);
+app.use('/api', observeApi);
 
 // Razorpay signs the exact raw bytes. Register this route before JSON parsing.
 app.post('/api/orders/webhook', express.raw({ type: 'application/json', limit: '256kb' }), orderController.paymentWebhook);
@@ -40,9 +42,10 @@ app.use(express.urlencoded({ extended: true }));
 
 const uploadDir = process.env.UPLOAD_DIR || path.resolve(__dirname, '../../uploads/products');
 const clientDist = path.resolve(__dirname, '../../client/dist');
-app.use('/products', express.static(uploadDir, { fallthrough: true }));
+app.use('/products', express.static(uploadDir, { fallthrough: true, maxAge: '5m' }));
+app.use('/assets', express.static(path.join(clientDist, 'assets'), { fallthrough: true, maxAge: '1y', immutable: true }));
 app.use(express.static(clientDist, { fallthrough: true }));
-app.use(express.static(path.resolve(__dirname, '../../client/public'), { fallthrough: true }));
+app.use(express.static(path.resolve(__dirname, '../../client/public'), { fallthrough: true, maxAge: '5m' }));
 
 // Health check
 app.get('/api/health', async (req, res) => {

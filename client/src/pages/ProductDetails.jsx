@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import api from '../services/api';
 import { formatMoney } from '../utils/money';
 import { companyName } from '../utils/branding';
+import { getOnSiteSetupMessage, getProductDelivery } from '../utils/productDelivery';
 import { useCart } from '../context/CartContext';
 import {
   ShoppingCart, ShieldCheck, Check, Truck,
@@ -133,6 +134,8 @@ const ProductDetails = () => {
     ? Object.entries(product.specs).filter(([, val]) => val !== null && val !== undefined && String(val).trim() !== '')
     : [];
   const highlights = buildQuickHighlights(product);
+  const delivery = getProductDelivery(product);
+  const setupMessage = getOnSiteSetupMessage(product);
 
   const handleAddToCart = async () => {
     if (cartStatus !== 'idle' || product.inStock === false) return;
@@ -386,10 +389,13 @@ const ProductDetails = () => {
                 <ShieldCheck className="w-4 h-4 text-brand-700" />
                 <span>{manufacturer.warranty || '1 Year Warranty'}</span>
               </div>
-              <div className="flex items-center gap-1.5">
-                <Truck className="w-4 h-4 text-brand-700" />
-                <span>Free Pan-India Courier Delivery</span>
-              </div>
+              {delivery !== 'on-site-setup' && (
+                <Link to="/shipping" className="flex items-center gap-1.5 hover:underline">
+                  <Truck className="w-4 h-4 shrink-0 text-brand-700" />
+                  <span>{delivery === 'free-shipping' ? 'Free shipping' : 'Shipping details'}</span>
+                </Link>
+              )}
+              {setupMessage && <p className="leading-relaxed">{setupMessage}</p>}
             </div>
 
             {/* Product Query / Team Callback Card */}
