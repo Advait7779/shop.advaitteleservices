@@ -192,7 +192,10 @@
     ],
     "primaryImage": "/products/magnetic-tracker-current.png",
     "galleryImages": [
-      "/products/magnetic-tracker.jpg"
+      "/products/magnetic-tracker-current.png",
+      "/products/magnetic-tracker-box.jpg",
+      "/products/magnetic-tracker-features.jpg",
+      "/products/magnetic-tracker-tracking.jpg"
     ],
     "description": "Zero installation time and zero vehicle wire cuts. Built around industrial dual neodymium magnets and a sealed IP65 shell, the Advait Magnetic Tracker snaps securely inside underbody frames, trailer axles, shipping containers, rental cars, or equipment trunks in seconds—running up to 30 days per USB charge with an optical anti-removal light sensor that pings your phone immediately if anyone lifts the unit.",
     "features": [
@@ -248,7 +251,10 @@
     ],
     "primaryImage": "/products/magnetic-tracker-voice-current.png",
     "galleryImages": [
-      "/products/magnetic-tracker-voice.jpg"
+      "/products/magnetic-tracker-voice-current.png",
+      "/products/magnetic-tracker-voice-box.jpg",
+      "/products/magnetic-tracker-voice-features.jpg",
+      "/products/magnetic-tracker-voice-tracking.jpg"
     ],
     "description": "Advait's flagship wireless tracker combining a massive 10,000mAh rechargeable battery (up to 60 days standby), extra-strong rare-earth magnetic chassis grip, and a sensitive silicon-MEMS microphone. Listen to ambient cabin/cargo audio silently by calling the authorized SIM or trigger instant voice-activated snippets in the Advait app without touching any vehicle harness.",
     "features": [
@@ -365,6 +371,7 @@
     "galleryImages": [
       "/products/v5-device-current.png",
       "/products/v5-device-box.jpg",
+      "/products/v5-device-features.jpg",
       "/products/v5-device-tracking.jpg"
     ],
     "description": "Built for demanding daily fleet operations and intercity logistics, the Advait V5 Device combines a high-gain GNSS ceramic antenna with reliable ACC ignition sensing, remote engine immobilization, SOS driver emergency panic switch support, and rugged 9V–36V power protection—backed by a full 1-year replacement guarantee.",
@@ -421,7 +428,9 @@
     ],
     "primaryImage": "/products/simple-dashcam.jpg",
     "galleryImages": [
-      "/products/simple-dashcam.jpg"
+      "/products/simple-dashcam.jpg",
+      "/products/simple-dashcam-box.jpg",
+      "/products/simple-dashcam-features.jpg"
     ],
     "description": "Built on the same rugged heat-vented windshield housing for car owners, taxis, school vans, and commercial fleets who want clear, dependable continuous video evidence without AI alerts, cloud charges, or monthly SIM recharges. Mounted discreetly behind the rearview mirror with a lockable 3M slide bracket, the Simple Dashcam (Without AI) records crisp 1080p Full HD wide-angle footage onto a MicroSD card protected inside a dual-screw tamper-resistant side bay, auto-starts with your ignition, and lets you view or download clips directly on your smartphone via its built-in Wi-Fi hotspot.",
     "features": [
