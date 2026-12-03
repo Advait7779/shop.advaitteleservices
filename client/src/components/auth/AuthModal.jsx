@@ -122,29 +122,29 @@ export default function AuthModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#172536]/60 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#172536]/60 p-3 backdrop-blur-sm sm:p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) closeAuthModal();
       }}
     >
-      <div role="dialog" aria-modal="true" aria-labelledby="customer-auth-title" className="my-auto flex max-h-[92vh] w-full max-w-xs flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl sm:max-w-sm">
-        <div className="flex shrink-0 items-center justify-between bg-gradient-to-r from-[#172536] via-[#293d54] to-[#385775] px-4 py-3.5 text-white">
-          <div className="flex items-center gap-2.5">
-            <img src="/logo.png" alt="" className="h-8 w-8 rounded-lg bg-white object-contain p-0.5" />
+      <div role="dialog" aria-modal="true" aria-labelledby="customer-auth-title" className="my-auto flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl">
+        <div className="flex shrink-0 items-center justify-between bg-gradient-to-r from-[#172536] via-[#293d54] to-[#385775] px-5 py-5 text-white">
+          <div className="flex items-center gap-3">
+            <img src="/logo.png" alt="" className="h-9 w-9 rounded-lg bg-white object-contain p-0.5" />
             <div>
-              <h2 id="customer-auth-title" className="text-base font-bold leading-tight">{step === 'NAME' ? 'Create your account' : 'Continue with mobile'}</h2>
-              <p className="text-[11px] text-brand-200">{step === 'NAME' ? 'One last detail before you continue' : 'Sign in or create an account with one code'}</p>
+              <h2 id="customer-auth-title" className="text-lg font-bold">{step === 'NAME' ? 'Create your account' : 'Continue with mobile'}</h2>
+              <p className="text-xs text-brand-200">{step === 'NAME' ? 'One last detail before you continue' : 'Sign in or create an account with one code'}</p>
             </div>
           </div>
-          <button type="button" onClick={closeAuthModal} aria-label="Close" className="rounded-full p-1 text-white/80 hover:bg-white/10 hover:text-white"><X className="h-4 w-4" /></button>
+          <button type="button" onClick={closeAuthModal} aria-label="Close" className="rounded-full p-1 text-white/80 hover:bg-white/10 hover:text-white"><X className="h-5 w-5" /></button>
         </div>
-        <div className="overflow-y-auto p-4 sm:p-5">
-          {error && <p role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 p-2.5 text-xs text-red-700">{error}</p>}
+        <div className="overflow-y-auto p-5 sm:p-6">
+          {error && <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
           {step === 'PHONE' && (
-            <form onSubmit={sendOtp} className="space-y-3.5">
-              <p className="text-xs text-gray-600">Enter your mobile number. We’ll send you a one-time code.</p>
-              <div className="space-y-1.5">
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-gray-700" htmlFor="auth-mobile">Indian mobile number</label>
+            <form onSubmit={sendOtp} className="space-y-5">
+              <p className="text-sm text-gray-600">Enter your mobile number. We’ll send you a one-time code.</p>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700" htmlFor="auth-mobile">Indian mobile number</label>
+              <div className="-mt-4">
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-gray-500" aria-hidden="true">+91</span>
                   <input
@@ -159,42 +159,36 @@ export default function AuthModal() {
                     value={mobile}
                     onChange={(event) => { setMobile(event.target.value); setError(''); }}
                     disabled={loading}
-                    className="w-full rounded-lg border border-gray-300 bg-brand-50/50 py-2 pl-12 pr-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
+                    className="w-full rounded-lg border border-gray-300 bg-brand-50/50 py-2.5 pl-12 pr-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                   />
                 </div>
                 {invalidMobileInput && (
-                  <p id="auth-mobile-hint" className="text-xs text-red-700">
+                  <p id="auth-mobile-hint" className="mt-2 text-xs text-red-700">
                     {mobileHint}
                   </p>
                 )}
               </div>
-              <button type="submit" disabled={loading || !validMobile} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#385775] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#293d54] disabled:opacity-50">{loading ? <><RefreshCw className="h-4 w-4 animate-spin" />Sending code…</> : <>Get OTP <ArrowRight className="h-4 w-4" /></>}</button>
-              <p className="text-center text-[11px] text-gray-500">New customers can create an account after verification.</p>
+              <button type="submit" disabled={loading || !validMobile} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#385775] px-4 py-3 font-semibold text-white hover:bg-[#293d54] disabled:opacity-50">{loading ? <><RefreshCw className="h-4 w-4 animate-spin" />Sending code…</> : <>Get OTP <ArrowRight className="h-4 w-4" /></>}</button>
+              <p className="text-center text-xs text-gray-500">New customers can create an account after verification.</p>
             </form>
           )}
           {step === 'OTP' && (
-            <form onSubmit={verifyOtp} className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-gray-600">
-                <span>Code sent to <strong className="text-gray-900">+91 {mobile}</strong></span>
-                <button type="button" onClick={() => { setStep('PHONE'); setOtp(''); setError(''); }} className="font-semibold text-[#385775] hover:underline">Change</button>
-              </div>
-              {devOtp && <p className="rounded-lg bg-brand-50 px-2.5 py-1.5 text-center text-[11px] text-brand-800">Local test code: {devOtp}</p>}
-              <div className="space-y-1">
-                <label htmlFor="auth-otp" className="block text-[11px] font-semibold uppercase tracking-wider text-gray-700">Verification code</label>
-                <input id="auth-otp" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength="6" autoFocus required value={otp} onChange={(event) => { setOtp(event.target.value.replace(/\D/g, '')); setError(''); }} className="w-full rounded-lg border border-gray-300 bg-brand-50/50 py-2 text-center text-lg font-bold tracking-[0.35em] focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30" />
-              </div>
-              <button type="submit" disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#385775] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#293d54] disabled:opacity-50">{loading ? 'Verifying…' : 'Verify & continue'}</button>
-              <div className="text-center text-[11px] text-gray-600">{resendTimer > 0 ? `Resend code in ${resendTimer}s` : <button type="button" onClick={sendOtp} disabled={loading} className="font-semibold text-[#385775] hover:underline disabled:opacity-50">Resend code</button>}</div>
+            <form onSubmit={verifyOtp} className="space-y-4">
+              <p className="text-sm text-gray-600">Enter the 6-digit code sent to <strong>+91 {mobile}</strong>.</p>
+              <button type="button" onClick={() => { setStep('PHONE'); setOtp(''); setError(''); }} className="text-xs font-semibold text-[#385775] hover:underline">Change mobile number</button>
+              {devOtp && <p className="rounded-lg bg-brand-50 p-2 text-center text-xs text-brand-800">Local test code: {devOtp}</p>}
+              <label htmlFor="auth-otp" className="block text-xs font-semibold uppercase tracking-wider text-gray-700">Verification code</label>
+              <input id="auth-otp" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength="6" autoFocus required value={otp} onChange={(event) => { setOtp(event.target.value.replace(/\D/g, '')); setError(''); }} className="w-full rounded-xl border border-gray-300 bg-brand-50/50 py-3 text-center text-2xl font-bold tracking-[0.4em] focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30" />
+              <button type="submit" disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#385775] px-4 py-3 font-semibold text-white hover:bg-[#293d54] disabled:opacity-50">{loading ? 'Verifying…' : 'Verify & continue'}</button>
+              <div className="text-center text-xs text-gray-600">{resendTimer > 0 ? `Resend code in ${resendTimer}s` : <button type="button" onClick={sendOtp} disabled={loading} className="font-semibold text-[#385775] hover:underline disabled:opacity-50">Resend code</button>}</div>
             </form>
           )}
           {step === 'NAME' && (
-            <form onSubmit={createAccount} className="space-y-3.5">
-              <p className="text-xs text-gray-600">Your number is verified. Add your name to create your account. You can enter a delivery address when you check out.</p>
-              <div className="space-y-1.5">
-                <label htmlFor="auth-name" className="block text-[11px] font-semibold uppercase tracking-wider text-gray-700">Full name</label>
-                <input id="auth-name" type="text" autoComplete="name" maxLength="100" autoFocus required value={name} onChange={(event) => { setName(event.target.value); setError(''); }} className="w-full rounded-lg border border-gray-300 bg-brand-50/50 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30" />
-              </div>
-              <button type="submit" disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#385775] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#293d54] disabled:opacity-50">{loading ? 'Creating account…' : <>Create account <ArrowRight className="h-4 w-4" /></>}</button>
+            <form onSubmit={createAccount} className="space-y-5">
+              <p className="text-sm text-gray-600">Your number is verified. Add your name to create your account. You can enter a delivery address when you check out.</p>
+              <label htmlFor="auth-name" className="block text-xs font-semibold uppercase tracking-wider text-gray-700">Full name</label>
+              <input id="auth-name" type="text" autoComplete="name" maxLength="100" autoFocus required value={name} onChange={(event) => { setName(event.target.value); setError(''); }} className="-mt-4 w-full rounded-lg border border-gray-300 bg-brand-50/50 px-3 py-2.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30" />
+              <button type="submit" disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#385775] px-4 py-3 font-semibold text-white hover:bg-[#293d54] disabled:opacity-50">{loading ? 'Creating account…' : <>Create account <ArrowRight className="h-4 w-4" /></>}</button>
             </form>
           )}
         </div>
