@@ -252,17 +252,15 @@ const ProductDetails = () => {
   );
 
   return (
-    <div className="min-w-0 space-y-5 lg:space-y-12 pb-20">
-      {/* Slim breadcrumb bar */}
-      <div className="bg-[#293d54] pb-4 pt-20 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-2 text-xs font-medium">
-          <Link to="/" className="text-brand-400 hover:text-white transition-colors duration-200">Home</Link>
-          <span className="text-brand-700">&gt;</span>
-          <Link to="/shop" className="text-brand-400 hover:text-white transition-colors duration-200">Shop</Link>
-          <span className="text-brand-700">&gt;</span>
-          <span className="text-white font-semibold truncate max-w-[240px]">{product.title}</span>
-        </div>
-      </div>
+    <div className="min-w-0 space-y-4 lg:space-y-6 pb-20">
+      {/* Slim breadcrumb bar on page */}
+      <nav aria-label="Breadcrumb" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 flex items-center gap-2 text-xs font-medium">
+        <Link to="/" className="text-[#607f9b] hover:text-[#293d54] transition-colors duration-200">Home</Link>
+        <span className="text-gray-400" aria-hidden="true">&gt;</span>
+        <Link to="/shop" className="text-[#607f9b] hover:text-[#293d54] transition-colors duration-200">Shop</Link>
+        <span className="text-gray-400" aria-hidden="true">&gt;</span>
+        <span className="text-[#172536] font-semibold truncate max-w-[240px]">{product.title}</span>
+      </nav>
 
       {/* ========== MAIN PRODUCT LAYOUT ========== */}
       <section className="max-w-7xl min-w-0 mx-auto px-4 sm:px-6 lg:px-8">
