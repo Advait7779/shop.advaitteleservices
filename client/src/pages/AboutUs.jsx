@@ -83,7 +83,7 @@ const AboutUs = () => {
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] lg:grid-cols-12 gap-12 items-center">
           
           <div className="min-w-0 lg:col-span-7 space-y-5 reveal-left">
-            <div className="inline-block px-3 py-1 bg-brand-100 text-[#385775] text-xs font-bold uppercase tracking-wider rounded-full">
+            <div className="inline-block px-3 py-1 bg-brand-100 text-[#385775] text-xs font-bold uppercase tracking-wider rounded-sm">
               ABOUT OUR COMPANY
             </div>
 
@@ -122,7 +122,7 @@ const AboutUs = () => {
 
           {/* Right Brand Badge / Visual */}
           <div className="min-w-0 lg:col-span-5 flex justify-center reveal-right">
-            <div className="min-w-0 bg-gradient-to-br from-brand-50 to-white p-6 sm:p-8 rounded-3xl border border-brand-200 shadow-md text-center space-y-6 max-w-md w-full card-hover">
+            <div className="min-w-0 bg-white p-6 sm:p-8 rounded-3xl border border-brand-200 shadow-md text-center space-y-6 max-w-md w-full card-hover">
               <img
                 src="/logo.png"
                 alt="Advait Teleservices Logo"
@@ -202,7 +202,7 @@ const AboutUs = () => {
       {/* Interactive Features Showcase */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
         <div className="text-center max-w-xl mx-auto mb-10">
-          <span className="text-xs font-bold text-[#385775] uppercase tracking-widest bg-brand-100 px-3 py-1 rounded-full">
+          <span className="text-xs font-bold text-[#385775] uppercase tracking-widest bg-brand-100 px-3 py-1 rounded-sm">
             OUR FEATURES
           </span>
           <h3 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-3">

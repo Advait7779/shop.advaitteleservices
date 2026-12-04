@@ -95,7 +95,7 @@ const AdminLayout = () => {
 
       {/* ================= SIDEBAR ================= */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 h-dvh overflow-y-auto w-[min(17.5rem,100vw)] lg:w-60 xl:w-64 shrink-0 bg-gradient-to-b from-[#172536] via-[#20344a] to-[#293d54] text-white flex flex-col justify-between border-r border-brand-900/60 shadow-2xl transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 h-dvh overflow-y-auto w-[min(17.5rem,100vw)] lg:w-60 xl:w-64 shrink-0 bg-[#293d54] text-white flex flex-col justify-between border-r border-brand-900/60 shadow-2xl transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >

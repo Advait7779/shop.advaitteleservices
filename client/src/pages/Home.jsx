@@ -39,7 +39,11 @@ const Home = () => {
               <h1 id="tracking-hero-title">Live tracking.<br /><span>Made simple.</span></h1>
               <p className="tracking-hero__description">Follow every vehicle in real time.</p>
               <div className="tracking-hero__actions">
-                <Link to="/shop?category=gps" className="tracking-hero__primary"><span>Explore GPS trackers</span></Link>
+                <Link to="/shop?category=gps" className="tracking-hero__primary">
+                  <span className="tracking-hero__beacon" aria-hidden="true" />
+                  <span>Explore GPS trackers</span>
+                  <ArrowRight className="tracking-hero__arrow w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
               </div>
             </div>
           </section>

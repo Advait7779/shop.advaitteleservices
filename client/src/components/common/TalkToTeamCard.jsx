@@ -42,7 +42,7 @@ const TalkToTeamCard = ({
     } catch (err) {
       setError(
         err.response?.data?.message ||
-          'Could not submit right now. Please try again or call 082829 82829.'
+          'Could not submit right now. Please try again or call +91 82829 82829.'
       );
     } finally {
       setSubmitting(false);
@@ -104,11 +104,11 @@ const TalkToTeamCard = ({
                   </p>
                   <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#52677c]">
                     <a
-                      href="tel:08282982829"
+                      href="tel:+918282982829"
                       className="inline-flex items-center gap-1 font-semibold text-[#385775] hover:underline"
                     >
                       <PhoneCall className="h-3 w-3" />
-                      Call 082829 82829
+                      Call +91 82829 82829
                     </a>
                     <button
                       type="button"
@@ -124,7 +124,7 @@ const TalkToTeamCard = ({
           ) : (
             <form onSubmit={handleSubmit} className="space-y-1.5" noValidate>
               <div
-                className={`flex items-center rounded-full border border-[#c8d7e6] bg-white p-1 shadow-xs transition-all focus-within:border-[#385775] focus-within:ring-2 focus-within:ring-[#385775]/15 ${
+                className={`flex items-center rounded-md border border-[#c8d7e6] bg-white p-1 shadow-xs transition-all focus-within:border-[#385775] focus-within:ring-2 focus-within:ring-[#385775]/15 ${
                   isCompact ? 'w-full' : 'mx-auto max-w-md md:mx-0'
                 }`}
               >
@@ -148,7 +148,7 @@ const TalkToTeamCard = ({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="shrink-0 whitespace-nowrap rounded-full bg-[#293d54] hover:bg-[#172536] disabled:opacity-60 px-3.5 sm:px-4 py-2 text-xs font-bold text-white transition-colors cursor-pointer"
+                  className="shrink-0 whitespace-nowrap rounded-sm bg-[#293d54] hover:bg-[#172536] disabled:opacity-60 px-3.5 sm:px-4 py-2 text-xs font-bold text-white transition-colors cursor-pointer"
                 >
                   {submitting ? 'Sending...' : 'Talk with our team'}
                 </button>

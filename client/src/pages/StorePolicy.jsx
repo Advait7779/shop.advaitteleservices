@@ -48,7 +48,7 @@ export default function StorePolicy({ type }) {
           <h2 className="font-bold">Contact our team</h2>
           <p className="mt-1.5 text-sm leading-relaxed text-gray-700">
             <a href="mailto:sales@advaitteleservices.com" className="break-all underline">sales@advaitteleservices.com</a>
-            {' or '}<a href="tel:08282982829" className="whitespace-nowrap underline">082829 82829</a>
+            {' or '}<a href="tel:+918282982829" className="whitespace-nowrap underline">+91 82829 82829</a>
           </p>
           <Link to="/account" className="mt-3 inline-block text-sm font-semibold text-brand-700 underline">My Orders</Link>
         </section>

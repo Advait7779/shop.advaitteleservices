@@ -249,7 +249,7 @@ const Cart = () => {
     <div className="space-y-10 pb-20">
       
       {/* Page Header */}
-      <section className="bg-gradient-to-r from-[#172536] via-[#293d54] to-[#385775] pb-12 pt-20 text-white">
+      <section className="bg-[#293d54] pb-12 pt-20 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center reveal">
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Shopping Cart</h1>
           <p className="text-xs text-brand-300 mt-2">
@@ -488,7 +488,7 @@ const Cart = () => {
 
             {/* Right Column: Order Summary & Razorpay Trigger */}
             <section aria-labelledby="cart-payment-summary" className="min-w-0 overflow-hidden rounded-2xl border border-brand-200 bg-white shadow-sm lg:col-span-4 lg:self-start">
-              <div className="bg-linear-to-br from-[#172536] to-[#355571] px-5 py-5 text-white sm:px-6">
+              <div className="bg-[#293d54] px-5 py-5 text-white sm:px-6">
                 <h3 id="cart-payment-summary" className="text-base font-bold">Payment summary</h3>
                 <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-white/20 pt-4">
                   <span className="text-sm font-medium text-slate-200">Product total</span>

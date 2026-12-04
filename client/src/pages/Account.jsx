@@ -141,7 +141,7 @@ export default function Account() {
                     <p className="text-sm font-bold">{order.orderNumber}</p>
                     <p className="mt-1 text-xs text-gray-500">{new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                   </div>
-                  <span className={`rounded-full px-3 py-1 text-[11px] font-bold ${statusClass(order.status)}`}>{order.status.replaceAll('_', ' ')}</span>
+                  <span className={`rounded-sm px-3 py-1 text-[11px] font-bold ${statusClass(order.status)}`}>{order.status.replaceAll('_', ' ')}</span>
                 </div>
                 <p className="mt-3 text-xs text-gray-600">{order.items.map((item) => `${item.productTitle} × ${item.quantity}`).join(', ')}</p>
                 {order.trackingNumber && <p className="mt-2 text-xs text-gray-600">{order.courierName || 'Courier'}: {order.trackingNumber}</p>}

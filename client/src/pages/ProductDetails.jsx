@@ -209,7 +209,7 @@ const ProductDetails = () => {
   );
 
   const quantityStepper = (
-    <div className="flex shrink-0 items-center border border-gray-300 rounded-xl overflow-hidden bg-white h-[34px] sm:h-auto">
+    <div className="flex w-fit shrink-0 items-center border border-gray-300 rounded-xl overflow-hidden bg-white h-[34px] sm:h-auto">
       <button
         type="button"
         onClick={() => setQuantity((q) => Math.max(1, q - 1))}
@@ -254,7 +254,7 @@ const ProductDetails = () => {
   return (
     <div className="min-w-0 space-y-5 lg:space-y-12 pb-20">
       {/* Slim breadcrumb bar */}
-      <div className="bg-gradient-to-r from-[#172536] via-[#293d54] to-[#385775] pb-4 pt-20 text-white">
+      <div className="bg-[#293d54] pb-4 pt-20 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-2 text-xs font-medium">
           <Link to="/" className="text-brand-400 hover:text-white transition-colors duration-200">Home</Link>
           <span className="text-brand-700">&gt;</span>
@@ -335,10 +335,10 @@ const ProductDetails = () => {
             {/* Status & Rating Header */}
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[11px] font-bold text-brand-800 bg-brand-100 px-2.5 py-0.5 rounded-full">
+                <span className="text-[11px] font-bold text-brand-800 bg-brand-100 px-2.5 py-0.5 rounded-sm">
                   {productBadge}
                 </span>
-                <span className="text-[11px] font-bold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                <span className="text-[11px] font-bold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-sm flex items-center gap-1">
                   <Check className="w-3 h-3" /> In Stock &amp; Ready to Dispatch
                 </span>
               </div>
@@ -346,7 +346,7 @@ const ProductDetails = () => {
               {Number(product.rating) > 0 && (
                 <a
                   href="#reviews"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-bold text-gray-800 hover:border-[#385775] transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-sm border border-gray-200 bg-white px-3 py-1 text-xs font-bold text-gray-800 hover:border-[#385775] transition-colors"
                 >
                   <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                   <span>{Number(product.rating).toFixed(1)}</span>
@@ -375,7 +375,7 @@ const ProductDetails = () => {
               {product.originalPrice > product.sellingPrice && (
                 <>
                   <span className="text-sm text-gray-400 line-through">₹{formatMoney(product.originalPrice)}/-</span>
-                  <span className="px-2 py-0.5 rounded-full bg-[#385775] text-white text-[11px] font-bold">{product.discountPercent}% OFF</span>
+                  <span className="px-2 py-0.5 rounded-sm bg-[#385775] text-white text-[11px] font-bold">{product.discountPercent}% OFF</span>
                 </>
               )}
               <span className="text-[11px] font-medium text-gray-500 ml-auto">
@@ -404,16 +404,19 @@ const ProductDetails = () => {
             {/* Plan + Quantity + Add to Cart */}
             {sideBySidePlanAndQty ? (
               <div className="space-y-4">
-                <div className="flex flex-wrap items-start gap-3 sm:flex-col sm:items-stretch sm:gap-4">
+                <div className="flex flex-wrap items-start gap-3 sm:block">
                   <div className="min-w-0 flex-1 sm:flex-none">{planSelector}</div>
-                  <div className="shrink-0">
-                    <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2 sm:hidden">
+                  <div className="shrink-0 sm:hidden">
+                    <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">
                       Qty:
                     </label>
                     {quantityStepper}
                   </div>
                 </div>
-                {renderAddToCartButton('sm:w-72')}
+                <div className="flex flex-row items-center gap-3 sm:gap-4">
+                  <div className="hidden sm:block shrink-0">{quantityStepper}</div>
+                  <div className="min-w-0 flex-1">{renderAddToCartButton('sm:w-1/2 sm:min-w-fit')}</div>
+                </div>
               </div>
             ) : (
               <>
@@ -528,7 +531,7 @@ const ProductDetails = () => {
               <p><strong>Brand:</strong> {manufacturer.brand || companyName}</p>
               <p><strong>Country of Origin:</strong> {manufacturer.countryOfOrigin || 'India'}</p>
               <p><strong>Warranty:</strong> {manufacturer.warranty || '1 Year Full Replacement Guarantee'}</p>
-              <p><strong>Support Helpline:</strong> {manufacturer.supportContact || '082829 82829 / sales@advaitteleservices.com'}</p>
+              <p><strong>Support Helpline:</strong> {(manufacturer.supportContact || '+91 82829 82829 / sales@advaitteleservices.com').replace(/^0?82829\s*82829/, '+91 82829 82829')}</p>
               <p><strong>Head Office:</strong> Office No.522, 5th Floor, Amanora Chambers, Amanora Town Centre East Block, Pune 411028</p>
             </div>
           )}

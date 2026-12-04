@@ -2,6 +2,15 @@
 
 @theme {
   --font-sans: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --radius-2xs: 1px;
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 5px;
+  --radius-xl: 6px;
+  --radius-2xl: 6px;
+  --radius-3xl: 8px;
+  --radius-4xl: 8px;
   
   /* Premium blue-grey palette shared by store and admin */
   --color-brand-50: #f5f8fb;
@@ -23,6 +32,10 @@
   }
 }
 
+.rounded {
+  border-radius: 3px;
+}
+
 @media (max-width: 1023px) {
   .admin-responsive-table,
   .admin-responsive-table tbody,
@@ -42,7 +55,7 @@
   .admin-responsive-table tbody tr {
     overflow: hidden;
     border: 1px solid #dce5ee;
-    border-radius: 12px;
+    border-radius: 5px;
     background: #fff;
   }
   .admin-responsive-table tbody td[data-label] {
@@ -81,17 +94,16 @@
   overflow: hidden;
   background: #fff;
   border: 1px solid #d7e2ec;
-  border-radius: 16px;
+  border-radius: 6px;
   display: flex;
   flex-direction: column;
   box-shadow: 0 10px 24px -18px rgba(23, 37, 54, .26);
-  transition: border-color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+  transition: border-color 220ms ease, box-shadow 220ms ease;
 }
 
 .product-editorial:hover {
-  border-color: #9cb3c9;
-  box-shadow: 0 18px 34px -18px rgba(23, 37, 54, .28);
-  transform: translateY(-2px);
+  border-color: #607f9b;
+  box-shadow: 0 0 0 1px rgba(56, 87, 117, 0.25), 0 0 18px -2px rgba(96, 127, 155, 0.35), 0 12px 24px -18px rgba(23, 37, 54, .26);
 }
 
 .product-editorial__image-panel {
@@ -124,7 +136,7 @@
 .product-editorial__discount {
   flex: none;
   padding: 3px 7px;
-  border-radius: 999px;
+  border-radius: 3px;
   background: #293d54;
   color: #fff;
   font-size: 9px;
@@ -158,7 +170,7 @@
   transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.product-editorial:hover .product-editorial__image-link img { transform: scale(1.025); }
+.product-editorial:hover .product-editorial__image-link img { transform: scale(1.04); }
 
 .product-editorial__details {
   display: flex;
@@ -261,7 +273,7 @@
   color: #385775;
   background: #edf3f8;
   padding: 3px 6px;
-  border-radius: 5px;
+  border-radius: 3px;
   white-space: nowrap;
 }
 
@@ -274,8 +286,8 @@
   min-height: 36px;
   margin-top: 9px;
   border: 1px solid #293d54;
-  border-radius: 9px;
-  background: linear-gradient(110deg, #293d54, #385775);
+  border-radius: 4px;
+  background: #293d54;
   color: #ffffff;
   font-size: 12px;
   font-weight: 700;
@@ -502,29 +514,14 @@
   gap: 10px;
 }
 
-@keyframes heroBtnFloat {
-  0%, 100% {
-    transform: translateY(0);
-    box-shadow: 0 7px 18px -4px rgba(37, 130, 191, 0.45), 0 0 14px -2px rgba(96, 189, 255, 0.35);
-  }
-  50% {
-    transform: translateY(-2.5px);
-    box-shadow: 0 12px 26px -3px rgba(37, 130, 191, 0.65), 0 0 22px 0 rgba(125, 211, 252, 0.55);
-  }
-}
-
-@keyframes heroBtnOrbitSpin {
-  to {
-    transform: translate(-50%, -50%) rotate(360deg);
-  }
-}
-
-@keyframes heroBtnSheenSweep {
+@keyframes heroBeaconPulse {
   0% {
-    background-position: 220% 0, 0 0;
+    transform: scale(1);
+    opacity: 0.75;
   }
-  55%, 100% {
-    background-position: -140% 0, 0 0;
+  70%, 100% {
+    transform: scale(2.4);
+    opacity: 0;
   }
 }
 
@@ -537,81 +534,75 @@
   justify-content: center;
   gap: 8px;
   min-height: 38px;
-  padding: 8px 15px;
-  border: 0;
-  border-radius: 9px;
+  padding: 8px 16px;
+  border: 1.5px solid #293d54;
+  border-radius: 4px;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.01em;
-  background: #1f3347;
+  background: #293d54;
   color: #ffffff;
-  transition: transform 180ms ease, box-shadow 180ms ease;
-  animation: heroBtnFloat 3.4s ease-in-out infinite;
+  box-shadow: 3px 3px 0 #9cb3c9;
+  transition: box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 220ms ease,
+              transform 150ms ease;
 }
 
 .tracking-hero__primary::before {
   content: '';
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 240%;
-  aspect-ratio: 1;
-  z-index: -2;
-  background: conic-gradient(
-    from 0deg,
-    rgba(41, 61, 84, 0.45) 0deg 205deg,
-    rgba(56, 189, 248, 0.9) 270deg,
-    #e0f4ff 315deg,
-    rgba(56, 189, 248, 0.85) 345deg,
-    rgba(41, 61, 84, 0.45) 360deg
-  );
-  transform: translate(-50%, -50%) rotate(0deg);
-  animation: heroBtnOrbitSpin 3.2s linear infinite;
-}
-
-.tracking-hero__primary::after {
-  content: '';
-  position: absolute;
-  inset: 1.5px;
+  inset: 0;
   z-index: -1;
-  border-radius: 7.5px;
-  background-color: #263d54;
-  background-image:
-    linear-gradient(
-      110deg,
-      transparent 34%,
-      rgba(125, 211, 252, 0.24) 47%,
-      rgba(255, 255, 255, 0.34) 50%,
-      rgba(125, 211, 252, 0.24) 53%,
-      transparent 66%
-    ),
-    linear-gradient(135deg, #23394f 0%, #304e6d 52%, #1d3044 100%);
-  background-size: 230% 100%, 100% 100%;
-  background-repeat: no-repeat;
-  animation: heroBtnSheenSweep 4.2s ease-in-out infinite;
+  background: #172536;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.tracking-hero__primary > span {
+.tracking-hero__primary > span,
+.tracking-hero__primary > svg {
   position: relative;
   z-index: 1;
 }
 
-.tracking-hero__primary:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 14px 30px -3px rgba(37, 130, 191, 0.72), 0 0 24px 1px rgba(125, 211, 252, 0.62);
+.tracking-hero__beacon {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffffff;
+  flex-shrink: 0;
 }
 
-.tracking-hero__primary:hover::after {
-  background-image:
-    linear-gradient(
-      110deg,
-      transparent 34%,
-      rgba(125, 211, 252, 0.34) 47%,
-      rgba(255, 255, 255, 0.44) 50%,
-      rgba(125, 211, 252, 0.34) 53%,
-      transparent 66%
-    ),
-    linear-gradient(135deg, #1b2d3f 0%, #29435d 52%, #162536 100%);
+.tracking-hero__beacon::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  animation: heroBeaconPulse 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.tracking-hero__arrow {
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tracking-hero__primary:hover {
+  border-color: #172536;
+  box-shadow: 4px 4px 0 #607f9b;
+}
+
+.tracking-hero__primary:hover::before {
+  transform: scaleX(1);
+}
+
+.tracking-hero__primary:hover .tracking-hero__arrow {
+  transform: translateX(3px);
+}
+
+.tracking-hero__primary:active {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 #607f9b;
 }
 
 .tracking-hero__primary:focus-visible { outline: 3px solid #5c9dbe; outline-offset: 3px; }
@@ -823,22 +814,21 @@
 }
 .carousel-dot-active {
   width: 28px;
-  border-radius: 9999px;
+  border-radius: 3px;
 }
 
 /* ========================================
    HOVER & INTERACTION ANIMATIONS
    ======================================== */
 
-/* Premium card hover with lift + glow */
+/* Card hover with border glow (no lift) */
 .card-hover {
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+  transition: box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
               border-color 0.35s ease;
 }
 .card-hover:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 20px 40px -12px rgba(56, 87, 117, 0.15), 0 0 0 1px rgba(56, 87, 117, 0.08);
+  border-color: #607f9b;
+  box-shadow: 0 0 0 1px rgba(56, 87, 117, 0.22), 0 0 18px -2px rgba(96, 127, 155, 0.28);
 }
 
 /* Image zoom on card hover */
@@ -946,7 +936,7 @@
    ======================================== */
 ::-webkit-scrollbar { width: 7px; height: 7px; }
 ::-webkit-scrollbar-track { background: #f5f8fb; }
-::-webkit-scrollbar-thumb { background: #9cb3c9; border-radius: 4px; }
+::-webkit-scrollbar-thumb { background: #9cb3c9; border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: #607f9b; }
 
 /* Smooth scroll globally */

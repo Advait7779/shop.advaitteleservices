@@ -120,10 +120,10 @@ const OrderSuccess = () => {
     <div className="mx-auto max-w-3xl space-y-8 px-4 pb-16 pt-24 reveal sm:px-6">
       {/* Success Banner */}
       <div className="bg-white p-5 sm:p-8 rounded-3xl border border-gray-200/80 shadow-sm text-center space-y-3">
-        <div className="w-16 h-16 bg-brand-100 text-[#385775] rounded-full flex items-center justify-center mx-auto shadow-xs">
+        <div className="w-16 h-16 bg-brand-100 text-[#385775] rounded-md flex items-center justify-center mx-auto shadow-xs">
           <CheckCircle2 className="w-9 h-9" />
         </div>
-        <span className="text-xs font-bold text-brand-700 bg-brand-100/70 px-3 py-1 rounded-full uppercase tracking-wider">
+        <span className="text-xs font-bold text-brand-700 bg-brand-100/70 px-3 py-1 rounded-sm uppercase tracking-wider">
           {paymentConfirmed ? 'Payment Confirmed via Razorpay' : paymentUnderReview ? 'Payment Under Review' : paymentPending ? 'Payment Confirmation Pending' : 'Order Not Completed'}
         </span>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">

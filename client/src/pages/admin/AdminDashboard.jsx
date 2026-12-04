@@ -62,7 +62,7 @@ const AdminDashboard = () => {
     <div className="space-y-6 sm:space-y-8">
       
       {/* Top Banner Header */}
-      <div className="bg-gradient-to-r from-[#172536] via-[#293d54] to-[#385775] text-white rounded-lg p-5 sm:p-7 shadow-xl relative overflow-hidden">
+      <div className="bg-[#293d54] text-white rounded-lg p-5 sm:p-7 shadow-xl relative overflow-hidden">
         <div className="space-y-1.5 relative z-10">
           <span className="text-xs font-bold uppercase tracking-widest text-brand-300 bg-white/10 px-3 py-1 rounded-md border border-white/15">
             Store Command Dashboard

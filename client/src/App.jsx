@@ -10,6 +10,7 @@ import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import AuthModal from './components/auth/AuthModal';
 import Toast from './components/common/Toast';
+import ScrollToTopButton from './components/common/ScrollToTopButton';
 
 // Public Store Pages
 import Home from './pages/Home';
@@ -86,7 +87,7 @@ function AppContent() {
   return (
     <div className="min-h-screen flex flex-col bg-[#f6f8fb] text-[#172536]">
       <Navbar />
-      <main className="flex-1 pt-9 lg:pt-0">
+      <main className="flex-1 pt-[64px] lg:pt-[28px]">
         <div key={location.pathname} className="page-transition">
           <Suspense fallback={<RouteLoading />}><Routes location={location}>
             <Route path="/" element={<Home />} />
@@ -112,18 +113,23 @@ function AppContent() {
 
 function App() {
   const isAdminPath = useLocation().pathname.startsWith('/admin');
-  return isAdminPath ? (
-    <AdminAuthProvider>
-      <AppContent />
-    </AdminAuthProvider>
-  ) : (
-    <CategoryProvider>
-      <AuthProvider>
-        <CartProvider>
+  return (
+    <>
+      {isAdminPath ? (
+        <AdminAuthProvider>
           <AppContent />
-        </CartProvider>
-      </AuthProvider>
-    </CategoryProvider>
+        </AdminAuthProvider>
+      ) : (
+        <CategoryProvider>
+          <AuthProvider>
+            <CartProvider>
+              <AppContent />
+            </CartProvider>
+          </AuthProvider>
+        </CategoryProvider>
+      )}
+      <ScrollToTopButton />
+    </>
   );
 }
 

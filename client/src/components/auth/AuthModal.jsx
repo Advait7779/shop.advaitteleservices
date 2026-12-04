@@ -128,7 +128,7 @@ export default function AuthModal() {
       }}
     >
       <div role="dialog" aria-modal="true" aria-labelledby="customer-auth-title" className="my-auto flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl">
-        <div className="flex shrink-0 items-center justify-between bg-gradient-to-r from-[#172536] via-[#293d54] to-[#385775] px-5 py-5 text-white">
+        <div className="flex shrink-0 items-center justify-between bg-[#293d54] px-5 py-5 text-white">
           <div className="flex items-center gap-3">
             <img src="/logo.png" alt="" className="h-9 w-9 rounded-lg bg-white object-contain p-0.5" />
             <div>
@@ -136,7 +136,7 @@ export default function AuthModal() {
               <p className="text-xs text-brand-200">{step === 'NAME' ? 'One last detail before you continue' : 'Sign in or create an account with one code'}</p>
             </div>
           </div>
-          <button type="button" onClick={closeAuthModal} aria-label="Close" className="rounded-full p-1 text-white/80 hover:bg-white/10 hover:text-white"><X className="h-5 w-5" /></button>
+          <button type="button" onClick={closeAuthModal} aria-label="Close" className="rounded-sm p-1 text-white/80 hover:bg-white/10 hover:text-white"><X className="h-5 w-5" /></button>
         </div>
         <div className="overflow-y-auto p-5 sm:p-6">
           {error && <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}

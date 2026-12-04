@@ -40,7 +40,7 @@ const AdminLogin = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#172536] via-[#293d54] to-[#385775] text-white flex flex-col justify-center items-center px-4 py-6 sm:py-12 relative overflow-hidden font-sans">
+    <div className="min-h-screen bg-[#293d54] text-white flex flex-col justify-center items-center px-4 py-6 sm:py-12 relative overflow-hidden font-sans">
       
       {/* Background ambient lighting */}
       <div className="absolute inset-0 opacity-[0.07] bg-[radial-gradient(#9cb3c9_1px,transparent_1px)] [background-size:24px_24px]"></div>

@@ -10,7 +10,7 @@ import {
 } from '../../data/productCategories';
 import { useProductCategories } from '../../context/CategoryContext';
 import { 
-  ShoppingCart, User, LogOut, ChevronDown, MapPin
+  ShoppingCart, User, LogOut, ChevronDown, MapPin, Phone, Mail
 } from 'lucide-react';
 
 const accountInitials = (fullName) => {
@@ -105,7 +105,43 @@ const Navbar = () => {
 
   return (
     <>
-    <header className={`fixed inset-x-0 top-0 z-40 w-full text-white ${scrolled ? 'shadow-xl' : ''}`}>
+    <header
+      className={`fixed inset-x-0 top-0 z-40 w-full text-white transition-shadow duration-200 ${
+        scrolled
+          ? 'shadow-[0_6px_20px_rgba(11,20,30,0.52),0_2px_6px_rgba(11,20,30,0.38)]'
+          : 'shadow-[0_4px_14px_rgba(11,20,30,0.42),0_2px_4px_rgba(11,20,30,0.28)]'
+      }`}
+    >
+      {/* Slim Upper Header Bar */}
+      <div className="border-b border-white/10 bg-[#172536] text-[10.5px] sm:text-[11px] text-brand-100">
+        <div className="flex h-7 items-center justify-between gap-2 px-3 sm:px-6 xl:px-9">
+          <p className="flex min-w-0 items-center gap-1.5 font-medium text-white/90 truncate">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#7f9cb7]" aria-hidden="true" />
+            <span className="truncate sm:hidden">1-Yr Replacement Warranty</span>
+            <span className="hidden truncate sm:inline">1-Year Replacement Warranty &bull; Pan-India Express Dispatch</span>
+          </p>
+          <div className="flex shrink-0 items-center gap-2.5 sm:gap-4">
+            <a
+              href="tel:+918282982829"
+              className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-white/95 hover:text-white transition-colors"
+            >
+              <Phone className="h-3 w-3 shrink-0 text-[#9cb3c9]" aria-hidden="true" />
+              <span>+91 82829 82829</span>
+            </a>
+            <span className="h-3 w-px bg-white/15" aria-hidden="true" />
+            <a
+              href="mailto:sales@advaitteleservices.com"
+              aria-label="Email sales@advaitteleservices.com"
+              className="inline-flex items-center gap-1 whitespace-nowrap font-medium text-brand-200 hover:text-white transition-colors"
+            >
+              <Mail className="h-3 w-3 shrink-0 text-[#9cb3c9]" aria-hidden="true" />
+              <span className="sm:hidden">Mail</span>
+              <span className="hidden sm:inline">sales@advaitteleservices.com</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
       <div className="bg-[#293d54]">
         <div className="flex h-[58px] items-center justify-between gap-2 px-3 sm:px-6 lg:h-[62px] lg:gap-4 xl:px-9">
           {/* Brand at the left of the main header */}
@@ -303,7 +339,7 @@ const Navbar = () => {
               <Link
                 key={item.id}
                 to={item.to}
-                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold tracking-wide transition-colors ${
+                className={`shrink-0 whitespace-nowrap rounded-sm px-3 py-1 text-xs font-bold tracking-wide transition-colors ${
                   isActive
                     ? 'bg-[#385775] text-white'
                     : 'text-white/95 hover:bg-white/10 hover:text-white'

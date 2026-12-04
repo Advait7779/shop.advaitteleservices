@@ -50,7 +50,7 @@ const Footer = () => {
               </div>
               <div className="flex items-center gap-2 sm:gap-2.5">
                 <Phone className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-brand-500 shrink-0" />
-                <a href="tel:08282982829" className="hover:text-white transition-colors duration-200 font-medium">082829 82829</a>
+                <a href="tel:+918282982829" className="hover:text-white transition-colors duration-200 font-medium">+91 82829 82829</a>
               </div>
               <div className="flex items-center gap-2 sm:gap-2.5">
                 <Mail className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-brand-500 shrink-0" />

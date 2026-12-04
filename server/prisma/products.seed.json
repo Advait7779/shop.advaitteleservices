@@ -54,7 +54,7 @@
     "manufacturerInfo": {
       "brand": "Advait Teleservices",
       "warranty": "1 Year Full Replacement Warranty",
-      "supportContact": "082829 82829 / sales@advaitteleservices.com",
+      "supportContact": "+91 82829 82829 / sales@advaitteleservices.com",
       "countryOfOrigin": "India"
     },
     "inStock": true,
@@ -111,7 +111,7 @@
     "manufacturerInfo": {
       "brand": "Advait Teleservices",
       "warranty": "1 Year Hardware Warranty",
-      "supportContact": "082829 82829 / sales@advaitteleservices.com",
+      "supportContact": "+91 82829 82829 / sales@advaitteleservices.com",
       "countryOfOrigin": "India"
     },
     "inStock": true,
@@ -171,7 +171,7 @@
     "manufacturerInfo": {
       "brand": "Advait Teleservices",
       "warranty": "1 Year Telemetry Sensor Warranty",
-      "supportContact": "082829 82829 / sales@advaitteleservices.com",
+      "supportContact": "+91 82829 82829 / sales@advaitteleservices.com",
       "countryOfOrigin": "India"
     },
     "inStock": true,
@@ -230,7 +230,7 @@
     "manufacturerInfo": {
       "brand": "Advait Teleservices",
       "warranty": "1 Year Warranty",
-      "supportContact": "082829 82829 / sales@advaitteleservices.com",
+      "supportContact": "+91 82829 82829 / sales@advaitteleservices.com",
       "countryOfOrigin": "India"
     },
     "inStock": true,
@@ -289,7 +289,7 @@
     "manufacturerInfo": {
       "brand": "Advait Teleservices",
       "warranty": "1 Year Full Replacement Warranty",
-      "supportContact": "082829 82829 / sales@advaitteleservices.com",
+      "supportContact": "+91 82829 82829 / sales@advaitteleservices.com",
       "countryOfOrigin": "India"
     },
     "inStock": true,
@@ -347,7 +347,7 @@
     "manufacturerInfo": {
       "brand": "Advait Teleservices",
       "warranty": "1 Year Replacement Warranty",
-      "supportContact": "082829 82829 / sales@advaitteleservices.com",
+      "supportContact": "+91 82829 82829 / sales@advaitteleservices.com",
       "countryOfOrigin": "India"
     },
     "inStock": true,
@@ -408,7 +408,7 @@
     "manufacturerInfo": {
       "brand": "Advait Teleservices",
       "warranty": "1 Year Full Replacement Warranty",
-      "supportContact": "082829 82829 / sales@advaitteleservices.com",
+      "supportContact": "+91 82829 82829 / sales@advaitteleservices.com",
       "countryOfOrigin": "India"
     },
     "inStock": true,
@@ -430,7 +430,8 @@
     "galleryImages": [
       "/products/simple-dashcam.jpg",
       "/products/simple-dashcam-box.jpg",
-      "/products/simple-dashcam-features.jpg"
+      "/products/simple-dashcam-features.jpg",
+      "/products/simple-dashcam-tracking.jpg"
     ],
     "description": "Built on the same rugged heat-vented windshield housing for car owners, taxis, school vans, and commercial fleets who want clear, dependable continuous video evidence without AI alerts, cloud charges, or monthly SIM recharges. Mounted discreetly behind the rearview mirror with a lockable 3M slide bracket, the Simple Dashcam (Without AI) records crisp 1080p Full HD wide-angle footage onto a MicroSD card protected inside a dual-screw tamper-resistant side bay, auto-starts with your ignition, and lets you view or download clips directly on your smartphone via its built-in Wi-Fi hotspot.",
     "features": [
@@ -467,7 +468,7 @@
     "manufacturerInfo": {
       "brand": "Advait Teleservices",
       "warranty": "1 Year Full Replacement Warranty",
-      "supportContact": "082829 82829 / sales@advaitteleservices.com",
+      "supportContact": "+91 82829 82829 / sales@advaitteleservices.com",
       "countryOfOrigin": "India"
     },
     "inStock": true,
@@ -488,7 +489,10 @@
     ],
     "primaryImage": "/products/4g-ai-gps-dashcam.jpg",
     "galleryImages": [
-      "/products/4g-ai-gps-dashcam.jpg"
+      "/products/4g-ai-gps-dashcam.jpg",
+      "/products/4g-ai-gps-dashcam-box.jpg",
+      "/products/4g-ai-gps-dashcam-features.jpg",
+      "/products/4g-ai-gps-dashcam-tracking.jpg"
     ],
     "description": "Designed for commercial fleets, outstation cabs, delivery vans, and personal cars that need live video visibility alongside continuous GPS tracking. Mounted flush against the upper windshield via a lockable 3M slide bracket, this compact 4G LTE dashcam streams Full HD 1080p road video straight to your phone, stamps speed and GNSS coordinates on every clip, and guards the 4G SIM card and MicroSD storage slot behind a dual-screw anti-tamper hatch.",
     "features": [
@@ -524,7 +528,7 @@
     "manufacturerInfo": {
       "brand": "Advait Teleservices",
       "warranty": "1 Year Full Replacement Warranty",
-      "supportContact": "082829 82829 / sales@advaitteleservices.com",
+      "supportContact": "+91 82829 82829 / sales@advaitteleservices.com",
       "countryOfOrigin": "India"
     },
     "inStock": true,
@@ -583,7 +587,7 @@
     "manufacturerInfo": {
       "brand": "Supplied by Advait Teleservices",
       "warranty": "2 Years Brand Warranty on DVR & Cameras",
-      "supportContact": "082829 82829 / sales@advaitteleservices.com",
+      "supportContact": "+91 82829 82829 / sales@advaitteleservices.com",
       "countryOfOrigin": "India"
     },
     "inStock": true,
@@ -642,7 +646,7 @@
     "manufacturerInfo": {
       "brand": "Supplied by Advait Teleservices",
       "warranty": "2 Years Brand Warranty on DVR, Cameras & 2TB HDD",
-      "supportContact": "082829 82829 / sales@advaitteleservices.com",
+      "supportContact": "+91 82829 82829 / sales@advaitteleservices.com",
       "countryOfOrigin": "India"
     },
     "inStock": true,

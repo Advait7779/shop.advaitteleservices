@@ -138,9 +138,9 @@ const ProductReviewsSection = ({
                     <span className="w-7 font-semibold text-gray-600 flex items-center gap-0.5">
                       {star}<Star className="h-3 w-3 fill-gray-400 text-gray-400" />
                     </span>
-                    <div className="h-2 flex-1 rounded-full bg-gray-100 overflow-hidden">
+                    <div className="h-2 flex-1 rounded-xs bg-gray-100 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-[#385775] transition-all duration-300"
+                        className="h-full rounded-xs bg-[#385775] transition-all duration-300"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -314,7 +314,7 @@ const ProductReviewsSection = ({
                     </span>
                   )}
                   {rev.vehicleOrUse && (
-                    <span className="rounded-full bg-[#eef3f8] px-2.5 py-0.5 text-[11px] font-semibold text-[#385775]">
+                    <span className="rounded-sm bg-[#eef3f8] px-2.5 py-0.5 text-[11px] font-semibold text-[#385775]">
                       {rev.vehicleOrUse}
                     </span>
                   )}
