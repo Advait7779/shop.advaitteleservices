@@ -1,7 +1,9 @@
+const defaultSim = 'Without SIM';
+
 const SIM_OPTION_CARDS = [
   {
-    id: 'Without SIM',
-    label: 'Without SIM',
+    id: defaultSim,
+    label: defaultSim,
     caption: 'Use your own active M2M / 4G SIM',
     carrier: 'none',
   },
@@ -60,6 +62,12 @@ function isValidProductPlan(product, rawPlan) {
   );
 }
 
+function getOrderPlanDuration(product, planDuration) {
+  return isGpsProduct(product) && !planDuration.includes(' · ')
+    ? `${planDuration.trim()} · ${defaultSim}`
+    : planDuration;
+}
+
 /**
  * Computes average star rating (1 decimal) and 5..1 histogram from review rows.
  */
@@ -81,5 +89,6 @@ module.exports = {
   SIM_OPTION_CARDS,
   isGpsProduct,
   isValidProductPlan,
+  getOrderPlanDuration,
   summarizeReviews,
 };

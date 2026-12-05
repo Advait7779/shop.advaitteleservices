@@ -2,9 +2,12 @@ const prisma = require('../config/db');
 const smsService = require('../services/smsService');
 const { parsePagination } = require('../utils/pagination');
 const maskMobile = require('../utils/maskMobile');
+const { isGpsProduct } = require('../utils/productOptions');
 const publicUserFields = { id: true, fullName: true, mobileNumber: true };
+const itemProductOptions = { select: { title: true, slug: true, category: true, specs: true } };
+const presentOrderItem = ({ product, ...item }) => ({ ...item, supportsSimOptions: isGpsProduct(product) });
 const safeOrder = ({ checkoutKey, checkoutOwnerId, cartSnapshot, reservedStock, gatewayCreateStartedAt,
-  nextPaymentCheckAt, razorpaySignature, ...order }) => order;
+  nextPaymentCheckAt, razorpaySignature, items, ...order }) => ({ ...order, items: items?.map(presentOrderItem) });
 
 // GET all orders
 exports.getAllOrdersAdmin = async (req, res) => {
@@ -44,7 +47,7 @@ exports.getAllOrdersAdmin = async (req, res) => {
             },
           },
           items: {
-            select: { id: true, productTitle: true, planDuration: true, quantity: true },
+            select: { id: true, productTitle: true, planDuration: true, quantity: true, product: itemProductOptions },
           },
         },
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -57,7 +60,7 @@ exports.getAllOrdersAdmin = async (req, res) => {
     return res.status(200).json({
       success: true,
       orders: orders.map((order) => ({
-        ...order,
+        ...safeOrder(order),
         user: order.user && { ...order.user, mobileNumber: maskMobile(order.user.mobileNumber) },
       })),
       totalCount,
@@ -82,7 +85,7 @@ exports.getOrderByIdAdmin = async (req, res) => {
       },
       include: {
         user: { select: publicUserFields },
-        items: true,
+        items: { include: { product: itemProductOptions } },
       },
     });
 
@@ -149,7 +152,7 @@ exports.updateOrderStatusAdmin = async (req, res) => {
       data: updateData,
       include: {
         user: { select: publicUserFields },
-        items: true,
+        items: { include: { product: itemProductOptions } },
       },
     });
 

@@ -63,6 +63,7 @@ require.cache[razorpayPath] = {
   exports: { razorpayInstance: gateway, key_id: 'rzp_test_example', key_secret: 'test-secret' },
 };
 const controller = require('../src/controllers/orderController');
+const { getOrderPlanDuration } = require('../src/utils/productOptions');
 
 const response = () => ({
   statusCode: 200,
@@ -93,6 +94,16 @@ test('rejects incomplete payment evidence', async () => {
   await controller.verifyPayment(request({ orderId: order.id }), res);
   assert.equal(res.statusCode, 400);
   assert.equal(order.status, 'PENDING');
+});
+
+test('new orders record the default SIM choice for quick-add GPS devices and preserve explicit choices', () => {
+  const gps = { category: 'vehicle-gps' };
+  const dashcam = { category: 'dash-cameras', specs: { connectivity: 'Wi-Fi (No SIM Required)' } };
+  assert.equal(getOrderPlanDuration(gps, '1 Year'), '1 Year · Without SIM');
+  for (const sim of ['Without SIM', 'Vodafone SIM', 'Airtel SIM']) {
+    assert.equal(getOrderPlanDuration(gps, `1 Year · ${sim}`), `1 Year · ${sim}`);
+  }
+  assert.equal(getOrderPlanDuration(dashcam, '1 Year'), '1 Year');
 });
 
 test('pauses checkout before creating any order when payments are disabled', async () => {

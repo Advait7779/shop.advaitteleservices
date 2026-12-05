@@ -3,7 +3,7 @@ const prisma = require('../config/db');
 const { parsePagination } = require('../utils/pagination');
 const { razorpayInstance, key_id, key_secret } = require('../config/razorpay');
 const audit = require('../services/securityAudit');
-const { isValidProductPlan } = require('../utils/productOptions');
+const { getOrderPlanDuration, isValidProductPlan } = require('../utils/productOptions');
 const { reserveStock, cancelPendingOrder, StockUnavailableError } = require('../services/checkoutStock');
 const {
   paymentStates, holdDurationMs, startGatewayOrder, settleCapturedPayment, applyCapturedEvent, withPaymentDeadline,
@@ -149,7 +149,7 @@ exports.createOrder = async (req, res) => {
         items: { create: cartItems.map((item) => ({
           productId: item.productId,
           productTitle: item.product.title,
-          planDuration: item.planDuration,
+          planDuration: getOrderPlanDuration(item.product, item.planDuration),
           unitPrice: item.product.sellingPrice,
           quantity: item.quantity,
           subtotal: moneyPaise(item.product.sellingPrice) * item.quantity / 100,

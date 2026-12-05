@@ -115,6 +115,26 @@ test('admin orders list omits detail-only and payment fields', async () => {
   assert.equal(res.body.totalPages, 3);
 });
 
+test('admin order views expose saved SIM choices and flag SIM-capable items with older plan-only records', async (t) => {
+  const items = [
+    { id: 'a5', productTitle: 'A5 DEVICE', planDuration: '1 Year', quantity: 2, product: { category: 'vehicle-gps' } },
+    { id: 'dashcam', productTitle: '4G AI GPS DASHCAM', planDuration: '1 Year · Airtel SIM', quantity: 1, product: { category: 'dash-cameras' } },
+    { id: 'simple', productTitle: 'SIMPLE DASHCAM', planDuration: '1 Year', quantity: 1,
+      product: { category: 'dash-cameras', specs: { connectivity: 'Wi-Fi (No SIM Required)' } } },
+  ];
+  const expected = items.map(({ product, ...item }) => ({ ...item, supportsSimOptions: item.id !== 'simple' }));
+  t.mock.method(prisma.order, 'findMany', async () => [{ id: 'order-1', items }]);
+  t.mock.method(prisma.order, 'findFirst', async () => ({ id: 'order-1', items }));
+
+  const list = response();
+  await adminOrders.getAllOrdersAdmin({ query: {} }, list);
+  assert.deepEqual(list.body.orders[0].items, expected);
+
+  const detail = response();
+  await adminOrders.getOrderByIdAdmin({ params: { id: 'order-1' } }, detail);
+  assert.deepEqual(detail.body.order.items, expected);
+});
+
 test('customer order history is bounded to the signed-in customer', async () => {
   const orderController = require('../src/controllers/orderController');
   const res = response();
@@ -189,7 +209,7 @@ test('detail endpoints retain full editor and order drawer data', async () => {
   const orderRes = response();
   await adminOrders.getOrderByIdAdmin({ params: { id: 'order-1' } }, orderRes);
   assert.equal(orderRes.body.order.id, 'order-1');
-  assert.equal(calls.orderDetail.include.items, true);
+  assert.equal(calls.orderDetail.include.items.include.product.select.specs, true);
 });
 
 test('dashboard derives counts and paid revenue from four grouped queries', async () => {

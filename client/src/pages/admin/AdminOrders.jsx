@@ -5,6 +5,27 @@ import {
   MapPin, Phone, CreditCard, Calendar, RefreshCw, AlertCircle, FileText
 } from 'lucide-react';
 import ThemeSelect from '../../components/common/ThemeSelect';
+import { SIM_OPTIONS, splitPlanSelection } from '../../utils/productOptions';
+
+function OrderedDevice({ item }) {
+  const { plan, sim } = splitPlanSelection(item.planDuration);
+  const selection = SIM_OPTIONS.find((option) => option.id === sim);
+  const simLabel = selection
+    ? (selection.carrier === 'none' ? selection.label : `With SIM · ${selection.label}`)
+    : (item.supportsSimOptions ? 'SIM choice not recorded' : null);
+
+  return (
+    <div className="min-w-0 leading-relaxed">
+      <p className="font-semibold text-gray-900">{item.productTitle}</p>
+      <p className="text-[11px] text-gray-600">{selection ? plan : item.planDuration} &bull; Qty {item.quantity}</p>
+      {simLabel && (
+        <span className={`mt-1 inline-block rounded-md px-2 py-0.5 text-[11px] font-semibold ${selection ? 'bg-brand-50 text-brand-800' : 'bg-amber-50 text-amber-800'}`}>
+          {simLabel}
+        </span>
+      )}
+    </div>
+  );
+}
 
 const AdminOrders = () => {
   const [orders, setOrders] = useState([]);
@@ -266,13 +287,8 @@ const AdminOrders = () => {
 
                     {/* Items */}
                     <td data-label="Devices" className="px-3.5 py-3.5 xl:px-5">
-                      <div className="space-y-1">
-                        {order.items?.map((item) => (
-                          <div key={item.id} className="text-gray-800">
-                            <span className="font-semibold">{item.productTitle}</span>
-                            <span className="text-gray-500 text-[11px]"> ({item.planDuration} &bull; Qty {item.quantity})</span>
-                          </div>
-                        ))}
+                      <div className="space-y-2">
+                        {order.items?.map((item) => <OrderedDevice key={item.id} item={item} />)}
                       </div>
                     </td>
 
@@ -465,12 +481,9 @@ const AdminOrders = () => {
 
                 <div className="divide-y divide-gray-100">
                   {selectedOrder.items?.map((item) => (
-                    <div key={item.id} className="py-2.5 flex items-center justify-between">
-                      <div>
-                        <p className="font-bold text-gray-900">{item.productTitle}</p>
-                        <p className="text-[11px] text-gray-500">Plan: {item.planDuration} &bull; Qty: {item.quantity}</p>
-                      </div>
-                      <div className="text-right">
+                    <div key={item.id} className="flex items-start justify-between gap-3 py-2.5">
+                      <OrderedDevice item={item} />
+                      <div className="shrink-0 text-right">
                         <p className="font-bold text-gray-900">₹{item.subtotal?.toLocaleString('en-IN')}</p>
                         <p className="text-[10px] text-gray-400">₹{item.unitPrice} each</p>
                       </div>
