@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { PhoneCall, RefreshCw } from 'lucide-react';
 import api from '../../services/api';
+import { AdminTablePageNavigation, AdminTablePageSize, useAdminPagination } from '../../components/admin/AdminTablePagination';
 
 const formatDate = new Intl.DateTimeFormat('en-IN', {
   dateStyle: 'medium',
@@ -10,8 +11,7 @@ const formatDate = new Intl.DateTimeFormat('en-IN', {
 
 const AdminCallbacks = () => {
   const [requests, setRequests] = useState([]);
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
+  const { page, pageSize, totalPages, setPage, changePageSize, updateTotalPages } = useAdminPagination();
   const [refreshKey, setRefreshKey] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -22,18 +22,17 @@ const AdminCallbacks = () => {
     setLoading(true);
     setError(false);
 
-    api.get('/admin/callbacks', { params: { page }, signal })
+    api.get('/admin/callbacks', { params: { page, limit: pageSize }, signal })
       .then(({ data }) => {
         if (signal.aborted) return;
         setRequests(data.requests);
-        setTotalPages(data.totalPages);
-        if (page > data.totalPages) setPage(data.totalPages);
+        updateTotalPages(data.totalPages);
       })
       .catch(() => { if (!signal.aborted) setError(true); })
       .finally(() => { if (!signal.aborted) setLoading(false); });
 
     return () => controller.abort();
-  }, [page, refreshKey]);
+  }, [page, pageSize, refreshKey, updateTotalPages]);
 
   return (
     <div className="space-y-4">
@@ -51,6 +50,7 @@ const AdminCallbacks = () => {
       </div>
 
       <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xs" aria-busy={loading}>
+        <AdminTablePageSize pageSize={pageSize} onChange={changePageSize} />
         {loading ? (
           <p role="status" className="p-10 text-center text-sm text-gray-600">Loading callback requests…</p>
         ) : error ? (
@@ -92,13 +92,7 @@ const AdminCallbacks = () => {
         )}
       </div>
 
-      {totalPages > 1 && !error && (
-        <nav aria-label="Callback request pages" className="flex items-center justify-end gap-3 text-xs font-semibold text-gray-600">
-          <button type="button" disabled={loading || page <= 1} onClick={() => setPage((value) => value - 1)} className="rounded-md border border-gray-200 bg-white px-3 py-2 disabled:opacity-40">Previous</button>
-          <span>Page {page} of {totalPages}</span>
-          <button type="button" disabled={loading || page >= totalPages} onClick={() => setPage((value) => value + 1)} className="rounded-md border border-gray-200 bg-white px-3 py-2 disabled:opacity-40">Next</button>
-        </nav>
-      )}
+      <AdminTablePageNavigation page={page} totalPages={totalPages} onChange={setPage} disabled={loading} label="Callback request pages" />
     </div>
   );
 };

@@ -1,6 +1,12 @@
 const prisma = require('../config/db');
+const { parsePagination } = require('../utils/pagination');
 
 exports.getAdminDashboardStats = async (req, res) => {
+  let pagination;
+  try { pagination = parsePagination(req.query ?? {}, { defaultLimit: 5, maxLimit: 50 }); }
+  catch (error) { return res.status(400).json({ success: false, message: error.message }); }
+  const { limit, skip } = pagination;
+
   try {
     const [statusCounts, stockCounts, totalCustomers, recentOrders] = await Promise.all([
       prisma.order.groupBy({
@@ -11,7 +17,8 @@ exports.getAdminDashboardStats = async (req, res) => {
       prisma.product.groupBy({ by: ['inStock'], _count: { id: true } }),
       prisma.user.count({ where: { role: 'CUSTOMER' } }),
       prisma.order.findMany({
-        take: 5,
+        take: limit,
+        skip,
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         select: {
           id: true, orderNumber: true, totalAmount: true, status: true, createdAt: true,
@@ -50,6 +57,7 @@ exports.getAdminDashboardStats = async (req, res) => {
 
     return res.status(200).json({
       success: true,
+      totalPages: Math.max(1, Math.ceil(totalOrders / limit)),
       stats: {
         totalRevenue,
         totalOrders,

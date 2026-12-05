@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import api from '../../services/api';
+import { AdminTablePageNavigation, AdminTablePageSize, useAdminPagination } from '../../components/admin/AdminTablePagination';
 import ProductEditorModal from './ProductEditorModal';
 import { 
   Package, Plus, Search, Edit2, Trash2, Check, X, 
@@ -12,15 +13,11 @@ const AdminProducts = () => {
   const [search, setSearch] = useState('');
   const [stockFilter, setStockFilter] = useState('ALL');
   const [appliedSearch, setAppliedSearch] = useState('');
-  const [page, setPage] = useState(1);
-  const [hasNextPage, setHasNextPage] = useState(false);
+  const { page, pageSize, totalPages, setPage, changePageSize, updateTotalPages } = useAdminPagination();
   const [totalCount, setTotalCount] = useState(0);
-  const [loadingMore, setLoadingMore] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [editingId, setEditingId] = useState(null);
   const [loadError, setLoadError] = useState(false);
-  const loadMoreRef = useRef(null);
-  const loadRequestedRef = useRef(false);
   const [notice, setNotice] = useState({ type: '', text: '' });
 
   // Modal states
@@ -31,19 +28,13 @@ const AdminProducts = () => {
   const [deleteId, setDeleteId] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
-  const refreshProducts = () => {
-    setPage(1);
-    setHasNextPage(false);
-    loadRequestedRef.current = false;
-    setRefreshKey((current) => current + 1);
-  };
+  const refreshProducts = () => setRefreshKey((current) => current + 1);
 
   useEffect(() => {
     const controller = new AbortController();
     setLoadError(false);
-    if (page === 1) setLoading(true);
-    else setLoadingMore(true);
-    const params = { page, limit: 25 };
+    setLoading(true);
+    const params = { page, limit: pageSize };
     if (appliedSearch) params.search = appliedSearch;
     if (stockFilter === 'IN_STOCK') params.stock = 'in_stock';
     if (stockFilter === 'OUT_OF_STOCK') params.stock = 'out_of_stock';
@@ -51,78 +42,26 @@ const AdminProducts = () => {
     api
       .get('/admin/products', { params, signal: controller.signal })
       .then((res) => {
-        if (res.data.success) {
-          setProducts((previous) => {
-            if (page === 1) return res.data.products;
-            const seen = new Set(previous.map((product) => product.id));
-            return [...previous, ...res.data.products.filter((product) => !seen.has(product.id))];
-          });
+        if (!controller.signal.aborted && res.data.success) {
+          setProducts(res.data.products);
           setTotalCount(res.data.totalCount);
-          setHasNextPage(res.data.hasNextPage);
+          updateTotalPages(res.data.totalPages);
         }
       })
       .catch((error) => {
-        if (error.code !== 'ERR_CANCELED') {
+        if (!controller.signal.aborted) {
           console.error(error);
-          if (page === 1) {
-            setProducts([]);
-            setTotalCount(0);
-          }
-          setHasNextPage(false);
           setLoadError(true);
         }
       })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-          setLoadingMore(false);
-          loadRequestedRef.current = false;
-        }
-      });
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [stockFilter, appliedSearch, page, refreshKey]);
-
-  useEffect(() => {
-    if (!hasNextPage || loading || loadingMore || modalOpen) return undefined;
-    let frame = null;
-    const onScroll = () => {
-      if (frame !== null) return;
-      frame = window.requestAnimationFrame(() => {
-        frame = null;
-        const marker = loadMoreRef.current;
-        if (!marker || loadRequestedRef.current) return;
-        const top = marker.getBoundingClientRect().top;
-        // One page per scroll gesture. A marker visible on mount must not
-        // cascade through every page without admin interaction.
-        if (top >= 0 && top <= window.innerHeight + 160) {
-          loadRequestedRef.current = true;
-          setPage((current) => current + 1);
-        }
-      });
-    };
-    const onWheel = (event) => { if (event.deltaY > 0) onScroll(); };
-    const onKeyDown = (event) => {
-      if (['ArrowDown', 'PageDown', 'End', ' '].includes(event.key) &&
-          !document.activeElement?.matches('input, textarea, select, button, a, [role="button"]')) onScroll();
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('wheel', onWheel, { passive: true });
-    window.addEventListener('touchmove', onScroll, { passive: true });
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('wheel', onWheel);
-      window.removeEventListener('touchmove', onScroll);
-      window.removeEventListener('keydown', onKeyDown);
-      if (frame !== null) window.cancelAnimationFrame(frame);
-    };
-  }, [hasNextPage, loading, loadingMore, modalOpen, page]);
+  }, [stockFilter, appliedSearch, page, pageSize, refreshKey, updateTotalPages]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     const nextSearch = search.trim();
     setPage(1);
-    setHasNextPage(false);
     if (nextSearch === appliedSearch && page === 1) refreshProducts();
     else setAppliedSearch(nextSearch);
   };
@@ -131,13 +70,7 @@ const AdminProducts = () => {
     try {
       const res = await api.patch(`/admin/products/${product.id}/stock`, {});
       if (res.data.success) {
-        const matchesFilter = stockFilter === 'ALL' ||
-          (stockFilter === 'IN_STOCK' && res.data.product.inStock) ||
-          (stockFilter === 'OUT_OF_STOCK' && !res.data.product.inStock);
-        setProducts((prev) => matchesFilter
-          ? prev.map((p) => (p.id === product.id ? res.data.product : p))
-          : prev.filter((p) => p.id !== product.id));
-        if (!matchesFilter) setTotalCount((count) => Math.max(0, count - 1));
+        refreshProducts();
         setNotice({ type: 'success', text: res.data.message });
         setTimeout(() => setNotice({ type: '', text: '' }), 3000);
       }
@@ -256,7 +189,7 @@ const AdminProducts = () => {
         ].map((tab) => (
           <button
             key={tab.key}
-            onClick={() => { setPage(1); setHasNextPage(false); setStockFilter(tab.key); }}
+            onClick={() => { setPage(1); setStockFilter(tab.key); }}
             className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all ${
               stockFilter === tab.key
                 ? 'bg-[#385775] text-white shadow-xs'
@@ -270,12 +203,15 @@ const AdminProducts = () => {
 
       {/* Products Table */}
       <div className="bg-white rounded-lg border border-gray-200/80 shadow-xs overflow-hidden">
+        <AdminTablePageSize pageSize={pageSize} onChange={changePageSize} />
         {loading ? (
           <div className="p-12 text-center text-gray-400 text-xs animate-pulse">
             Loading products...
           </div>
-        ) : loadError && products.length === 0 ? (
-          <div className="p-12 text-center text-sm text-red-700">Could not load products. Use Retry loading products below.</div>
+        ) : loadError ? (
+          <div role="alert" className="p-12 text-center text-sm text-red-700">
+            Could not load products. <button type="button" onClick={refreshProducts} className="font-semibold underline">Retry</button>
+          </div>
         ) : products.length === 0 ? (
           <div className="p-16 text-center space-y-3">
             <div className="w-12 h-12 rounded-md bg-brand-50 text-[#385775] flex items-center justify-center mx-auto">
@@ -401,17 +337,14 @@ const AdminProducts = () => {
             </table>
           </div>
         )}
-        <div ref={loadMoreRef} className="h-px" aria-hidden="true" />
       </div>
-      {loadError && (
-        <button type="button" onClick={() => setRefreshKey((key) => key + 1)} className="text-xs font-semibold text-brand-700 underline">Retry loading products</button>
-      )}
+      <AdminTablePageNavigation page={page} totalPages={totalPages} onChange={setPage} disabled={loading} label="Product pages" />
       {/* Product Form Modal */}
       <ProductEditorModal
         isOpen={modalOpen}
         product={editingProduct}
         onClose={() => setModalOpen(false)}
-        onSaved={refreshProducts}
+        onSaved={() => { if (!editingProduct) setPage(1); refreshProducts(); }}
       />
 
       {/* Delete Confirmation Dialog */}

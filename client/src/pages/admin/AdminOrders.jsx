@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import ThemeSelect from '../../components/common/ThemeSelect';
 import { SIM_OPTIONS, splitPlanSelection } from '../../utils/productOptions';
+import { AdminTablePageNavigation, AdminTablePageSize, useAdminPagination } from '../../components/admin/AdminTablePagination';
 
 const formatDeliveryLocation = (address) =>
   [address?.city, address?.pincode && `PIN ${address.pincode}`].filter(Boolean).join(' · ');
@@ -34,8 +35,7 @@ const AdminOrders = () => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('ALL');
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
+  const { page, pageSize, totalPages, setPage, changePageSize, updateTotalPages } = useAdminPagination();
   const [search, setSearch] = useState('');
   const [appliedSearch, setAppliedSearch] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
@@ -61,17 +61,16 @@ const AdminOrders = () => {
     const controller = new AbortController();
     setLoading(true);
     setListError('');
-    const params = { page, limit: 25 };
+    const params = { page, limit: pageSize };
     if (statusFilter !== 'ALL') params.status = statusFilter;
     if (appliedSearch) params.search = appliedSearch;
 
     api
       .get('/admin/orders', { params, signal: controller.signal })
       .then((res) => {
-        if (res.data.success) {
+        if (!controller.signal.aborted && res.data.success) {
           setOrders(res.data.orders);
-          setTotalPages(res.data.totalPages || 1);
-          if (page > (res.data.totalPages || 1)) setPage(res.data.totalPages || 1);
+          updateTotalPages(res.data.totalPages);
         }
       })
       .catch((error) => {
@@ -82,7 +81,7 @@ const AdminOrders = () => {
       })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [statusFilter, page, appliedSearch, refreshKey]);
+  }, [statusFilter, page, pageSize, appliedSearch, refreshKey, updateTotalPages]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -238,6 +237,7 @@ const AdminOrders = () => {
 
       {/* Orders Table */}
       <div className="bg-white rounded-lg border border-gray-200/80 shadow-xs overflow-hidden">
+        <AdminTablePageSize pageSize={pageSize} onChange={changePageSize} />
         {loading ? (
           <div className="p-12 text-center text-gray-400 text-xs animate-pulse">
             Loading orders list...
@@ -350,11 +350,7 @@ const AdminOrders = () => {
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-end gap-3 text-xs font-semibold text-gray-600">
-        <button type="button" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="px-3 py-2 bg-white border rounded-md disabled:opacity-40">Previous</button>
-        <span>Page {page} of {totalPages}</span>
-        <button type="button" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)} className="px-3 py-2 bg-white border rounded-md disabled:opacity-40">Next</button>
-      </div>
+      <AdminTablePageNavigation page={page} totalPages={totalPages} onChange={setPage} disabled={loading} label="Order pages" />
 
       {/* ================= ORDER DETAIL SLIDE-OVER DRAWER ================= */}
       {selectedOrder && (

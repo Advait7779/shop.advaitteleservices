@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import api from '../../services/api';
 import { Users, Search, Phone, MapPin, Calendar, ShoppingBag, DollarSign, RefreshCw } from 'lucide-react';
+import { AdminTablePageNavigation, AdminTablePageSize, useAdminPagination } from '../../components/admin/AdminTablePagination';
 
 const AdminCustomers = () => {
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [appliedSearch, setAppliedSearch] = useState('');
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
+  const { page, pageSize, totalPages, setPage, changePageSize, updateTotalPages } = useAdminPagination();
   const [refreshKey, setRefreshKey] = useState(0);
   const [listError, setListError] = useState('');
 
@@ -18,16 +18,15 @@ const AdminCustomers = () => {
     const controller = new AbortController();
     setLoading(true);
     setListError('');
-    const params = { page };
+    const params = { page, limit: pageSize };
     if (appliedSearch) params.search = appliedSearch;
 
     api
       .get('/admin/customers', { params, signal: controller.signal })
       .then((res) => {
-        if (res.data.success) {
+        if (!controller.signal.aborted && res.data.success) {
           setCustomers(res.data.customers);
-          setTotalPages(res.data.totalPages || 1);
-          if (page > (res.data.totalPages || 1)) setPage(res.data.totalPages || 1);
+          updateTotalPages(res.data.totalPages);
         }
       })
       .catch((error) => {
@@ -38,7 +37,7 @@ const AdminCustomers = () => {
       })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [page, appliedSearch, refreshKey]);
+  }, [page, pageSize, appliedSearch, refreshKey, updateTotalPages]);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -81,6 +80,7 @@ const AdminCustomers = () => {
 
       {/* Customers Table */}
       <div className="bg-white rounded-lg border border-gray-200/80 shadow-xs overflow-hidden">
+        <AdminTablePageSize pageSize={pageSize} onChange={changePageSize} />
         {loading ? (
           <div className="p-12 text-center text-gray-400 text-xs animate-pulse">
             Loading customers...
@@ -165,11 +165,7 @@ const AdminCustomers = () => {
         )}
       </div>
 
-      <div className="flex items-center justify-end gap-3 text-xs font-semibold text-gray-600">
-        <button type="button" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="px-3 py-2 bg-white border border-gray-200 rounded-md disabled:opacity-40">Previous</button>
-        <span>Page {page} of {totalPages}</span>
-        <button type="button" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)} className="px-3 py-2 bg-white border border-gray-200 rounded-md disabled:opacity-40">Next</button>
-      </div>
+      <AdminTablePageNavigation page={page} totalPages={totalPages} onChange={setPage} disabled={loading} label="Customer pages" />
 
     </div>
   );

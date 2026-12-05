@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../services/api';
 import { companyName } from '../../utils/branding';
+import { AdminTablePageNavigation, AdminTablePageSize, useAdminPagination } from '../../components/admin/AdminTablePagination';
 import { 
   DollarSign, ShoppingBag, Package, Users, ArrowUpRight, 
   Clock, CheckCircle, Truck, AlertCircle
@@ -10,23 +11,27 @@ import {
 const AdminDashboard = () => {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
-
-  const fetchStats = () => {
-    setLoading(true);
-    api
-      .get('/admin/analytics/overview')
-      .then((res) => {
-        if (res.data.success) {
-          setStats(res.data.stats);
-        }
-      })
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  };
+  const [error, setError] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const { page, pageSize, totalPages, setPage, changePageSize, updateTotalPages } = useAdminPagination();
 
   useEffect(() => {
-    fetchStats();
-  }, []);
+    const controller = new AbortController();
+    setLoading(true);
+    setError(false);
+    api
+      .get('/admin/analytics/overview', { params: { page, limit: pageSize }, signal: controller.signal })
+      .then((res) => {
+        if (!controller.signal.aborted && res.data.success) {
+          setStats(res.data.stats);
+          updateTotalPages(res.data.totalPages);
+        }
+      })
+      .catch(() => { if (!controller.signal.aborted) setError(true); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+
+    return () => controller.abort();
+  }, [page, pageSize, refreshKey, updateTotalPages]);
 
   const getStatusBadge = (status) => {
     switch (status) {
@@ -148,15 +153,7 @@ const AdminDashboard = () => {
       {/* Recent Orders Section */}
       <div className="bg-white rounded-lg border border-gray-200/80 shadow-xs overflow-hidden">
         <div className="p-4 sm:p-5 border-b border-gray-200/80 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-lg font-black text-gray-900">Recent Customer Orders</h3>
-              <span className="px-2 py-0.5 rounded-md bg-brand-50 border border-brand-200 text-[#385775] text-[10px] font-bold">
-                Last 5 Orders
-              </span>
-            </div>
-            <p className="text-xs text-gray-500 mt-0.5">Showing the latest 5 orders ready for dispatch and tracking update.</p>
-          </div>
+          <h3 className="text-lg font-black text-gray-900">Recent Customer Orders</h3>
           <Link
             to="/admin/orders"
             className="text-xs font-bold text-[#385775] hover:text-[#293d54] flex items-center gap-1 hover:underline"
@@ -165,6 +162,7 @@ const AdminDashboard = () => {
             <ArrowUpRight className="w-4 h-4" />
           </Link>
         </div>
+        <AdminTablePageSize pageSize={pageSize} onChange={changePageSize} />
 
         <div className="overflow-x-auto">
           <table className="admin-responsive-table w-full text-left text-xs">
@@ -180,14 +178,19 @@ const AdminDashboard = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {!stats?.recentOrders || stats.recentOrders.length === 0 ? (
+              {loading || error || !stats?.recentOrders?.length ? (
                 <tr>
                   <td colSpan="7" className="px-5 py-10 text-center text-gray-400">
-                    No orders placed yet.
+                    {loading ? <span role="status">Loading recent orders…</span> : error ? (
+                      <span role="alert" className="text-red-700">
+                        Could not load the dashboard.{' '}
+                        <button type="button" onClick={() => setRefreshKey((key) => key + 1)} className="font-semibold underline">Retry</button>
+                      </span>
+                    ) : 'No orders placed yet.'}
                   </td>
                 </tr>
               ) : (
-                stats.recentOrders.slice(0, 5).map((order) => (
+                stats.recentOrders.map((order) => (
                   <tr key={order.id} className="hover:bg-brand-50/30 transition-colors">
                     <td data-label="Order" className="px-3.5 py-3 xl:px-5 xl:py-3.5 font-sans font-bold text-gray-900">
                       {order.orderNumber}
@@ -227,6 +230,7 @@ const AdminDashboard = () => {
           </table>
         </div>
       </div>
+      <AdminTablePageNavigation page={page} totalPages={totalPages} onChange={setPage} disabled={loading} label="Recent order pages" />
 
     </div>
   );

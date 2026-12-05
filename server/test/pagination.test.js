@@ -232,3 +232,18 @@ test('dashboard derives counts and paid revenue from four grouped queries', asyn
   assert.equal(calls.orders.take, 5);
   assert.equal(calls.orders.select.shippingAddress, undefined);
 });
+
+test('dashboard requests only the selected recent-order page and calculates the page count', async (t) => {
+  t.mock.method(prisma.order, 'groupBy', async () => [{ status: 'PAID', _count: { id: 71 }, _sum: { totalAmount: 7000 } }]);
+  const res = response();
+  await adminStats.getAdminDashboardStats({ query: { page: '2', limit: '30' } }, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(calls.orders.skip, 30);
+  assert.equal(calls.orders.take, 30);
+  assert.equal(res.body.totalPages, 3);
+  assert.equal(res.body.stats.totalOrders, 71);
+
+  const invalid = response();
+  await adminStats.getAdminDashboardStats({ query: { limit: '51' } }, invalid);
+  assert.equal(invalid.statusCode, 400);
+});
