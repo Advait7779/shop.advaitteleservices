@@ -7,6 +7,9 @@ import {
 import ThemeSelect from '../../components/common/ThemeSelect';
 import { SIM_OPTIONS, splitPlanSelection } from '../../utils/productOptions';
 
+const formatDeliveryLocation = (address) =>
+  [address?.city, address?.pincode && `PIN ${address.pincode}`].filter(Boolean).join(' · ');
+
 function OrderedDevice({ item }) {
   const { plan, sim } = splitPlanSelection(item.planDuration);
   const selection = SIM_OPTIONS.find((option) => option.id === sim);
@@ -40,6 +43,9 @@ const AdminOrders = () => {
   const [listError, setListError] = useState('');
   const [detailError, setDetailError] = useState('');
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const shippingAddress = selectedOrder?.shippingAddress;
+  const deliveryAddressLines = [shippingAddress?.addressLine1, shippingAddress?.addressLine2, formatDeliveryLocation(shippingAddress)].filter(Boolean);
+  const deliveryPhone = shippingAddress?.mobileNumber || selectedOrder?.user?.mobileNumber;
   const [updating, setUpdating] = useState(false);
   const [updateMessage, setUpdateMessage] = useState({ type: '', text: '' });
 
@@ -252,7 +258,7 @@ const AdminOrders = () => {
               <thead className="bg-brand-50/60 text-gray-600 uppercase font-bold text-[10px] tracking-wider border-b border-gray-200/80">
                 <tr>
                   <th className="px-3.5 py-3.5 xl:px-5">Order ID & Date</th>
-                  <th className="px-3.5 py-3.5 xl:px-5">Customer Details</th>
+                  <th className="px-3.5 py-3.5 xl:px-5">Customer &amp; Delivery</th>
                   <th className="px-3.5 py-3.5 xl:px-5">Ordered Devices</th>
                   <th className="px-3.5 py-3.5 xl:px-5">Amount</th>
                   <th className="px-3.5 py-3.5 xl:px-5">Status</th>
@@ -279,10 +285,18 @@ const AdminOrders = () => {
                     </td>
 
                     {/* Customer Info */}
-                    <td data-label="Customer" className="px-3.5 py-3.5 xl:px-5">
-                      <div className="font-semibold text-gray-900">{order.user?.fullName}</div>
-                      <div className="text-[11px] text-gray-500 font-sans">{order.user?.mobileNumber}</div>
-                      <div className="text-[11px] text-gray-400">{order.user?.city}, {order.user?.pincode}</div>
+                    <td data-label="Customer & Delivery" className="px-3.5 py-3.5 xl:px-5">
+                      <div className="space-y-1">
+                        <div className="font-semibold text-gray-900">{order.user?.fullName}</div>
+                        <div className="text-[11px] text-gray-500 font-sans">{order.user?.mobileNumber}</div>
+                        <div className="text-[11px] text-gray-600">{formatDeliveryLocation(order.deliveryLocation)}</div>
+                        <button type="button" onClick={() => handleOpenDetail(order)} disabled={!!openingId}
+                          aria-label={`View delivery address for ${order.orderNumber}`}
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-700 underline-offset-2 hover:underline disabled:opacity-50">
+                          <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>View address</span>
+                        </button>
+                      </div>
                     </td>
 
                     {/* Items */}
@@ -363,7 +377,27 @@ const AdminOrders = () => {
 
             {/* Drawer Body */}
             <div className="min-w-0 p-4 sm:p-6 space-y-6 flex-1 text-xs break-words">
-              
+              <section aria-labelledby="order-delivery-address" className="space-y-2 rounded-lg border border-gray-200/80 bg-white p-5">
+                <h4 id="order-delivery-address" className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-gray-900">
+                  <MapPin className="h-4 w-4 text-brand-700" aria-hidden="true" />
+                  Customer Delivery Address
+                </h4>
+                <div className="space-y-1 pt-1 text-gray-700">
+                  <p className="text-sm font-bold text-gray-900">{shippingAddress?.fullName || selectedOrder.user?.fullName}</p>
+                  {deliveryAddressLines.length > 0 ? (
+                    <address className="space-y-1 not-italic">
+                      {deliveryAddressLines.map((line, index) => <p key={index}>{line}</p>)}
+                    </address>
+                  ) : <p>Address not recorded for this order.</p>}
+                  {deliveryPhone && (
+                    <a href={`tel:${deliveryPhone}`} className="inline-flex items-center gap-1.5 font-semibold text-brand-700 hover:underline">
+                      <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                      {deliveryPhone}
+                    </a>
+                  )}
+                </div>
+              </section>
+
               {updateMessage.text && (
                 <div
                   className={`p-3.5 rounded-md text-xs font-semibold flex items-center gap-2 ${
@@ -448,28 +482,6 @@ const AdminOrders = () => {
                     {updating ? 'Saving Status...' : 'Save & Update Order'}
                   </button>
                 </form>
-              </div>
-
-              {/* Customer Shipping Address */}
-              <div className="bg-white p-5 rounded-lg border border-gray-200/80 space-y-2">
-                <h4 className="text-xs font-extrabold text-gray-900 uppercase tracking-wider flex items-center gap-1.5">
-                  <MapPin className="w-4 h-4 text-brand-700" />
-                  <span>Customer Delivery Address</span>
-                </h4>
-                <div className="text-gray-700 space-y-1 pt-1">
-                  <div className="font-bold text-sm text-gray-900">{selectedOrder.shippingAddress?.fullName || selectedOrder.user?.fullName}</div>
-                  <div className="flex items-center gap-1.5 text-gray-600 font-sans">
-                    <Phone className="w-3.5 h-3.5 text-gray-400" />
-                    <span>{selectedOrder.shippingAddress?.mobileNumber || selectedOrder.user?.mobileNumber}</span>
-                  </div>
-                  <div className="text-gray-600">
-                    {selectedOrder.shippingAddress?.addressLine1}
-                    {selectedOrder.shippingAddress?.addressLine2 ? `, ${selectedOrder.shippingAddress?.addressLine2}` : ''}
-                  </div>
-                  <div className="text-gray-600 font-semibold">
-                    {selectedOrder.shippingAddress?.city} - {selectedOrder.shippingAddress?.pincode}
-                  </div>
-                </div>
               </div>
 
               {/* Items Ordered List */}

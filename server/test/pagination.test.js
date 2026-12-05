@@ -30,7 +30,10 @@ const prisma = {
   },
   order: {
     findMany: async (args) => { calls.orders = args; return [{ id: 'order-1', orderNumber: 'A1' }]; },
-    findFirst: async (args) => { calls.orderDetail = args; return { id: 'order-1', shippingAddress: {}, items: [] }; },
+    findFirst: async (args) => {
+      calls.orderDetail = args;
+      return { id: 'order-1', shippingAddress: { addressLine1: 'Example Street', city: 'Pune', pincode: '411028' }, items: [] };
+    },
     count: async () => 53,
     groupBy: async (args) => {
       (calls.groups ||= []).push(args);
@@ -103,15 +106,20 @@ test('owners receive complete customer numbers in the directory', async () => {
   assert.equal(res.body.customers[0].mobileNumber, '9876543210');
 });
 
-test('admin orders list omits detail-only and payment fields', async () => {
+test('admin orders list shows the delivery city and PIN while keeping the street address in the order details', async (t) => {
+  t.mock.method(prisma.order, 'findMany', async (args) => {
+    calls.orders = args;
+    return [{ id: 'order-1', shippingAddress: { city: ' Pune ', pincode: '411028', addressLine1: 'Example Street', mobileNumber: '9876543210' } }];
+  });
   const res = response();
   await adminOrders.getAllOrdersAdmin({ query: { page: '2', limit: '25' } }, res);
   assert.equal(res.statusCode, 200);
   assert.equal(calls.orders.skip, 25);
   assert.equal(calls.orders.take, 25);
-  assert.equal(calls.orders.select.shippingAddress, undefined);
   assert.equal(calls.orders.select.razorpaySignature, undefined);
   assert.equal(calls.orders.select.items.select.productTitle, true);
+  assert.deepEqual(res.body.orders[0].deliveryLocation, { city: 'Pune', pincode: '411028' });
+  assert.equal(res.body.orders[0].shippingAddress, undefined);
   assert.equal(res.body.totalPages, 3);
 });
 
@@ -209,6 +217,7 @@ test('detail endpoints retain full editor and order drawer data', async () => {
   const orderRes = response();
   await adminOrders.getOrderByIdAdmin({ params: { id: 'order-1' } }, orderRes);
   assert.equal(orderRes.body.order.id, 'order-1');
+  assert.deepEqual(orderRes.body.order.shippingAddress, { addressLine1: 'Example Street', city: 'Pune', pincode: '411028' });
   assert.equal(calls.orderDetail.include.items.include.product.select.specs, true);
 });
 

@@ -38,7 +38,7 @@ exports.getAllOrdersAdmin = async (req, res) => {
         where,
         select: {
           id: true, orderNumber: true, createdAt: true, totalAmount: true,
-          status: true, courierName: true, trackingNumber: true,
+          status: true, courierName: true, trackingNumber: true, shippingAddress: true,
           user: {
             select: {
               id: true,
@@ -59,9 +59,13 @@ exports.getAllOrdersAdmin = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      orders: orders.map((order) => ({
+      orders: orders.map(({ shippingAddress, ...order }) => ({
         ...safeOrder(order),
         user: order.user && { ...order.user, mobileNumber: maskMobile(order.user.mobileNumber) },
+        deliveryLocation: {
+          city: typeof shippingAddress?.city === 'string' ? shippingAddress.city.trim() : '',
+          pincode: typeof shippingAddress?.pincode === 'string' ? shippingAddress.pincode.trim() : '',
+        },
       })),
       totalCount,
       page,
