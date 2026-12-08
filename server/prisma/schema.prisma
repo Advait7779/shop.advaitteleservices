@@ -238,8 +238,9 @@ model SiteSetting {
 }
 
 model StorefrontViewCounter {
-  id       String @id
-  recorded Int    @default(0)
+  id            String @id
+  recorded      Int    @default(0)
+  displayOffset Int    @default(0)
 
   @@map("storefront_view_counters")
 }

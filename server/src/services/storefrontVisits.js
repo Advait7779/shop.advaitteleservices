@@ -14,7 +14,7 @@ async function flushVisits() {
   flushing = true;
   const batch = pending.splice(0, batchSize);
   try {
-    const { recorded } = await prisma.$transaction(async (tx) => {
+    const { recorded, displayOffset } = await prisma.$transaction(async (tx) => {
       const { count } = await tx.storefrontVisit.createMany({
         data: [...new Set(batch.map(({ visitId }) => visitId))].map((id) => ({ id })),
         skipDuplicates: true,
@@ -23,7 +23,7 @@ async function flushVisits() {
         ? tx.storefrontViewCounter.update({ where: counterKey, data: { recorded: { increment: count } } })
         : tx.storefrontViewCounter.findUniqueOrThrow({ where: counterKey });
     });
-    for (const { resolve } of batch) resolve({ total: recorded });
+    for (const { resolve } of batch) resolve({ total: recorded + displayOffset });
   } catch (error) {
     for (const { reject } of batch) reject(error);
   } finally {
