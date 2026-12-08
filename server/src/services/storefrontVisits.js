@@ -1,6 +1,5 @@
 const prisma = require('../config/db');
 
-const startingCount = 100_000;
 const counterKey = { id: 'storefront' };
 const batchSize = 100;
 const maxPending = 400;
@@ -24,7 +23,7 @@ async function flushVisits() {
         ? tx.storefrontViewCounter.update({ where: counterKey, data: { recorded: { increment: count } } })
         : tx.storefrontViewCounter.findUniqueOrThrow({ where: counterKey });
     });
-    for (const { resolve } of batch) resolve({ total: startingCount + recorded, startingCount });
+    for (const { resolve } of batch) resolve({ total: recorded });
   } catch (error) {
     for (const { reject } of batch) reject(error);
   } finally {

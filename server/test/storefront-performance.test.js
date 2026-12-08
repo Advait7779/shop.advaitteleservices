@@ -20,7 +20,7 @@ test('catalog load errors and missing entries are retried', async () => {
 test('visit batches count distinct committed visits once and update the counter once per batch', async () => {
   const seen = new Set();
   let increments = 0;
-  let recorded = 0;
+  let recorded = 1744;
   const dbPath = require.resolve('../src/config/db');
   require.cache[dbPath] = { id: dbPath, filename: dbPath, loaded: true, exports: {
     $transaction: (work) => work({
@@ -37,7 +37,7 @@ test('visit batches count distinct committed visits once and update the counter 
   } };
   const { recordVisit } = require('../src/services/storefrontVisits');
   const replies = await Promise.all(['visit-1', 'visit-2', 'visit-1'].map(recordVisit));
-  assert.deepEqual(replies.map(({ total }) => total), [100002, 100002, 100002]);
-  assert.equal((await recordVisit('visit-1')).total, 100002);
+  assert.deepEqual(replies, [{ total: 1746 }, { total: 1746 }, { total: 1746 }]);
+  assert.equal((await recordVisit('visit-1')).total, 1746);
   assert.equal(increments, 1);
 });

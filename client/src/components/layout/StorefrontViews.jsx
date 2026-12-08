@@ -58,10 +58,10 @@ export default function StorefrontViews() {
   return (
     <div
       className="inline-flex items-center gap-2 font-semibold text-brand-100"
-      title={'Includes a starting count of ' + format.format(views.startingCount)}
+      title="Visits recorded since the counter was added"
     >
       <Eye className="h-4 w-4" aria-hidden="true" />
-      <span><span className="tabular-nums">{format.format(views.total)}</span> site views</span>
+      <span><span className="tabular-nums">{format.format(views.total)}</span> site visits</span>
     </div>
   );
 }
