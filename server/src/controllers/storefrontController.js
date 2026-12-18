@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const prisma = require('../config/db');
 const { parsePagination } = require('../utils/pagination');
+const { generateAssistantReply } = require('../services/chatbotService');
 
 const callbackRequestName = 'Team Callback Request';
 const mobilePattern = '^[6-9][0-9]{9}$';
@@ -26,7 +27,7 @@ exports.requestTeamCallback = async (req, res) => {
 
   const safeTitle = typeof productTitle === 'string' ? productTitle.trim().slice(0, 120) : '';
   const safeSlug = typeof productSlug === 'string' ? productSlug.trim().slice(0, 100) : '';
-  const safeSource = source === 'product' ? 'product' : 'home';
+  const safeSource = ['product', 'chat'].includes(source) ? source : 'home';
   const subject = safeTitle ? `Product Query: ${safeTitle}` : 'Product Selection Query';
   const message = safeSlug
     ? `Customer requested a team callback from ${safeSource} page (${safeSlug}) on +91 ${normalizedPhone}.`
@@ -80,5 +81,29 @@ exports.getTeamCallbacksAdmin = async (req, res, next) => {
     return res.json({ success: true, requests, totalPages: Math.max(1, Math.ceil(totalCount / limit)) });
   } catch (error) {
     return next(error);
+  }
+};
+
+exports.chatWithAssistant = async (req, res) => {
+  const { message, history, currentProductSlug } = req.body || {};
+  if (typeof message !== 'string' || !message.trim() || message.trim().length > 500) {
+    return res.status(400).json({
+      success: false,
+      message: 'Please enter a valid question (up to 500 characters).',
+    });
+  }
+
+  try {
+    const result = await generateAssistantReply({ message, history, currentProductSlug });
+    return res.json({
+      success: true,
+      ...result,
+    });
+  } catch (error) {
+    console.error('Chatbot assistant error:', error.message || error);
+    return res.status(500).json({
+      success: false,
+      message: 'Assistant is busy right now. Please try again or call +91 82829 82829.',
+    });
   }
 };

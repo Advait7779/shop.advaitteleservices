@@ -11,6 +11,7 @@ import Footer from './components/layout/Footer';
 import AuthModal from './components/auth/AuthModal';
 import Toast from './components/common/Toast';
 import ScrollToTopButton from './components/common/ScrollToTopButton';
+import ChatWidget from './components/common/ChatWidget';
 
 // Public Store Pages
 import Home from './pages/Home';
@@ -128,7 +129,8 @@ function App() {
           </AuthProvider>
         </CategoryProvider>
       )}
-      <ScrollToTopButton />
+      {!isAdminPath && <ChatWidget />}
+      <ScrollToTopButton offsetForChat={!isAdminPath} />
     </>
   );
 }

@@ -18,6 +18,7 @@ router.post('/views', sharedAuthLimit('storefront-views', 120, 60_000), async (r
 });
 
 router.post('/callback', sharedAuthLimit('storefront-callback', 15, 60_000), storefrontController.requestTeamCallback);
+router.post('/chat', sharedAuthLimit('storefront-chat', 30, 60_000), storefrontController.chatWithAssistant);
 router.get('/purchase-tracking', (_req, res) => res.json(purchaseTracking));
 
 module.exports = router;
