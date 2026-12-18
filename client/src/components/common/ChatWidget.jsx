@@ -82,18 +82,24 @@ const ChatWidget = () => {
   const listRef = useRef(null);
   const inputRef = useRef(null);
 
-  // On desktop view, auto-open the chat window once when the site is first opened in the session
+  // On desktop view, auto-open the chat window smoothly once when the site is first opened in the session
   useEffect(() => {
+    let openTimer;
     try {
       const isDesktop = window.matchMedia('(min-width: 768px)').matches;
       const alreadyAutoOpened = sessionStorage.getItem(CHAT_AUTO_OPEN_KEY) === '1';
       if (isDesktop && !alreadyAutoOpened) {
         sessionStorage.setItem(CHAT_AUTO_OPEN_KEY, '1');
-        setIsOpen(true);
+        openTimer = window.setTimeout(() => {
+          setIsOpen(true);
+        }, 380);
       }
     } catch {
       // Ignore matchMedia / storage unavailability.
     }
+    return () => {
+      if (openTimer) window.clearTimeout(openTimer);
+    };
   }, []);
 
   useEffect(() => {
@@ -105,17 +111,23 @@ const ChatWidget = () => {
   }, [messages]);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) return undefined;
+    let focusTimer;
     try {
       const isDesktopPointer =
         window.matchMedia('(min-width: 768px)').matches &&
         !window.matchMedia('(pointer: coarse)').matches;
       if (isDesktopPointer) {
-        inputRef.current?.focus();
+        focusTimer = window.setTimeout(() => {
+          inputRef.current?.focus();
+        }, 180);
       }
     } catch {
       // Skip auto-focus if media queries are unavailable.
     }
+    return () => {
+      if (focusTimer) window.clearTimeout(focusTimer);
+    };
   }, [isOpen]);
 
   // Prevent background page scroll when full-screen chat is open on mobile
@@ -288,17 +300,22 @@ const ChatWidget = () => {
   return (
     <>
       {/* Full-View on Mobile & Expandable Clean View on Desktop */}
-      {isOpen && (
-        <section
-          role="dialog"
-          aria-modal="true"
-          aria-label="Advait AI support chat"
-          className={`chat-dialog-enter fixed z-50 flex flex-col overflow-hidden bg-white ${
-            isExpandedDesktop
-              ? 'inset-0 h-[100dvh] w-full rounded-none'
-              : 'inset-0 h-[100dvh] w-full rounded-none md:inset-auto md:bottom-7 md:right-7 md:h-[min(600px,calc(100dvh-3.5rem))] md:w-[400px] md:rounded-xl md:border md:border-[#c3d2e0] md:shadow-[0_20px_50px_rgba(17,30,45,0.26)]'
-          }`}
-        >
+      <section
+        role="dialog"
+        aria-modal={isOpen}
+        aria-hidden={!isOpen}
+        inert={!isOpen ? true : undefined}
+        aria-label="Advait AI support chat"
+        className={`fixed z-50 flex flex-col overflow-hidden bg-white origin-bottom-right transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          isOpen
+            ? 'visible opacity-100 translate-y-0 scale-100 pointer-events-auto'
+            : 'invisible opacity-0 translate-y-6 scale-95 pointer-events-none'
+        } ${
+          isExpandedDesktop
+            ? 'inset-0 h-[100dvh] w-full rounded-none'
+            : 'inset-0 h-[100dvh] w-full rounded-none md:inset-auto md:bottom-7 md:right-7 md:h-[min(600px,calc(100dvh-3.5rem))] md:w-[400px] md:rounded-xl md:border md:border-[#c3d2e0] md:shadow-[0_20px_50px_rgba(17,30,45,0.26)]'
+        }`}
+      >
           {/* Header */}
           <div className="flex items-center justify-between gap-2 bg-[#293d54] px-4 py-3.5 text-white shadow-[0_2px_10px_rgba(11,20,30,0.24)]">
             <div className="flex min-w-0 items-center gap-2.5">
@@ -549,57 +566,61 @@ const ChatWidget = () => {
             </button>
           </form>
         </section>
-      )}
 
       {/* Floating Greeting Teaser + Launcher (Shown when Chat Window is Closed) */}
-      {!isOpen && (
-        <div className="fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-40 flex flex-col items-end gap-2.5">
-          {!teaserDismissed && (
-            <div className="chat-teaser-float relative">
-              <button
-                type="button"
-                onClick={handleDismissTeaser}
-                aria-label="Dismiss chat greeting"
-                title="Dismiss"
-                className="absolute -right-2 -top-2 z-10 flex h-5 w-5 items-center justify-center rounded-full border border-[#d7e2ec] bg-white text-[#52677c] shadow-sm hover:text-[#172536] cursor-pointer"
-              >
-                <X className="h-3 w-3" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={handleOpenChat}
-                className="flex flex-col items-start rounded-lg border border-[#d7e2ec] bg-white px-3.5 py-2.5 text-left shadow-[0_10px_28px_rgba(17,30,45,0.16)] transition-colors hover:border-[#607f9b] cursor-pointer"
-              >
-                <span className="flex items-center gap-1.5 text-xs font-bold text-[#172536]">
-                  <Bell className="h-3.5 w-3.5 text-[#385775]" aria-hidden="true" />
-                  <span>Advait AI</span>
-                </span>
-                <span className="mt-0.5 text-[11.5px] font-medium text-[#52677c]">
-                  Hi, I am Advait AI
-                </span>
-              </button>
-            </div>
-          )}
+      <div
+        aria-hidden={isOpen}
+        className={`fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-40 flex flex-col items-end gap-2.5 origin-bottom-right transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          isOpen
+            ? 'invisible opacity-0 translate-y-3 scale-90 pointer-events-none'
+            : 'visible opacity-100 translate-y-0 scale-100 pointer-events-auto'
+        }`}
+      >
+        {!teaserDismissed && (
+          <div className="chat-teaser-float relative">
+            <button
+              type="button"
+              onClick={handleDismissTeaser}
+              aria-label="Dismiss chat greeting"
+              title="Dismiss"
+              className="absolute -right-2 -top-2 z-10 flex h-5 w-5 items-center justify-center rounded-full border border-[#d7e2ec] bg-white text-[#52677c] shadow-sm hover:text-[#172536] cursor-pointer"
+            >
+              <X className="h-3 w-3" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={handleOpenChat}
+              className="flex flex-col items-start rounded-lg border border-[#d7e2ec] bg-white px-3.5 py-2.5 text-left shadow-[0_10px_28px_rgba(17,30,45,0.16)] transition-colors hover:border-[#607f9b] cursor-pointer"
+            >
+              <span className="flex items-center gap-1.5 text-xs font-bold text-[#172536]">
+                <Bell className="h-3.5 w-3.5 text-[#385775]" aria-hidden="true" />
+                <span>Advait AI</span>
+              </span>
+              <span className="mt-0.5 text-[11.5px] font-medium text-[#52677c]">
+                Hi, I am Advait AI
+              </span>
+            </button>
+          </div>
+        )}
 
-          <button
-            type="button"
-            onClick={handleOpenChat}
-            aria-label="Open Advait AI chat"
-            aria-expanded={false}
-            title="Chat with Advait AI"
-            className="flex h-12 sm:h-[50px] items-center gap-2 rounded-lg border border-[#172536] bg-[#293d54] px-3.5 text-white shadow-[0_10px_26px_rgba(23,37,54,0.34)] transition-all duration-200 hover:bg-[#172536] hover:shadow-[0_12px_30px_rgba(23,37,54,0.44)] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#385775] cursor-pointer"
-          >
-            <span className="relative flex items-center justify-center">
-              <MessageSquare className="h-5 w-5" aria-hidden="true" />
-              <span
-                className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full border-2 border-[#293d54] bg-emerald-400"
-                aria-hidden="true"
-              />
-            </span>
-            <span className="hidden sm:inline text-xs font-bold tracking-wide">Advait AI</span>
-          </button>
-        </div>
-      )}
+        <button
+          type="button"
+          onClick={handleOpenChat}
+          aria-label="Open Advait AI chat"
+          aria-expanded={isOpen}
+          title="Chat with Advait AI"
+          className="flex h-12 sm:h-[50px] items-center gap-2 rounded-lg border border-[#172536] bg-[#293d54] px-3.5 text-white shadow-[0_10px_26px_rgba(23,37,54,0.34)] transition-all duration-200 hover:bg-[#172536] hover:shadow-[0_12px_30px_rgba(23,37,54,0.44)] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#385775] cursor-pointer"
+        >
+          <span className="relative flex items-center justify-center">
+            <MessageSquare className="h-5 w-5" aria-hidden="true" />
+            <span
+              className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full border-2 border-[#293d54] bg-emerald-400"
+              aria-hidden="true"
+            />
+          </span>
+          <span className="hidden sm:inline text-xs font-bold tracking-wide">Advait AI</span>
+        </button>
+      </div>
     </>
   );
 };
