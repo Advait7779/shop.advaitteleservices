@@ -105,8 +105,16 @@ const ChatWidget = () => {
   }, [messages]);
 
   useEffect(() => {
-    if (isOpen) {
-      inputRef.current?.focus();
+    if (!isOpen) return;
+    try {
+      const isDesktopPointer =
+        window.matchMedia('(min-width: 768px)').matches &&
+        !window.matchMedia('(pointer: coarse)').matches;
+      if (isDesktopPointer) {
+        inputRef.current?.focus();
+      }
+    } catch {
+      // Skip auto-focus if media queries are unavailable.
     }
   }, [isOpen]);
 
