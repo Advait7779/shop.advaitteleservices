@@ -9,10 +9,15 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Phone,
+  Bell,
+  Maximize2,
+  Minimize2,
 } from 'lucide-react';
 import api from '../../services/api';
 
 const CHAT_STORAGE_KEY = 'advait_chat_messages_v1';
+const CHAT_AUTO_OPEN_KEY = 'advait_chat_auto_opened_v1';
+const CHAT_TEASER_DISMISSED_KEY = 'advait_chat_teaser_dismissed_v1';
 
 const QUICK_PROMPTS = [
   'Best GPS for car / fleet',
@@ -47,6 +52,14 @@ const readSavedMessages = () => {
   return [createWelcomeMessage()];
 };
 
+const readTeaserDismissed = () => {
+  try {
+    return sessionStorage.getItem(CHAT_TEASER_DISMISSED_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+
 const waitMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const ChatWidget = () => {
@@ -55,6 +68,8 @@ const ChatWidget = () => {
   const currentProductSlug = productMatch ? decodeURIComponent(productMatch[1]) : '';
 
   const [isOpen, setIsOpen] = useState(false);
+  const [isExpandedDesktop, setIsExpandedDesktop] = useState(false);
+  const [teaserDismissed, setTeaserDismissed] = useState(readTeaserDismissed);
   const [messages, setMessages] = useState(readSavedMessages);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
@@ -66,6 +81,20 @@ const ChatWidget = () => {
 
   const listRef = useRef(null);
   const inputRef = useRef(null);
+
+  // On desktop view, auto-open the chat window once when the site is first opened in the session
+  useEffect(() => {
+    try {
+      const isDesktop = window.matchMedia('(min-width: 768px)').matches;
+      const alreadyAutoOpened = sessionStorage.getItem(CHAT_AUTO_OPEN_KEY) === '1';
+      if (isDesktop && !alreadyAutoOpened) {
+        sessionStorage.setItem(CHAT_AUTO_OPEN_KEY, '1');
+        setIsOpen(true);
+      }
+    } catch {
+      // Ignore matchMedia / storage unavailability.
+    }
+  }, []);
 
   useEffect(() => {
     try {
@@ -80,6 +109,18 @@ const ChatWidget = () => {
       inputRef.current?.focus();
     }
   }, [isOpen]);
+
+  // Prevent background page scroll when full-screen chat is open on mobile
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const isMobile = window.matchMedia('(max-width: 767px)').matches;
+    if (!isMobile && !isExpandedDesktop) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen, isExpandedDesktop]);
 
   useEffect(() => {
     if (!isOpen || !listRef.current) return;
@@ -97,6 +138,20 @@ const ChatWidget = () => {
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [isOpen]);
+
+  const handleOpenChat = () => {
+    setIsOpen(true);
+  };
+
+  const handleDismissTeaser = (event) => {
+    event.stopPropagation();
+    setTeaserDismissed(true);
+    try {
+      sessionStorage.setItem(CHAT_TEASER_DISMISSED_KEY, '1');
+    } catch {
+      // Ignore storage errors.
+    }
+  };
 
   const sendMessage = async (rawText) => {
     const text = String(rawText ?? input).trim();
@@ -224,15 +279,20 @@ const ChatWidget = () => {
 
   return (
     <>
-      {/* Chat Dialog Card */}
+      {/* Full-View on Mobile & Expandable Clean View on Desktop */}
       {isOpen && (
         <section
           role="dialog"
+          aria-modal="true"
           aria-label="Advait AI support chat"
-          className="chat-dialog-enter fixed bottom-20 right-4 sm:bottom-24 sm:right-7 z-40 flex h-[min(550px,calc(100dvh-7.5rem))] w-[calc(100vw-2rem)] sm:w-[388px] flex-col overflow-hidden rounded-xl border border-[#c3d2e0] bg-white shadow-[0_18px_45px_rgba(17,30,45,0.24)]"
+          className={`chat-dialog-enter fixed z-50 flex flex-col overflow-hidden bg-white ${
+            isExpandedDesktop
+              ? 'inset-0 h-[100dvh] w-full rounded-none'
+              : 'inset-0 h-[100dvh] w-full rounded-none md:inset-auto md:bottom-7 md:right-7 md:h-[min(600px,calc(100dvh-3.5rem))] md:w-[400px] md:rounded-xl md:border md:border-[#c3d2e0] md:shadow-[0_20px_50px_rgba(17,30,45,0.26)]'
+          }`}
         >
           {/* Header */}
-          <div className="flex items-center justify-between gap-2 bg-[#293d54] px-4 py-3 text-white shadow-[0_2px_10px_rgba(11,20,30,0.24)]">
+          <div className="flex items-center justify-between gap-2 bg-[#293d54] px-4 py-3.5 text-white shadow-[0_2px_10px_rgba(11,20,30,0.24)]">
             <div className="flex min-w-0 items-center gap-2.5">
               <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-white p-1">
                 <img src="/logo.png" alt="Advait AI" className="h-full w-full object-contain" />
@@ -251,16 +311,29 @@ const ChatWidget = () => {
                 href="tel:+918282982829"
                 aria-label="Call +91 82829 82829"
                 title="Call +91 82829 82829"
-                className="rounded-sm p-1.5 text-white/80 hover:bg-white/10 hover:text-white transition-colors"
+                className="rounded-sm p-1.5 text-white/85 hover:bg-white/10 hover:text-white transition-colors"
               >
                 <Phone className="h-4 w-4" aria-hidden="true" />
               </a>
               <button
                 type="button"
+                onClick={() => setIsExpandedDesktop((v) => !v)}
+                aria-label={isExpandedDesktop ? 'Exit full view' : 'Expand to full view'}
+                title={isExpandedDesktop ? 'Compact view' : 'Full view'}
+                className="hidden md:inline-flex rounded-sm p-1.5 text-white/85 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+              >
+                {isExpandedDesktop ? (
+                  <Minimize2 className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Maximize2 className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+              <button
+                type="button"
                 onClick={handleReset}
                 aria-label="Restart chat"
                 title="Restart chat"
-                className="rounded-sm p-1.5 text-white/80 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+                className="rounded-sm p-1.5 text-white/85 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -269,7 +342,7 @@ const ChatWidget = () => {
                 onClick={() => setIsOpen(false)}
                 aria-label="Close chat"
                 title="Close chat"
-                className="rounded-sm p-1.5 text-white/80 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+                className="rounded-sm p-1.5 text-white hover:bg-white/15 transition-colors cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -279,8 +352,17 @@ const ChatWidget = () => {
           {/* Messages Body */}
           <div
             ref={listRef}
-            className="flex-1 space-y-3 overflow-y-auto bg-[#f5f8fb] px-3.5 py-3.5"
+            className={`flex-1 space-y-3 overflow-y-auto bg-[#f5f8fb] px-4 py-4 ${
+              isExpandedDesktop ? 'mx-auto w-full max-w-3xl' : ''
+            }`}
           >
+            {/* Today Date Pill */}
+            <div className="flex justify-center pb-1">
+              <span className="rounded-full border border-[#dce6f0] bg-white px-3 py-0.5 text-[11px] font-medium text-[#607f9b]">
+                Today
+              </span>
+            </div>
+
             {messages.map((msg) => {
               const isUser = msg.role === 'user';
               return (
@@ -290,7 +372,7 @@ const ChatWidget = () => {
                     isUser ? 'items-end chat-msg-user' : 'items-start chat-msg-bot'
                   }`}
                 >
-                  <div className={`flex max-w-[92%] items-end gap-2 ${isUser ? 'flex-row-reverse' : ''}`}>
+                  <div className={`flex max-w-[90%] items-end gap-2 ${isUser ? 'flex-row-reverse' : ''}`}>
                     {!isUser && (
                       <div className="mb-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-sm border border-[#d7e2ec] bg-white p-0.5">
                         <img src="/logo.png" alt="" className="h-full w-full object-contain" />
@@ -310,46 +392,30 @@ const ChatWidget = () => {
                     {msg.time}
                   </span>
 
-                  {/* Recommended Product Cards with Thumbnails */}
+                  {/* Compact Recommended Product Links */}
                   {!isUser && msg.suggestions?.length > 0 && (
-                    <div className="mt-1.5 w-full space-y-1.5 pl-8">
+                    <div className="mt-1.5 flex flex-wrap gap-1.5 pl-8">
                       {msg.suggestions.map((item) => (
                         <Link
                           key={item.slug}
                           to={`/product/${item.slug}`}
                           onClick={() => setIsOpen(false)}
-                          className="group flex items-center justify-between gap-2.5 rounded-md border border-[#d7e2ec] bg-white p-2 text-left transition-all duration-150 hover:border-[#385775] hover:bg-[#f0f5fa]"
+                          className="group inline-flex max-w-full items-center gap-1.5 rounded-sm border border-[#d7e2ec] bg-white px-2 py-1 text-[11px] transition-colors duration-150 hover:border-[#385775] hover:bg-[#f0f5fa]"
                         >
-                          <div className="flex min-w-0 items-center gap-2.5">
-                            {item.primaryImage && (
-                              <img
-                                src={item.primaryImage}
-                                alt=""
-                                className="h-10 w-10 shrink-0 rounded-sm border border-[#e0e9f1] bg-[#f5f8fb] object-contain p-0.5"
-                              />
-                            )}
-                            <div className="min-w-0">
-                              <p className="truncate text-xs font-bold text-[#172536] group-hover:text-[#293d54]">
-                                {item.title}
-                              </p>
-                              <div className="mt-0.5 flex items-center gap-1.5">
-                                <span className="text-[11.5px] font-bold text-[#385775]">
-                                  ₹{Number(item.sellingPrice || 0).toLocaleString('en-IN')}
-                                </span>
-                                {Number(item.originalPrice) > Number(item.sellingPrice) && (
-                                  <span className="text-[10px] text-gray-400 line-through">
-                                    ₹{Number(item.originalPrice).toLocaleString('en-IN')}
-                                  </span>
-                                )}
-                                {Number(item.discountPercent) > 0 && (
-                                  <span className="rounded-xs bg-[#293d54] px-1.5 py-0.5 text-[9px] font-bold text-white">
-                                    {item.discountPercent}% OFF
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                          <ArrowUpRight className="h-4 w-4 shrink-0 text-[#607f9b] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#293d54]" aria-hidden="true" />
+                          {item.primaryImage && (
+                            <img
+                              src={item.primaryImage}
+                              alt=""
+                              className="h-5 w-5 shrink-0 rounded-xs bg-[#f5f8fb] object-contain"
+                            />
+                          )}
+                          <span className="max-w-[140px] truncate font-bold text-[#172536]">
+                            {item.title}
+                          </span>
+                          <span className="shrink-0 font-semibold text-[#385775]">
+                            ₹{Number(item.sellingPrice || 0).toLocaleString('en-IN')}
+                          </span>
+                          <ArrowUpRight className="h-3 w-3 shrink-0 text-[#607f9b] group-hover:text-[#293d54]" aria-hidden="true" />
                         </Link>
                       ))}
                     </div>
@@ -445,45 +511,15 @@ const ChatWidget = () => {
             )}
           </div>
 
-          {/* Quick Utility Strip Above Composer */}
-          <div className="flex items-center justify-between gap-1.5 border-t border-[#e8eff6] bg-[#f8fafc] px-3 py-1.5 text-[11px]">
-            <button
-              type="button"
-              onClick={() => setShowCallbackForm((v) => !v)}
-              className={`inline-flex items-center gap-1 rounded-sm border px-2 py-1 font-semibold transition-colors cursor-pointer ${
-                showCallbackForm
-                  ? 'border-[#293d54] bg-[#293d54] text-white'
-                  : 'border-[#d7e2ec] bg-white text-[#293d54] hover:border-[#385775]'
-              }`}
-            >
-              <PhoneCall className="h-3 w-3" aria-hidden="true" />
-              <span>Callback</span>
-            </button>
-            <div className="flex items-center gap-1.5">
-              <Link
-                to="/shop"
-                onClick={() => setIsOpen(false)}
-                className="rounded-sm border border-[#d7e2ec] bg-white px-2 py-1 font-semibold text-[#385775] hover:border-[#385775] transition-colors"
-              >
-                All Products
-              </Link>
-              <Link
-                to="/shipping"
-                onClick={() => setIsOpen(false)}
-                className="rounded-sm border border-[#d7e2ec] bg-white px-2 py-1 font-semibold text-[#385775] hover:border-[#385775] transition-colors"
-              >
-                Shipping
-              </Link>
-            </div>
-          </div>
-
           {/* Input Composer */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
               sendMessage(input);
             }}
-            className="flex items-center gap-2 border-t border-[#e0e9f1] bg-white px-3 py-2.5"
+            className={`flex items-center gap-2 border-t border-[#e0e9f1] bg-white px-3 py-3 ${
+              isExpandedDesktop ? 'mx-auto w-full max-w-3xl' : ''
+            }`}
           >
             <input
               ref={inputRef}
@@ -507,19 +543,44 @@ const ChatWidget = () => {
         </section>
       )}
 
-      {/* Floating Chat Launcher */}
-      <button
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        aria-label={isOpen ? 'Close Advait AI chat' : 'Open Advait AI chat'}
-        aria-expanded={isOpen}
-        title="Chat with Advait AI"
-        className="fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-40 flex h-12 sm:h-[50px] items-center gap-2 rounded-lg border border-[#172536] bg-[#293d54] px-3.5 text-white shadow-[0_10px_26px_rgba(23,37,54,0.34)] transition-all duration-200 hover:bg-[#172536] hover:shadow-[0_12px_30px_rgba(23,37,54,0.44)] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#385775] cursor-pointer"
-      >
-        {isOpen ? (
-          <X className="h-5 w-5" aria-hidden="true" />
-        ) : (
-          <>
+      {/* Floating Greeting Teaser + Launcher (Shown when Chat Window is Closed) */}
+      {!isOpen && (
+        <div className="fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-40 flex flex-col items-end gap-2.5">
+          {!teaserDismissed && (
+            <div className="chat-teaser-float relative">
+              <button
+                type="button"
+                onClick={handleDismissTeaser}
+                aria-label="Dismiss chat greeting"
+                title="Dismiss"
+                className="absolute -right-2 -top-2 z-10 flex h-5 w-5 items-center justify-center rounded-full border border-[#d7e2ec] bg-white text-[#52677c] shadow-sm hover:text-[#172536] cursor-pointer"
+              >
+                <X className="h-3 w-3" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={handleOpenChat}
+                className="flex flex-col items-start rounded-lg border border-[#d7e2ec] bg-white px-3.5 py-2.5 text-left shadow-[0_10px_28px_rgba(17,30,45,0.16)] transition-colors hover:border-[#607f9b] cursor-pointer"
+              >
+                <span className="flex items-center gap-1.5 text-xs font-bold text-[#172536]">
+                  <Bell className="h-3.5 w-3.5 text-[#385775]" aria-hidden="true" />
+                  <span>Advait AI</span>
+                </span>
+                <span className="mt-0.5 text-[11.5px] font-medium text-[#52677c]">
+                  Hi, I am Advait AI
+                </span>
+              </button>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={handleOpenChat}
+            aria-label="Open Advait AI chat"
+            aria-expanded={false}
+            title="Chat with Advait AI"
+            className="flex h-12 sm:h-[50px] items-center gap-2 rounded-lg border border-[#172536] bg-[#293d54] px-3.5 text-white shadow-[0_10px_26px_rgba(23,37,54,0.34)] transition-all duration-200 hover:bg-[#172536] hover:shadow-[0_12px_30px_rgba(23,37,54,0.44)] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#385775] cursor-pointer"
+          >
             <span className="relative flex items-center justify-center">
               <MessageSquare className="h-5 w-5" aria-hidden="true" />
               <span
@@ -528,9 +589,9 @@ const ChatWidget = () => {
               />
             </span>
             <span className="hidden sm:inline text-xs font-bold tracking-wide">Advait AI</span>
-          </>
-        )}
-      </button>
+          </button>
+        </div>
+      )}
     </>
   );
 };

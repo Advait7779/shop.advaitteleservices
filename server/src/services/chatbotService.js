@@ -189,7 +189,7 @@ function generateFallbackReply(message, products, activeProduct) {
 
   if (q.includes('warranty') || q.includes('guarantee') || q.includes('replace')) {
     return {
-      reply: `Every Advait product includes our ${STORE_FACTS.warranty}. For replacements, installation, or bulk support, tap "Callback" below or call ${STORE_FACTS.phone}.`,
+      reply: `Every Advait product includes our ${STORE_FACTS.warranty}. For replacements, installation, or bulk support, call ${STORE_FACTS.phone} or ask for a callback here.`,
       suggestions: activeProduct ? [toCardSuggestion(activeProduct)] : [],
       suggestCallback: false,
     };
