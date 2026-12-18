@@ -113,28 +113,28 @@ const Navbar = () => {
       }`}
     >
       {/* Slim Upper Header Bar */}
-      <div className="border-b border-white/10 bg-[#172536] text-[10.5px] sm:text-[11px] text-brand-100">
-        <div className="flex h-7 items-center justify-between gap-2 px-3 sm:px-6 xl:px-9">
-          <p className="flex min-w-0 items-center gap-1.5 font-medium text-white/90 truncate">
+      <div className="border-b border-white/10 bg-[#172536] text-[12px] sm:text-[13.5px] lg:text-[14px] text-brand-100">
+        <div className="flex h-8 sm:h-9 items-center justify-between gap-2 px-3 sm:px-6 xl:px-9">
+          <p className="flex min-w-0 items-center gap-1.5 font-medium text-white/95 truncate">
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#7f9cb7]" aria-hidden="true" />
-            <span className="truncate sm:hidden">1-Yr Replacement Warranty</span>
+            <span className="truncate sm:hidden">1-Yr Warranty</span>
             <span className="hidden truncate sm:inline">1-Year Replacement Warranty &bull; Pan-India Express Dispatch</span>
           </p>
           <div className="flex shrink-0 items-center gap-2.5 sm:gap-4">
             <a
               href="tel:+918282982829"
-              className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-white/95 hover:text-white transition-colors"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap font-semibold text-white hover:text-brand-200 transition-colors"
             >
-              <Phone className="h-3 w-3 shrink-0 text-[#9cb3c9]" aria-hidden="true" />
+              <Phone className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-[#9cb3c9]" aria-hidden="true" />
               <span>+91 82829 82829</span>
             </a>
-            <span className="h-3 w-px bg-white/15" aria-hidden="true" />
+            <span className="h-3.5 w-px bg-white/15" aria-hidden="true" />
             <a
               href="mailto:sales@advaitteleservices.com"
               aria-label="Email sales@advaitteleservices.com"
-              className="inline-flex items-center gap-1 whitespace-nowrap font-medium text-brand-200 hover:text-white transition-colors"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap font-medium text-brand-100 hover:text-white transition-colors"
             >
-              <Mail className="h-3 w-3 shrink-0 text-[#9cb3c9]" aria-hidden="true" />
+              <Mail className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-[#9cb3c9]" aria-hidden="true" />
               <span className="sm:hidden">Mail</span>
               <span className="hidden sm:inline">sales@advaitteleservices.com</span>
             </a>
@@ -143,7 +143,7 @@ const Navbar = () => {
       </div>
 
       <div className="bg-[#293d54]">
-        <div className="flex h-[58px] items-center justify-between gap-2 px-3 sm:px-6 lg:h-[62px] lg:gap-4 xl:px-9">
+        <div className="flex h-[60px] items-center justify-between gap-2 px-3 sm:px-6 lg:h-[66px] lg:gap-2.5 xl:gap-4 xl:px-9">
           {/* Brand at the left of the main header */}
           <Link to="/" className="group flex shrink-0 items-center gap-2 lg:gap-2.5">
             <img 
@@ -152,15 +152,15 @@ const Navbar = () => {
               className="h-8 w-8 shrink-0 object-contain transition-transform duration-200 group-hover:scale-105 sm:h-9 sm:w-9"
             />
             <div>
-              <span className="block whitespace-nowrap text-[clamp(10px,3vw,13px)] font-extrabold uppercase leading-tight tracking-tight text-white drop-shadow-sm sm:text-sm xl:text-base">Advait Teleservices</span>
-              <span className="block text-[8px] font-bold uppercase tracking-[0.1em] text-brand-200 sm:text-[9px]">Pvt. Ltd.</span>
+              <span className="block whitespace-nowrap text-[clamp(12px,3.3vw,15px)] font-extrabold uppercase leading-tight tracking-tight text-white drop-shadow-sm sm:text-base xl:text-[17px]">Advait Teleservices</span>
+              <span className="block text-[9px] font-bold uppercase tracking-[0.1em] text-brand-200 sm:text-[10px]">Pvt. Ltd.</span>
             </div>
           </Link>
 
-          <nav aria-label="Product categories" className="hidden h-full min-w-0 flex-1 items-stretch justify-center gap-0.5 lg:flex xl:gap-2 2xl:gap-5">
+          <nav aria-label="Product categories" className="hidden h-full min-w-0 flex-1 items-stretch justify-center gap-0.5 lg:flex xl:gap-3 2xl:gap-5">
             <Link
               to="/shop"
-              className={`flex h-9 shrink-0 items-center self-center whitespace-nowrap rounded-md px-2 text-[11px] font-semibold uppercase hover:bg-white/10 xl:text-xs xl:tracking-wide ${location.pathname === '/shop' && !new URLSearchParams(location.search).has('category') ? 'text-brand-200' : 'text-white'}`}
+              className={`flex h-9 shrink-0 items-center self-center whitespace-nowrap rounded-md px-1.5 xl:px-2 text-[12px] font-semibold uppercase hover:bg-white/10 xl:text-[14px] xl:tracking-wide ${location.pathname === '/shop' && !new URLSearchParams(location.search).has('category') ? 'text-brand-200' : 'text-white'}`}
             >
               All Products
             </Link>
@@ -170,7 +170,7 @@ const Navbar = () => {
               return (
                 <div
                   key={category.id}
-                  className="relative flex min-w-0 items-center"
+                  className="relative flex shrink-0 items-center"
                   onPointerEnter={(event) => {
                     if (event.pointerType === 'mouse' && hasItems) setOpenCategory(category.id);
                   }}
@@ -181,14 +181,14 @@ const Navbar = () => {
                     if (!event.currentTarget.contains(event.relatedTarget)) setOpenCategory((current) => current === category.id ? null : current);
                   }}
                 >
-                  <div className={`flex h-9 min-w-0 items-center whitespace-nowrap rounded-md hover:bg-white/10 ${isOpen ? 'bg-white/10' : ''}`}>
+                  <div className={`flex h-9 shrink-0 items-center whitespace-nowrap rounded-md hover:bg-white/10 ${isOpen ? 'bg-white/10' : ''}`}>
                     <Link
                       to={category.to || shopCategoryLink(category.id)}
                       title={category.label}
                       onClick={() => setOpenCategory(null)}
-                      className={`flex h-full min-w-0 items-center pl-2 text-[11px] font-semibold uppercase xl:text-xs xl:tracking-wide ${hasItems ? 'pr-0.5' : 'pr-2'}`}
+                      className={`flex h-full shrink-0 items-center pl-1.5 xl:pl-2 text-[12px] font-semibold uppercase xl:text-[14px] xl:tracking-wide ${hasItems ? 'pr-0.5' : 'pr-1.5 xl:pr-2'}`}
                     >
-                      <span className="max-w-[148px] truncate xl:max-w-[175px]">{category.label}</span>
+                      <span className="max-w-[155px] truncate xl:max-w-[185px]">{category.label}</span>
                     </Link>
                     {hasItems && (
                       <button
@@ -232,7 +232,7 @@ const Navbar = () => {
                   if (!event.currentTarget.contains(event.relatedTarget)) setOpenCategory((current) => current === 'more' ? null : current);
                 }}
               >
-                <button type="button" onClick={() => setOpenCategory(openCategory === 'more' ? null : 'more')} aria-expanded={openCategory === 'more'} className="flex h-9 items-center gap-1 rounded-md px-2 text-[11px] font-semibold uppercase hover:bg-white/10 xl:text-xs xl:tracking-wide">
+                <button type="button" onClick={() => setOpenCategory(openCategory === 'more' ? null : 'more')} aria-expanded={openCategory === 'more'} className="flex h-9 items-center gap-1 rounded-md px-1.5 xl:px-2 text-[12px] font-semibold uppercase hover:bg-white/10 xl:text-[14px] xl:tracking-wide">
                   More <ChevronDown className="h-3 w-3" aria-hidden="true" />
                 </button>
                 {openCategory === 'more' && (
@@ -300,7 +300,7 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={() => openAuthModal()}
-                className="flex items-center gap-1 whitespace-nowrap rounded-lg px-1.5 py-1.5 text-xs font-medium text-white/90 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-brand-300 sm:px-2 sm:text-[13px]"
+                className="flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-[13px] font-medium text-white/95 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-brand-300 sm:text-[14px]"
               >
                 <User className="h-4 w-4 shrink-0 text-white/85 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
                 <span>Account</span>
@@ -327,7 +327,7 @@ const Navbar = () => {
         {/* Thin Horizontally Scrollable Mobile Product Categories Bar */}
         <nav
           aria-label="Mobile product categories"
-          className="flex h-9 w-full items-center gap-1 overflow-x-auto overscroll-x-contain border-t border-white/10 bg-[#1d2e40] px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:hidden"
+          className="flex h-10 w-full items-center gap-1.5 overflow-x-auto overscroll-x-contain border-t border-white/10 bg-[#1d2e40] px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:hidden"
         >
           {mobileCategoryLinks.map((item) => {
             const isActive = item.id === 'all'
@@ -339,7 +339,7 @@ const Navbar = () => {
               <Link
                 key={item.id}
                 to={item.to}
-                className={`shrink-0 whitespace-nowrap rounded-sm px-3 py-1 text-xs font-bold tracking-wide transition-colors ${
+                className={`shrink-0 whitespace-nowrap rounded-sm px-3 py-1.5 text-[13px] font-bold tracking-wide transition-colors ${
                   isActive
                     ? 'bg-[#385775] text-white'
                     : 'text-white/95 hover:bg-white/10 hover:text-white'
