@@ -331,14 +331,14 @@ const ChatWidget = () => {
                 <p className="truncate text-[11px] text-brand-200">GPS, Dashcam &amp; CCTV Assistant</p>
               </div>
             </div>
-            <div className="flex shrink-0 items-center gap-1">
+            <div className="flex shrink-0 items-center gap-1.5 md:gap-1">
               <a
                 href="tel:+918282982829"
                 aria-label="Call +91 82829 82829"
                 title="Call +91 82829 82829"
-                className="rounded-sm p-1.5 text-white/85 hover:bg-white/10 hover:text-white transition-colors"
+                className="inline-flex items-center justify-center rounded-sm p-2 md:p-1.5 text-white/85 hover:bg-white/10 hover:text-white transition-colors"
               >
-                <Phone className="h-4 w-4" aria-hidden="true" />
+                <Phone className="h-[22px] w-[22px] md:h-4 md:w-4" aria-hidden="true" />
               </a>
               <button
                 type="button"
@@ -358,18 +358,18 @@ const ChatWidget = () => {
                 onClick={handleReset}
                 aria-label="Restart chat"
                 title="Restart chat"
-                className="rounded-sm p-1.5 text-white/85 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center rounded-sm p-2 md:p-1.5 text-white/85 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
               >
-                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                <RotateCcw className="h-[22px] w-[22px] md:h-4 md:w-4" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
                 aria-label="Close chat"
                 title="Close chat"
-                className="rounded-sm p-1.5 text-white hover:bg-white/15 transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center rounded-sm p-2 md:p-1.5 text-white hover:bg-white/15 transition-colors cursor-pointer"
               >
-                <X className="h-4 w-4" aria-hidden="true" />
+                <X className="h-[22px] w-[22px] md:h-4 md:w-4" aria-hidden="true" />
               </button>
             </div>
           </div>
