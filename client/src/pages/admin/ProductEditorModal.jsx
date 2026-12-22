@@ -44,6 +44,7 @@ const ProductEditorModal = ({ product, isOpen, onClose, onSaved }) => {
   const [newCategoryName, setNewCategoryName] = useState('');
   const [categoryError, setCategoryError] = useState('');
   const [savingCategory, setSavingCategory] = useState(false);
+  const [discountInput, setDiscountInput] = useState(null);
 
   const clearPendingImage = () => {
     if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
@@ -112,6 +113,7 @@ const ProductEditorModal = ({ product, isOpen, onClose, onSaved }) => {
     setShowCategoryForm(false);
     setNewCategoryName('');
     setCategoryError('');
+    setDiscountInput(null);
   }, [product, isOpen]);
 
   if (!isOpen) return null;
@@ -142,9 +144,42 @@ const ProductEditorModal = ({ product, isOpen, onClose, onSaved }) => {
     const orig = parseFloat(formData.originalPrice);
     const sell = parseFloat(formData.sellingPrice);
     if (orig && sell && orig > sell) {
-      return Math.round(((orig - sell) / orig) * 100);
+      return Math.min(99.99, Number((((orig - sell) / orig) * 100).toFixed(2)));
     }
     return 0;
+  };
+
+  const hasOriginalPrice = Number(formData.originalPrice) >= 1;
+
+  const calculateSellingPrice = (originalPrice, discount) => {
+    if (Number(originalPrice) >= 1 && discount !== '' &&
+        Number(discount) >= 0 && Number(discount) < 100) {
+      const originalPaise = Math.round(Number(originalPrice) * 100);
+      const discountBasisPoints = Math.round(Number(discount) * 100);
+      const sellingPaise = Math.round(originalPaise * (10000 - discountBasisPoints) / 10000);
+      return (sellingPaise / 100).toFixed(2);
+    }
+    return null;
+  };
+
+  const handleDiscountChange = (event) => {
+    const discount = event.target.value;
+    setDiscountInput(discount);
+    const sellingPrice = calculateSellingPrice(formData.originalPrice, discount);
+    if (sellingPrice !== null) {
+      setFormData((current) => ({ ...current, sellingPrice }));
+    }
+  };
+
+  const handleOriginalPriceChange = (event) => {
+    const originalPrice = event.target.value;
+    const sellingPrice = discountInput === null ? null : calculateSellingPrice(originalPrice, discountInput);
+    setFormData((current) => ({
+      ...current,
+      originalPrice,
+      ...(sellingPrice !== null ? { sellingPrice } : {}),
+    }));
+    if (!originalPrice) setDiscountInput(null);
   };
 
   const handleCreateCategory = async () => {
@@ -387,11 +422,15 @@ const ProductEditorModal = ({ product, isOpen, onClose, onSaved }) => {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
               <div>
-                <label className="block text-[11px] font-bold text-gray-700 mb-1">Selling Price (₹) *</label>
+                <label htmlFor="editor-selling-price" className="block text-[11px] font-bold text-gray-700 mb-1">Selling Price (₹) *</label>
                 <input
-                  type="number"
+                  id="editor-selling-price"
+                  type="number" min="1" step="0.01"
                   value={formData.sellingPrice}
-                  onChange={(e) => setFormData({ ...formData, sellingPrice: e.target.value })}
+                  onChange={(e) => {
+                    setDiscountInput(null);
+                    setFormData({ ...formData, sellingPrice: e.target.value });
+                  }}
                   placeholder="3200"
                   className="w-full bg-brand-50/40 border border-gray-200 rounded-md px-3 py-2 text-xs font-bold text-[#293d54] focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                   required
@@ -399,21 +438,29 @@ const ProductEditorModal = ({ product, isOpen, onClose, onSaved }) => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-gray-700 mb-1">MRP / Original Price (₹)</label>
+                <label htmlFor="editor-original-price" className="block text-[11px] font-bold text-gray-700 mb-1">MRP / Original Price (₹)</label>
                 <input
-                  type="number"
+                  id="editor-original-price"
+                  type="number" min="1" step="0.01"
                   value={formData.originalPrice}
-                  onChange={(e) => setFormData({ ...formData, originalPrice: e.target.value })}
+                  onChange={handleOriginalPriceChange}
                   placeholder="4500"
                   className="w-full bg-brand-50/40 border border-gray-200 rounded-md px-3 py-2 text-xs text-gray-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-gray-700 mb-1">Discount Preview</label>
-                <div className="py-2 px-3 rounded-md bg-brand-100 text-[#385775] font-bold text-xs">
-                  {calculateDiscount()}% OFF
-                </div>
+                <label htmlFor="editor-discount" className="block text-[11px] font-bold text-gray-700 mb-1">Discount (%)</label>
+                <input
+                  id="editor-discount"
+                  type="number" min="0" max="99.99" step="0.01"
+                  value={hasOriginalPrice ? (discountInput ?? calculateDiscount()) : ''}
+                  onChange={handleDiscountChange}
+                  onBlur={() => { if (discountInput === '') setDiscountInput(null); }}
+                  disabled={!hasOriginalPrice}
+                  placeholder={hasOriginalPrice ? '0' : 'Enter MRP first'}
+                  className="w-full bg-brand-50/40 border border-gray-200 rounded-md px-3 py-2 text-xs font-bold text-[#385775] focus:outline-none focus:ring-2 focus:ring-brand-500/30 disabled:opacity-60"
+                />
               </div>
             </div>
 
