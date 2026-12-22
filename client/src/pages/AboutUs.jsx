@@ -5,15 +5,16 @@ import {
   ShieldCheck, 
   Target, 
   Compass, 
-  MapPin, 
-  Clock, 
-  FileText, 
-  Key, 
-  Globe, 
-  Smartphone, 
-  Award,
   CheckCircle2
 } from 'lucide-react';
+import {
+  ClockColorIcon,
+  MapPinColorIcon,
+  ReportColorIcon,
+  KeyColorIcon,
+  GlobeColorIcon,
+  MobileColorIcon,
+} from '../components/common/ColorIcons';
 
 const AboutUs = () => {
   const [activeFeature, setActiveFeature] = useState(0);
@@ -21,32 +22,32 @@ const AboutUs = () => {
   const features = [
     {
       title: 'Route History Playback',
-      icon: Clock,
+      icon: ClockColorIcon,
       description: 'Route History Playback allows users to view the previously taken routes or locations visited, displayed as a visual playback on the map. This feature helps track movement patterns, monitor activity timelines, and analyze travel behaviour over time. It is especially useful for logistics, delivery tracking, or personal travel logs.'
     },
     {
       title: 'Real Time Location Tracking',
-      icon: MapPin,
+      icon: MapPinColorIcon,
       description: 'Live continuous pinpoint tracking with sub-second latency. Know the exact street, speed, and heading of your vehicles anywhere in India directly on your smartphone screen.'
     },
     {
       title: 'Daily / Weekly Report',
-      icon: FileText,
+      icon: ReportColorIcon,
       description: 'Automated telematics analytics delivering comprehensive mileage, travel time, stoppage, idling, and speed reports to optimize fleet operational efficiency.'
     },
     {
       title: 'Ignition On/Off Status',
-      icon: Key,
+      icon: KeyColorIcon,
       description: 'Real-time ignition sensory detection notifies you the very instant your vehicle engine is turned on or shut down, deterring unauthorized usage.'
     },
     {
       title: 'Web-Based Access',
-      icon: Globe,
+      icon: GlobeColorIcon,
       description: 'Full-featured enterprise cloud web portal allowing multi-vehicle monitoring, geofence generation, and fleet management from any desktop browser.'
     },
     {
       title: 'Mobile-Based Access',
-      icon: Smartphone,
+      icon: MobileColorIcon,
       description: 'Intuitive Android and iOS mobile app with push notifications, remote engine immobilization relay switch, and quick emergency contacts.'
     }
   ];
@@ -227,7 +228,7 @@ const AboutUs = () => {
                       : 'text-gray-700 hover:bg-brand-100/70 hover:text-brand-900'
                   }`}
                 >
-                  <IconComp className={`w-4 h-4 shrink-0 ${isSelected ? 'text-brand-200' : 'text-brand-700'}`} />
+                  <IconComp className="w-[18px] h-[18px] shrink-0" />
                   <span>{feat.title}</span>
                 </button>
               );

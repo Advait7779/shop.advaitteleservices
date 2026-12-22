@@ -53,6 +53,11 @@ const Cart = () => {
   const { cartItems, itemCount, subtotal, loading: cartLoading, syncError, syncGuestCart, updateQuantity, removeItem, clearCart, refreshCart, showToast } = useCart();
   const deliveryTypes = new Set(cartItems.map(({ product }) => getProductDelivery(product)));
   const setupMessages = [...new Set(cartItems.map(({ product }) => getOnSiteSetupMessage(product)).filter(Boolean))];
+  const totalSavings = cartItems.reduce((sum, item) => {
+    const selling = Number(item.product?.sellingPrice || 0);
+    const original = Number(item.product?.originalPrice || 0);
+    return original > selling ? sum + (original - selling) * item.quantity : sum;
+  }, 0);
   const CheckoutIcon = isAuthenticated ? CreditCard : Smartphone;
   const navigate = useNavigate();
 
@@ -434,8 +439,22 @@ const Cart = () => {
                           {getPlanOptionHeading(item.planDuration)}:{' '}
                           <span className="font-semibold text-brand-800">{item.planDuration}</span>
                         </div>
-                        <div className="text-[11px] sm:text-xs font-bold text-gray-900 tabular-nums">
-                          ₹{formatMoney(item.product?.sellingPrice)}
+                        <div className="flex flex-wrap items-center justify-center gap-1.5 sm:justify-start">
+                          <span className="text-[11px] sm:text-xs font-bold text-gray-900 tabular-nums">
+                            ₹{formatMoney(item.product?.sellingPrice)}
+                          </span>
+                          {Number(item.product?.originalPrice) > Number(item.product?.sellingPrice) && (
+                            <>
+                              <del className="text-[10px] sm:text-[11px] text-gray-400 tabular-nums">
+                                ₹{formatMoney(item.product?.originalPrice)}
+                              </del>
+                              {Number(item.product?.discountPercent) > 0 && (
+                                <span className="rounded-sm bg-[#cc0c39] px-1.5 py-0.5 text-[9px] font-extrabold text-white">
+                                  {item.product.discountPercent}% OFF
+                                </span>
+                              )}
+                            </>
+                          )}
                         </div>
                       </div>
 
@@ -506,8 +525,16 @@ const Cart = () => {
                   </div>
                   <div className="flex justify-between gap-3">
                     <dt>GST (18%)</dt>
-                    <dd className="font-semibold text-brand-700">Included</dd>
+                    <dd className="font-semibold text-emerald-700">Included</dd>
                   </div>
+                  {totalSavings > 0 && (
+                    <div className="flex items-center justify-between gap-3 border-t border-gray-100 pt-2.5">
+                      <dt className="font-semibold text-[#172536]">Your savings</dt>
+                      <dd className="rounded-sm border border-[#facc15] bg-[#fef08a] px-2 py-0.5 text-xs font-extrabold text-[#172536] tabular-nums">
+                        Save ₹{formatMoney(totalSavings)}
+                      </dd>
+                    </div>
+                  )}
                 </dl>
 
                 {(deliveryTypes.has('free-shipping') || setupMessages.length > 0 || deliveryTypes.has('confirm-shipping')) && (

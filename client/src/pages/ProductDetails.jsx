@@ -7,8 +7,9 @@ import { getOnSiteSetupMessage, getProductDelivery } from '../utils/productDeliv
 import { useCart } from '../context/CartContext';
 import {
   ShoppingCart, ShieldCheck, Check, Truck,
-  Plus, Minus, Star, BatteryCharging, Wifi, Shield, CarFront
+  Plus, Minus, Star, BatteryCharging
 } from 'lucide-react';
+import { SignalColorIcon, ShieldColorIcon, CarColorIcon } from '../components/common/ColorIcons';
 import ThemeSelect from '../components/common/ThemeSelect';
 import SimOptionSelector from '../components/common/SimOptionSelector';
 import ProductReviewsSection from '../components/common/ProductReviewsSection';
@@ -36,10 +37,10 @@ const CATEGORY_BADGES = {
 const buildQuickHighlights = (product) => {
   const specs = product?.specs || {};
   return [
-    { icon: BatteryCharging, label: 'Power / Battery', value: specs.battery || specs.powerSupply },
-    { icon: Wifi, label: 'Connectivity', value: specs.connectivity },
-    { icon: Shield, label: 'Build & Rating', value: specs.waterproof || specs.warranty },
-    { icon: CarFront, label: 'Compatibility', value: specs.compatibility },
+    { icon: BatteryCharging, iconClass: 'h-4 w-4 text-emerald-500 fill-emerald-500/20 shrink-0 mt-0.5', label: 'Power / Battery', value: specs.battery || specs.powerSupply },
+    { icon: SignalColorIcon, iconClass: 'h-[18px] w-[18px] shrink-0 mt-0.5', label: 'Connectivity', value: specs.connectivity },
+    { icon: ShieldColorIcon, iconClass: 'h-[18px] w-[18px] shrink-0 mt-0.5', label: 'Build & Rating', value: specs.waterproof || specs.warranty },
+    { icon: CarColorIcon, iconClass: 'h-[18px] w-[18px] shrink-0 mt-0.5', label: 'Compatibility', value: specs.compatibility },
   ].filter((item) => Boolean(item.value && String(item.value).trim()));
 };
 
@@ -336,7 +337,7 @@ const ProductDetails = () => {
                 <span className="text-[11px] font-bold text-brand-800 bg-brand-100 px-2.5 py-0.5 rounded-sm">
                   {productBadge}
                 </span>
-                <span className="text-[11px] font-bold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-sm flex items-center gap-1">
+                <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-sm flex items-center gap-1">
                   <Check className="w-3 h-3" /> In Stock &amp; Ready to Dispatch
                 </span>
               </div>
@@ -373,7 +374,12 @@ const ProductDetails = () => {
               {product.originalPrice > product.sellingPrice && (
                 <>
                   <span className="text-sm text-gray-400 line-through">₹{formatMoney(product.originalPrice)}/-</span>
-                  <span className="px-2 py-0.5 rounded-sm bg-[#385775] text-white text-[11px] font-bold">{product.discountPercent}% OFF</span>
+                  <span className="px-2 py-0.5 rounded-sm bg-[#cc0c39] text-white text-[11px] font-extrabold shadow-[0_2px_6px_rgba(204,12,57,0.22)]">
+                    {product.discountPercent}% OFF
+                  </span>
+                  <span className="px-2 py-0.5 rounded-sm bg-[#fef08a] border border-[#facc15] text-[#172536] text-[11px] font-extrabold">
+                    Save ₹{formatMoney(product.originalPrice - product.sellingPrice)}
+                  </span>
                 </>
               )}
               <span className="text-[11px] font-medium text-gray-500 ml-auto">
@@ -384,12 +390,12 @@ const ProductDetails = () => {
             {/* At-a-Glance Highlights */}
             {highlights.length > 0 && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {highlights.map(({ icon: Icon, label, value }) => (
+                {highlights.map(({ icon: Icon, iconClass, label, value }) => (
                   <div
                     key={label}
                     className="flex items-start gap-2.5 rounded-xl border border-[#dce5ee] bg-[#f8fbfd] px-3.5 py-2.5"
                   >
-                    <Icon className="h-4 w-4 text-[#385775] shrink-0 mt-0.5" aria-hidden="true" />
+                    <Icon className={iconClass} aria-hidden="true" />
                     <div className="min-w-0">
                       <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">{label}</p>
                       <p className="text-xs font-semibold text-gray-800 leading-snug mt-0.5">{value}</p>

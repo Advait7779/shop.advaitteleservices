@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  MessageSquare,
   X,
   Send,
   RotateCcw,
@@ -9,13 +8,12 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Phone,
-  Bell,
   Maximize2,
   Minimize2,
 } from 'lucide-react';
 import api from '../../services/api';
 
-const CHAT_STORAGE_KEY = 'advait_chat_messages_v1';
+const CHAT_STORAGE_KEY = 'advait_chat_messages_v2';
 const CHAT_AUTO_OPEN_KEY = 'advait_chat_auto_opened_v1';
 const CHAT_TEASER_DISMISSED_KEY = 'advait_chat_teaser_dismissed_v1';
 
@@ -233,12 +231,12 @@ const ChatWidget = () => {
         suggestCallback: Boolean(data?.suggestCallback),
       };
       setMessages((prev) => [...prev, botMsg]);
-      if (botMsg.suggestCallback) setShowCallbackForm(true);
+      setShowCallbackForm(Boolean(botMsg.suggestCallback));
     } catch (error) {
       const statusMsg =
         error.response?.status === 429
           ? 'Too many messages sent quickly. Please wait a minute or call +91 82829 82829.'
-          : 'Could not reach assistant right now. You can call +91 82829 82829 or request a callback below.';
+          : 'Could not reach assistant right now. You can call +91 82829 82829 or type "call me" to request a callback.';
       setMessages((prev) => [
         ...prev,
         {
@@ -247,10 +245,10 @@ const ChatWidget = () => {
           text: statusMsg,
           time: formatMessageTime(),
           suggestions: [],
-          suggestCallback: true,
+          suggestCallback: false,
         },
       ]);
-      setShowCallbackForm(true);
+      setShowCallbackForm(false);
     } finally {
       setSending(false);
     }
@@ -440,6 +438,11 @@ const ChatWidget = () => {
                           <span className="shrink-0 font-semibold text-[#385775]">
                             ₹{Number(item.sellingPrice || 0).toLocaleString('en-IN')}
                           </span>
+                          {Number(item.discountPercent) > 0 && (
+                            <span className="shrink-0 rounded-sm bg-[#cc0c39] px-1 py-0.5 text-[9px] font-extrabold text-white">
+                              {item.discountPercent}% OFF
+                            </span>
+                          )}
                           <ArrowUpRight className="h-3 w-3 shrink-0 text-[#607f9b] group-hover:text-[#293d54]" aria-hidden="true" />
                         </Link>
                       ))}
@@ -472,10 +475,20 @@ const ChatWidget = () => {
                 className="chat-msg-bot ml-8 rounded-lg border border-[#c8d7e6] bg-white p-3 space-y-2 shadow-xs"
                 noValidate
               >
-                <p className="flex items-center gap-1.5 text-xs font-bold text-[#172536]">
-                  <PhoneCall className="h-3.5 w-3.5 text-[#385775]" aria-hidden="true" />
-                  Request Quick Callback
-                </p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="flex items-center gap-1.5 text-xs font-bold text-[#172536]">
+                    <PhoneCall className="h-3.5 w-3.5 text-[#385775]" aria-hidden="true" />
+                    Request Quick Callback
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setShowCallbackForm(false)}
+                    aria-label="Close callback form"
+                    className="rounded-sm p-0.5 text-[#607f9b] hover:bg-[#f0f5fa] hover:text-[#172536] cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
                 <div className="flex items-center gap-1.5">
                   <div className="flex flex-1 items-center rounded-sm border border-[#c8d7e6] bg-[#f8fafc] px-2 py-1.5 focus-within:border-[#385775]">
                     <span className="pr-1 text-xs font-bold text-[#172536]">+91</span>
@@ -583,22 +596,25 @@ const ChatWidget = () => {
               onClick={handleDismissTeaser}
               aria-label="Dismiss chat greeting"
               title="Dismiss"
-              className="absolute -right-2 -top-2 z-10 flex h-5 w-5 items-center justify-center rounded-full border border-[#d7e2ec] bg-white text-[#52677c] shadow-sm hover:text-[#172536] cursor-pointer"
+              className="absolute -right-1.5 -top-1.5 z-10 flex h-4 w-4 items-center justify-center rounded-full border border-[#385775] bg-[#293d54] text-white/85 shadow-sm hover:bg-[#172536] hover:text-white cursor-pointer"
             >
-              <X className="h-3 w-3" aria-hidden="true" />
+              <X className="h-2.5 w-2.5" aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={handleOpenChat}
-              className="flex flex-col items-start rounded-lg border border-[#d7e2ec] bg-white px-3.5 py-2.5 text-left shadow-[0_10px_28px_rgba(17,30,45,0.16)] transition-colors hover:border-[#607f9b] cursor-pointer"
+              className="relative flex flex-col items-start rounded-lg border border-[#2f4a65] bg-[#172536] px-2.5 py-1.5 text-left text-white shadow-[0_8px_20px_rgba(17,30,45,0.24)] transition-colors hover:bg-[#223449] cursor-pointer"
             >
-              <span className="flex items-center gap-1.5 text-xs font-bold text-[#172536]">
-                <Bell className="h-3.5 w-3.5 text-[#385775]" aria-hidden="true" />
-                <span>Advait AI</span>
+              <span className="text-[11px] font-bold leading-tight text-white">
+                Need help?
               </span>
-              <span className="mt-0.5 text-[11.5px] font-medium text-[#52677c]">
-                Hi, I am Advait AI
+              <span className="mt-0.5 text-[10px] font-medium leading-tight text-brand-200 whitespace-nowrap">
+                Ask Advait AI
               </span>
+              <span
+                aria-hidden="true"
+                className="absolute -bottom-1 right-4 h-2 w-2 rotate-45 border-b border-r border-[#2f4a65] bg-[#172536]"
+              />
             </button>
           </div>
         )}
@@ -609,16 +625,13 @@ const ChatWidget = () => {
           aria-label="Open Advait AI chat"
           aria-expanded={isOpen}
           title="Chat with Advait AI"
-          className="flex h-12 sm:h-[50px] items-center gap-2 rounded-lg border border-[#172536] bg-[#293d54] px-3.5 text-white shadow-[0_10px_26px_rgba(23,37,54,0.34)] transition-all duration-200 hover:bg-[#172536] hover:shadow-[0_12px_30px_rgba(23,37,54,0.44)] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#385775] cursor-pointer"
+          className="relative flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-xl bg-transparent p-0 transition-transform duration-200 hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#385775] cursor-pointer"
         >
-          <span className="relative flex items-center justify-center">
-            <MessageSquare className="h-5 w-5" aria-hidden="true" />
-            <span
-              className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full border-2 border-[#293d54] bg-emerald-400"
-              aria-hidden="true"
-            />
-          </span>
-          <span className="hidden sm:inline text-xs font-bold tracking-wide">Advait AI</span>
+          <img
+            src="/logo.png"
+            alt="Advait AI"
+            className="h-full w-full rounded-xl object-cover shadow-[0_10px_24px_rgba(23,37,54,0.28)]"
+          />
         </button>
       </div>
     </>

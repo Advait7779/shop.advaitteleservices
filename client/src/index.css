@@ -94,7 +94,7 @@
   overflow: hidden;
   background: #fff;
   border: 1px solid #d7e2ec;
-  border-radius: 6px;
+  border-radius: 12px;
   display: flex;
   flex-direction: column;
   box-shadow: 0 10px 24px -18px rgba(23, 37, 54, .26);
@@ -120,10 +120,10 @@
   z-index: 2;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 8px;
-  min-height: 34px;
-  padding: 7px 12px 4px;
+  min-height: 30px;
+  padding: 7px 9px 2px;
 }
 
 .product-editorial__code {
@@ -137,11 +137,12 @@
   flex: none;
   padding: 3px 7px;
   border-radius: 3px;
-  background: #293d54;
+  background: #cc0c39;
   color: #fff;
   font-size: 9px;
   font-weight: 800;
-  letter-spacing: .02em;
+  letter-spacing: .03em;
+  box-shadow: 0 2px 6px rgba(204, 12, 57, 0.24);
 }
 
 .product-editorial__cart:focus-visible,
@@ -150,7 +151,7 @@
 
 .product-editorial__image-link {
   position: absolute;
-  inset: 36px 12px 10px;
+  inset: 16px 6px 6px;
   display: flex;
   min-height: 0;
   align-items: center;
@@ -161,8 +162,8 @@
 
 .product-editorial__image-link img {
   display: block;
-  width: auto;
-  height: auto;
+  width: 100%;
+  height: 100%;
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
@@ -191,7 +192,7 @@
 }
 
 .product-editorial__stock {
-  color: #4f6f8d;
+  color: #15803d;
   font-weight: 700;
   font-size: 9.5px;
   white-space: nowrap;
@@ -203,7 +204,7 @@
   height: 5px;
   margin: 0 4px 1px 0;
   border-radius: 50%;
-  background: #607f9b;
+  background: #16a34a;
   content: '';
 }
 
@@ -269,10 +270,11 @@
 
 .product-editorial__savings {
   font-size: 9.5px;
-  font-weight: 700;
-  color: #385775;
-  background: #edf3f8;
-  padding: 3px 6px;
+  font-weight: 800;
+  color: #172536;
+  background: #fef08a;
+  border: 1px solid #facc15;
+  padding: 2px 6px;
   border-radius: 3px;
   white-space: nowrap;
 }
@@ -286,7 +288,7 @@
   min-height: 36px;
   margin-top: 9px;
   border: 1px solid #293d54;
-  border-radius: 4px;
+  border-radius: 7px;
   background: #293d54;
   color: #ffffff;
   font-size: 12px;
@@ -330,7 +332,7 @@
   .compact-mobile-card .product-editorial__price-wrap { padding-top: 7px; gap: 4px; }
   .compact-mobile-card .product-editorial__price { font-size: 14px; gap: 4px; }
   .compact-mobile-card .product-editorial__price del { font-size: 9.5px; }
-  .compact-mobile-card .product-editorial__savings { font-size: 8px; padding: 2px 4px; }
+  .compact-mobile-card .product-editorial__savings { font-size: 8px; padding: 1.5px 4px; }
   .compact-mobile-card .product-editorial__cart { min-height: 32px; font-size: 11px; margin-top: 7px; }
 }
 

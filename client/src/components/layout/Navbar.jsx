@@ -10,8 +10,9 @@ import {
 } from '../../data/productCategories';
 import { useProductCategories } from '../../context/CategoryContext';
 import { 
-  ShoppingCart, User, LogOut, ChevronDown, MapPin, Phone, Mail
+  ShoppingCart, User, LogOut, ChevronDown
 } from 'lucide-react';
+import { MapPinColorIcon, PhoneColorIcon, MailColorIcon } from '../common/ColorIcons';
 
 const accountInitials = (fullName) => {
   const names = (fullName || '').trim().split(/\s+/).filter(Boolean);
@@ -116,7 +117,7 @@ const Navbar = () => {
       <div className="border-b border-white/10 bg-[#172536] text-[12px] sm:text-[13.5px] lg:text-[14px] text-brand-100">
         <div className="flex h-8 sm:h-9 items-center justify-between gap-2 px-3 sm:px-6 xl:px-9">
           <p className="flex min-w-0 items-center gap-1.5 font-medium text-white/95 truncate">
-            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#7f9cb7]" aria-hidden="true" />
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#ffd814]" aria-hidden="true" />
             <span className="truncate sm:hidden">1-Yr Warranty</span>
             <span className="hidden truncate sm:inline">1-Year Replacement Warranty &bull; Pan-India Express Dispatch</span>
           </p>
@@ -125,7 +126,7 @@ const Navbar = () => {
               href="tel:+918282982829"
               className="inline-flex items-center gap-1.5 whitespace-nowrap font-semibold text-white hover:text-brand-200 transition-colors"
             >
-              <Phone className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-[#9cb3c9]" aria-hidden="true" />
+              <PhoneColorIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
               <span>+91 82829 82829</span>
             </a>
             <span className="h-3.5 w-px bg-white/15" aria-hidden="true" />
@@ -134,7 +135,7 @@ const Navbar = () => {
               aria-label="Email sales@advaitteleservices.com"
               className="inline-flex items-center gap-1.5 whitespace-nowrap font-medium text-brand-100 hover:text-white transition-colors"
             >
-              <Mail className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-[#9cb3c9]" aria-hidden="true" />
+              <MailColorIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
               <span className="sm:hidden">Mail</span>
               <span className="hidden sm:inline">sales@advaitteleservices.com</span>
             </a>
@@ -277,7 +278,7 @@ const Navbar = () => {
                       </div>
                       <p className="mt-2 text-xs font-medium text-brand-200">+91 {user.mobileNumber}</p>
                       {user.city && user.pincode && <div className="mt-1 flex items-start gap-1 text-[11px] text-white/75">
-                        <MapPin className="mt-0.5 h-3 w-3 shrink-0 text-brand-300" />
+                        <MapPinColorIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                         <span className="truncate">{user.city}, {user.pincode}</span>
                       </div>}
                     </div>
@@ -315,7 +316,7 @@ const Navbar = () => {
             >
               <ShoppingCart className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" />
               {itemCount > 0 && (
-                <span className="absolute top-0 right-0 bg-brand-500 text-white font-bold text-[10px] w-4 h-4 rounded-full flex items-center justify-center border border-[#172536]">
+                <span className="absolute top-0 right-0 bg-[#ffd814] text-[#172536] font-extrabold text-[10px] w-4 h-4 rounded-full flex items-center justify-center border border-[#172536]">
                   {itemCount}
                 </span>
               )}

@@ -2,7 +2,17 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ShoppingBag, LoaderCircle, Check, Star } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
-import { companyName } from '../../utils/branding';
+
+const BOX_IMAGE_BY_SLUG = {
+  'a5-device': '/products/a5-device-box.jpg',
+  'v5-device': '/products/v5-device-box.jpg',
+  'obd-device': '/products/obd-device-box.jpg',
+  'fuel-sensor-ble': '/products/fuel-sensor-ble-box.jpg',
+  'magnetic-tracker': '/products/magnetic-tracker-box.jpg',
+  'magnetic-tracker-voice': '/products/magnetic-tracker-voice-box.jpg',
+  '4g-ai-gps-dashcam': '/products/simple-dashcam-box.jpg',
+  'simple-dashcam': '/products/simple-dashcam-box.jpg',
+};
 
 const ProductCard = ({ product }) => {
   const { addToCart } = useCart();
@@ -11,8 +21,12 @@ const ProductCard = ({ product }) => {
     : '1 Year';
   const [isAdding, setIsAdding] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
+  const [boxFailed, setBoxFailed] = useState(false);
 
   if (!product) return null;
+
+  const preferredBoxImage = BOX_IMAGE_BY_SLUG[product.slug];
+  const cardImage = (!boxFailed && preferredBoxImage) ? preferredBoxImage : product.primaryImage;
 
   const handleAddToCart = async () => {
     if (isAdding || product.inStock === false) return;
@@ -34,15 +48,21 @@ const ProductCard = ({ product }) => {
   return (
     <article className="product-editorial group flex h-full flex-col">
       <div className="product-editorial__image-panel">
-        <div className="product-editorial__topline">
-          <span className="product-editorial__code">{companyName}</span>
-          {product.discountPercent > 0 && (
+        {product.discountPercent > 0 && (
+          <div className="product-editorial__topline">
             <span className="product-editorial__discount">{product.discountPercent}% OFF</span>
-          )}
-        </div>
+          </div>
+        )}
 
         <Link to={`/product/${product.slug}`} className="product-editorial__image-link" aria-label={`View ${product.title}`}>
-          <img src={product.primaryImage} alt={product.title} loading="lazy" />
+          <img
+            src={cardImage}
+            alt={product.title}
+            loading="lazy"
+            onError={() => {
+              if (!boxFailed && preferredBoxImage) setBoxFailed(true);
+            }}
+          />
         </Link>
       </div>
 

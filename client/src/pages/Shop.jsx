@@ -6,20 +6,8 @@ import TalkToTeamCard from '../components/common/TalkToTeamCard';
 import { shopCategoryLink } from '../data/productCategories';
 import { sortStorefrontProducts } from '../utils/productCatalogOrder';
 import { useProductCategories } from '../context/CategoryContext';
-import { Grid2X2, MapPin, Radio, Fuel, UserRound, Camera, Sun, Video, ShieldCheck, Tag } from 'lucide-react';
+import { GridColorIcon, getCategoryColorIcon } from '../components/common/ColorIcons';
 import ThemeSelect from '../components/common/ThemeSelect';
-
-const categoryIcons = {
-  'gps': MapPin,
-  'vehicle-gps': MapPin,
-  'magnetic-trackers': Radio,
-  'fuel-sensors': Fuel,
-  'personal-gps': UserRound,
-  'cctv': Camera,
-  'solar-cctv': Sun,
-  'dash-cameras': Video,
-  'security-doors': ShieldCheck,
-};
 
 const Shop = () => {
   const { categories } = useProductCategories();
@@ -127,12 +115,12 @@ const Shop = () => {
         <h1 className="mb-4 text-lg font-semibold text-[#172536]">Product Categories</h1>
         <nav className="flex w-full min-w-0 gap-2 overflow-x-auto overscroll-x-contain pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
           <Link to="/shop" className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors lg:w-full ${!category ? 'bg-[#eaf0f6] text-[#385775]' : 'text-gray-600 hover:bg-[#f6f8fb]'}`}>
-            <Grid2X2 className="h-4 w-4" aria-hidden="true" />All Products
+            <GridColorIcon className="h-[18px] w-[18px] shrink-0" />All Products
           </Link>
           {categories.map((item) => {
-            const Icon = categoryIcons[item.id] || Tag;
+            const Icon = getCategoryColorIcon(item.id);
             return <Link key={item.id} to={shopCategoryLink(item.id)} className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors lg:w-full ${category === item.id ? 'bg-[#eaf0f6] text-[#385775]' : 'text-gray-600 hover:bg-[#f6f8fb]'}`}>
-              <Icon className="h-4 w-4" aria-hidden="true" />{item.label}
+              <Icon className="h-[18px] w-[18px] shrink-0" />{item.label}
             </Link>;
           })}
         </nav>

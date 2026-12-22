@@ -79,7 +79,8 @@ STRICT RULES (GUARDRAILS):
 3. Reply naturally in the same language the customer uses (English, Hindi, Hinglish, Marathi, Tamil, Telugu, Bengali, etc.).
 4. Use ONLY the verified live catalog and company facts below — NEVER invent prices, models, discounts, or policies.
 5. Keep replies friendly, crisp, and mobile-readable (2-4 short sentences or up to 3 compact bullet points).
-6. When recommending a product, mention its exact name and price clearly. If a user asks to talk to a human or wants custom bulk pricing, share ${STORE_FACTS.phone} and suggest requesting a quick callback.${activeLine}
+6. For greetings ("hi", "hello", "hey") or general conversation, reply warmly in 1-2 short sentences and ask how you can help — do NOT list products, prices, or ask for phone numbers unless the customer specifically asks for them.
+7. When recommending a product, mention its exact name and price clearly. Only suggest calling ${STORE_FACTS.phone} or requesting a callback when the customer asks for a callback, phone contact, human support, or bulk pricing.${activeLine}
 
 COMPANY FACTS:
 - Support Helpline: ${STORE_FACTS.phone}
@@ -122,6 +123,22 @@ function matchRelevantProducts(queryText, products, limit = 3) {
   return scored.slice(0, limit).map(({ product }) => toCardSuggestion(product));
 }
 
+function userAskedForProducts(message) {
+  const q = String(message || '').toLowerCase();
+  if (!q) return false;
+  return /\b(gps|tracker|trackers|tracking|dashcam|dashcams|dash\s*cam|cctv|solar|camera|cameras|fuel\s*sensor|diesel|sensor|obd|magnetic|wireless|wired|a5|v5|cat\s*[12]|device|devices|product|products|catalog|catalogue|model|models|kit|kits|compare|difference|recommend|recommendation|suggest|suggestion|best|price|prices|pricing|cost|rate|kitna|kitne|kimat|keemat|daam|buy|purchase|car|bike|truck|bus|fleet|taxi|cab)\b/i.test(
+    q
+  );
+}
+
+function userAskedForCallback(message) {
+  const q = String(message || '').toLowerCase();
+  if (!q) return false;
+  return /\b(call\s*back|callback|call\s+me|call\s+kar|call\s+karo|phone\s+call|request\s+(?:a\s+)?call|contact|human|agent|representative|executive|manager|expert|specialist|speak\s+(?:to|with)|talk\s+(?:to|with)|phone\s+number|helpline|support\s+number|bulk\s+(?:order|pricing|quote)|dealer)\b/i.test(
+    q
+  );
+}
+
 function isOffTopicQuery(text) {
   const q = text.toLowerCase();
   const domainKeywords = [
@@ -149,9 +166,12 @@ function generateFallbackReply(message, products, activeProduct) {
   const text = String(message || '').trim();
   const q = text.toLowerCase();
 
+  const wantsCallback = userAskedForCallback(text);
+  const wantsProducts = userAskedForProducts(text);
+
   if (isOffTopicQuery(q)) {
     return {
-      reply: `Sorry, I can only help with questions about Advait Teleservices products, pricing, GPS/Dashcam/CCTV setup, warranty, and support. Feel free to ask about any of our tracking devices or call ${STORE_FACTS.phone}!`,
+      reply: `Sorry, I can only help with questions about Advait Teleservices products, pricing, GPS/Dashcam/CCTV setup, warranty, and support. Feel free to ask about our devices whenever you need!`,
       suggestions: [],
       suggestCallback: false,
     };
@@ -160,16 +180,16 @@ function generateFallbackReply(message, products, activeProduct) {
   if (/^(hi|hello|hey|namaste|hii+|good\s*(morning|afternoon|evening))[\s!.]*$/i.test(text)) {
     return {
       reply: activeProduct
-        ? `Hi! Welcome to Advait Teleservices. Looking at ${activeProduct.title} (${formatRupees(activeProduct.sellingPrice)})? Ask me anything about specs, SIM plans, warranty, or other models.`
-        : `Hi! Welcome to Advait Teleservices. I can help you compare GPS trackers, dashcams, fuel sensors, CCTV kits, SIM plans, warranty, and delivery. What are you looking for today?`,
-      suggestions: activeProduct ? [toCardSuggestion(activeProduct)] : matchRelevantProducts('a5 v5 dashcam', products, 3),
+        ? `Hi! Welcome to Advait Teleservices. Looking at ${activeProduct.title}? Ask me anything about specs, warranty, or pricing.`
+        : `Hi! Welcome to Advait Teleservices. How can I help you today with GPS trackers, dashcams, CCTV kits, SIM plans, or warranty?`,
+      suggestions: [],
       suggestCallback: false,
     };
   }
 
   const hasWord = (pattern) => pattern.test(q);
 
-  if (q.includes('callback') || q.includes('call me') || q.includes('talk to') || q.includes('human') || q.includes('agent') || q.includes('contact') || q.includes('phone') || q.includes('support') || q.includes('number') || q.includes('bulk')) {
+  if (wantsCallback) {
     return {
       reply: `You can reach our Pune team directly on ${STORE_FACTS.phone} or ${STORE_FACTS.email} — or leave your 10-digit +91 mobile number below and our specialist will call you right back!`,
       suggestions: [],
@@ -189,15 +209,15 @@ function generateFallbackReply(message, products, activeProduct) {
 
   if (q.includes('warranty') || q.includes('guarantee') || q.includes('replace')) {
     return {
-      reply: `Every Advait product includes our ${STORE_FACTS.warranty}. For replacements, installation, or bulk support, call ${STORE_FACTS.phone} or ask for a callback here.`,
-      suggestions: activeProduct ? [toCardSuggestion(activeProduct)] : [],
+      reply: `Every Advait product includes our ${STORE_FACTS.warranty}. Need replacement or installation help? Just ask!`,
+      suggestions: wantsProducts && activeProduct ? [toCardSuggestion(activeProduct)] : [],
       suggestCallback: false,
     };
   }
 
   if (q.includes('ship') || q.includes('deliver') || q.includes('dispatch') || q.includes('return') || q.includes('refund')) {
     return {
-      reply: `We offer ${STORE_FACTS.shipping} Check /shipping or /returns for full details, or call ${STORE_FACTS.phone} for dispatch timelines to your pincode.`,
+      reply: `We offer ${STORE_FACTS.shipping} Check /shipping or /returns for full details.`,
       suggestions: [],
       suggestCallback: false,
     };
@@ -205,8 +225,10 @@ function generateFallbackReply(message, products, activeProduct) {
 
   if (hasWord(/\b(sim|sims|airtel|vodafone|vi|recharge|plan|plans)\b/)) {
     return {
-      reply: `${STORE_FACTS.simOptions} You can select 1-Year, 2-Year, or 3-Year plans right on the product page before adding to cart.`,
-      suggestions: activeProduct?.hasSimOptions ? [toCardSuggestion(activeProduct)] : matchRelevantProducts('a5 4g dashcam', products, 2),
+      reply: `${STORE_FACTS.simOptions} You can select 1-Year, 2-Year, or 3-Year plans right on compatible product pages before adding to cart.`,
+      suggestions: wantsProducts
+        ? (activeProduct?.hasSimOptions ? [toCardSuggestion(activeProduct)] : matchRelevantProducts('a5 4g dashcam', products, 2))
+        : [],
       suggestCallback: false,
     };
   }
@@ -219,20 +241,25 @@ function generateFallbackReply(message, products, activeProduct) {
     };
   }
 
-  const matched = matchRelevantProducts(q, products, 3);
-  if (matched.length > 0) {
-    const listText = matched.map((m) => `• ${m.title} — ${formatRupees(m.sellingPrice)}`).join('\n');
-    return {
-      reply: `Here are the best matching products from our catalog:\n${listText}\nClick any card below to view full specifications, SIM plans, and warranty details.`,
-      suggestions: matched,
-      suggestCallback: false,
-    };
+  if (wantsProducts) {
+    const directMatches = matchRelevantProducts(q, products, 3);
+    const matched = directMatches.length > 0
+      ? directMatches
+      : products.filter((p) => p.inStock).slice(0, 3).map(toCardSuggestion);
+    if (matched.length > 0) {
+      const listText = matched.map((m) => `• ${m.title} — ${formatRupees(m.sellingPrice)}`).join('\n');
+      return {
+        reply: `Here are the best matching products from our catalog:\n${listText}\nClick any card below to view full specifications, SIM plans, and warranty details.`,
+        suggestions: matched,
+        suggestCallback: false,
+      };
+    }
   }
 
   return {
-    reply: `I can help with Advait Teleservices GPS trackers (wired A5/V5, OBD plug-and-play, magnetic, fuel sensors), dashcams, and CCTV kits — plus SIM options, warranty, and shipping. Ask about a product or leave your +91 number for a team callback!`,
+    reply: `I can help with Advait Teleservices GPS trackers (A5, V5, OBD, magnetic), fuel sensors, dashcams, and CCTV kits — plus SIM options, warranty, and delivery. What would you like to know?`,
     suggestions: [],
-    suggestCallback: true,
+    suggestCallback: false,
   };
 }
 
@@ -305,12 +332,17 @@ exports.generateAssistantReply = async ({ message, history, currentProductSlug }
   const aiResult = await callGemini({ message: cleanMessage, history, products, activeProduct });
   if (aiResult?.reply) {
     const offTopic = isOffTopicQuery(cleanMessage);
-    const matched = offTopic
-      ? []
-      : matchRelevantProducts(`${cleanMessage} ${aiResult.reply}`, products, 3);
-    const wantsCallback = /\b(call\s*back|callback|human|speak\s+to|talk\s+to\s+our\s+team|82829)\b/i.test(
-      `${cleanMessage} ${aiResult.reply}`
-    );
+    const wantsProducts = !offTopic && userAskedForProducts(cleanMessage);
+    const wantsCallback = !offTopic && userAskedForCallback(cleanMessage);
+
+    let matched = [];
+    if (wantsProducts) {
+      const directMatches = matchRelevantProducts(cleanMessage, products, 3);
+      matched = directMatches.length > 0
+        ? directMatches
+        : matchRelevantProducts(aiResult.reply, products, 3);
+    }
+
     return {
       reply: aiResult.reply,
       mode: 'ai',

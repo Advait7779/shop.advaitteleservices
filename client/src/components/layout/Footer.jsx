@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Phone, Mail } from 'lucide-react';
+import { MapPinColorIcon, PhoneColorIcon, MailColorIcon } from '../common/ColorIcons';
 import { companyName } from '../../utils/branding';
 import StorefrontViews from './StorefrontViews';
 import MeasurementPreferences from './MeasurementPreferences';
@@ -45,15 +45,15 @@ const Footer = () => {
             <h4 className="text-xs sm:text-sm font-bold text-white uppercase tracking-wider border-b border-brand-700/60 pb-2">Head Office</h4>
             <div className="space-y-2.5 sm:space-y-3 text-[11px] sm:text-xs text-brand-200">
               <div className="flex items-start gap-2 sm:gap-2.5">
-                <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-brand-500 mt-0.5 shrink-0" />
+                <MapPinColorIcon className="w-4 h-4 mt-0.5 shrink-0" />
                 <span className="leading-relaxed">Office No.522, 5th Floor, Amanora Chambers, Amanora Town Centre East Block, Pune 411028.</span>
               </div>
               <div className="flex items-center gap-2 sm:gap-2.5">
-                <Phone className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-brand-500 shrink-0" />
+                <PhoneColorIcon className="w-4 h-4 shrink-0" />
                 <a href="tel:+918282982829" className="hover:text-white transition-colors duration-200 font-medium">+91 82829 82829</a>
               </div>
               <div className="flex items-center gap-2 sm:gap-2.5">
-                <Mail className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-brand-500 shrink-0" />
+                <MailColorIcon className="w-4 h-4 shrink-0" />
                 <a href="mailto:sales@advaitteleservices.com" className="min-w-0 break-all hover:text-white transition-colors duration-200">sales@advaitteleservices.com</a>
               </div>
             </div>

@@ -1,25 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowUpRight,
-  Camera,
-  Fuel,
-  MapPin,
-  Radio,
-  ShieldCheck,
-  Sun,
-  Video,
-} from 'lucide-react';
-
-const CATEGORY_ICONS = {
-  'vehicle-gps': MapPin,
-  'magnetic-trackers': Radio,
-  'fuel-sensors': Fuel,
-  'personal-gps': ShieldCheck,
-  'solar-cctv': Sun,
-  'dash-cameras': Video,
-  cctv: Camera,
-};
+import { ArrowUpRight } from 'lucide-react';
+import { getCategoryColorIcon } from './ColorIcons';
 
 const DEFAULT_MARQUEE_PRODUCTS = [
   { slug: 'a5-device', title: 'A5 DEVICE', category: 'vehicle-gps' },
@@ -45,7 +27,7 @@ const ProductMarquee = ({ products = [] }) => {
     .map((product) => ({
       slug: product.slug,
       title: product.title,
-      Icon: CATEGORY_ICONS[product.category] || MapPin,
+      Icon: getCategoryColorIcon(product.category),
     }));
 
   if (items.length === 0) return null;
@@ -66,7 +48,7 @@ const ProductMarquee = ({ products = [] }) => {
                 tabIndex={isDuplicate ? -1 : undefined}
                 className="group inline-flex min-h-[42px] items-center gap-2 whitespace-nowrap border-r border-[#dce6ef] px-4 py-2.5 text-[12.5px] font-semibold tracking-tight text-[#172536] transition-colors hover:bg-white hover:text-[#0f1d2d] focus-visible:bg-white focus-visible:outline-none sm:min-h-[46px] sm:gap-2.5 sm:px-6 sm:py-3 sm:text-[13.5px]"
               >
-                <Icon className="h-3.5 w-3.5 shrink-0 text-[#385775] sm:h-4 sm:w-4" aria-hidden="true" />
+                <Icon className="h-4 w-4 shrink-0 sm:h-[18px] sm:w-[18px]" />
                 <span>{title}</span>
                 <ArrowUpRight
                   className="h-3.5 w-3.5 shrink-0 text-[#5b7690] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
