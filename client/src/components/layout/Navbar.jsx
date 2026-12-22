@@ -44,6 +44,7 @@ const Navbar = () => {
   const [openCategory, setOpenCategory] = useState(null);
   const [scrolled, setScrolled] = useState(false);
   const [showSignOutConfirm, setShowSignOutConfirm] = useState(false);
+  const headerRef = useRef(null);
   const signOutDialogRef = useRef(null);
   const initials = accountInitials(user?.fullName);
 
@@ -67,7 +68,30 @@ const Navbar = () => {
   }, [location.pathname, location.search]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
+    let rafId = 0;
+    const syncHeaderScroll = () => {
+      rafId = 0;
+      const y = window.scrollY || 0;
+      setScrolled(y > 20);
+
+      const headerEl = headerRef.current;
+      if (!headerEl) return;
+
+      const isDesktop = window.innerWidth >= 1024;
+      if (isDesktop || userDropdownOpen) {
+        headerEl.style.transform = '';
+        return;
+      }
+
+      const maxCollapse = window.innerWidth >= 640 ? 97 : 93;
+      const offset = Math.min(Math.max(y, 0), maxCollapse);
+      headerEl.style.transform = `translate3d(0, -${offset}px, 0)`;
+    };
+
+    const onScrollOrResize = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(syncHeaderScroll);
+    };
+
     const onEscape = (event) => {
       if (event.key === 'Escape') {
         setUserDropdownOpen(false);
@@ -75,14 +99,18 @@ const Navbar = () => {
         setShowSignOutConfirm(false);
       }
     };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
+
+    syncHeaderScroll();
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
     document.addEventListener('keydown', onEscape);
     return () => {
-      window.removeEventListener('scroll', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
       document.removeEventListener('keydown', onEscape);
     };
-  }, []);
+  }, [userDropdownOpen]);
 
   useEffect(() => {
     if (!showSignOutConfirm) return undefined;
@@ -107,7 +135,8 @@ const Navbar = () => {
   return (
     <>
     <header
-      className={`fixed inset-x-0 top-0 z-40 w-full text-white transition-shadow duration-200 ${
+      ref={headerRef}
+      className={`fixed inset-x-0 top-0 z-40 w-full text-white transition-shadow duration-200 will-change-transform ${
         scrolled
           ? 'shadow-[0_6px_20px_rgba(11,20,30,0.52),0_2px_6px_rgba(11,20,30,0.38)]'
           : 'shadow-[0_4px_14px_rgba(11,20,30,0.42),0_2px_4px_rgba(11,20,30,0.28)]'
