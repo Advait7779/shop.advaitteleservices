@@ -68,6 +68,18 @@ const Footer = () => {
             <span>Secured by Razorpay</span>
           </div>
         </div>
+
+        <div className="mt-5 border-t border-white/10 pt-4 text-center text-xs">
+          <span className="text-slate-300">Website Designed &amp; Developed by </span>
+          <a
+            href="https://advaitdigital.co.in/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-bold text-[#facc15] hover:underline"
+          >
+            Advait Digital
+          </a>
+        </div>
       </div>
     </footer>
   );
